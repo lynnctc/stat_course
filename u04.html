@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 · Estimation &amp; Hypothesis Testing｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 CLT</a>
+      <a href="#s2">2 CI</a>
+      <a href="#s3">3 Five steps</a>
+      <a href="#s4">4 Errors</a>
+      <a href="#s5">5 Sample size</a>
+      <a href="#s6">6 Multiplicity</a>
+      <a href="#s7">7 Nonparametric</a>
+      <a href="#s8">8 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 4 · Module A 研究與資料基礎 Foundations</div>
+    <h1>Estimation &amp; Hypothesis Testing</h1>
+    <p class="h1-zh">估計與假設檢定</p>
+    <div class="bi">
+      <p class="en lead">Flip a coin 100 times and get 57 heads — nobody blinks: p = .16, easily luck. Now flip it 10,000 times and get the <em>same 57%</em> — the coin is almost certainly rigged: p &lt; .0001. Same effect, wildly different verdicts. Everything in this unit — standard errors, confidence intervals, p values, Type I and II errors, statistical power — exists to answer one question honestly: <b>when is a difference real, and when is it just sampling noise?</b> This is the theoretical engine room of the whole course; every test from Unit 5 onward runs on what you build here.</p>
+      <p class="zh">丟硬幣 100 次出現 57 次正面——沒人會眨眼：p = .16，運氣而已。改丟 10,000 次、同樣 57% 正面——這枚硬幣幾乎肯定被動了手腳：p &lt; .0001。同一個效果，天差地遠的判決。本單元的一切——標準誤、信賴區間、p 值、型一型二錯誤、統計檢定力——都在誠實回答一個問題：<b>差異什麼時候是真的，什麼時候只是抽樣雜訊？</b>這裡是整門課的理論機房；單元 5 之後的每個檢定，都靠這裡打的地基運轉。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">CLT 中央極限定理</span>
+      <span class="chip">95% CI 信賴區間</span>
+      <span class="chip">p value 正確定義</span>
+      <span class="chip">Type I / II · Power</span>
+      <span class="chip">Multiple testing 多重檢定</span>
+      <span class="chip">Parametric vs Nonparametric</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 4 slides (core concepts of statistics) · SA Week 5 slides (parametric vs nonparametric)</b> | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 CLT ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>From Sample to Population: the CLT and the Standard Error</h2><p class="h2-zh">從樣本到母體：中央極限定理與標準誤</p></div></div>
+    <div class="bi">
+      <p class="en">You never see the population — you see one sample and compute x̄ as a <b>point estimate</b> of μ (and s as an estimate of σ). Draw another sample and you get a different x̄: the lecture's fuel-economy example lands at 23.5 mpg one time and 27.5 mpg the next. Sample means themselves have a distribution, and two facts about it power all of inference:</p>
+      <p class="zh">你永遠看不到母體——你只看到一個樣本，用 x̄ 當 μ 的<b>點估計</b>（用 s 估 σ）。再抽一次會得到不同的 x̄：講義的油耗例，一次抽到平均 23.5 mpg、另一次 27.5 mpg。「樣本平均」本身有自己的分布，而它的兩個性質撐起了整個統計推論：</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>Central Limit Theorem 中央極限定理</h4>
+        <ul>
+          <li>The distribution of sample means is approximately <b>normal regardless of the population's shape</b>, as long as n is large enough.<span class="zh">樣本平均的分布近似常態——不論母體長什麼形狀，只要樣本夠大。</span></li>
+          <li>"Large enough" ≈ <b>30</b> as a rule of thumb; heavily skewed populations need more, symmetric ones can get by with less.<span class="zh">「夠大」經驗值約 30 筆；重偏態母體要更多，對稱母體可更少。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>Standard Error 標準誤</h4>
+        <p style="text-align:center;font-size:1.15rem">SE = s ⁄ √n</p>
+        <ul>
+          <li>The SD of the sampling distribution of x̄ — how much sample means wobble around μ.<span class="zh">樣本平均抽樣分布的標準差——x̄ 繞著 μ 晃動的幅度。</span></li>
+          <li>Quadrupling n halves the SE: precision is bought with sample size, at a square-root exchange rate.<span class="zh">n 變 4 倍，SE 才減半：精確度用樣本數買，匯率是開根號。</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout info"><span class="mark">Two SDs</span><span>The sample SD (s) measures spread of the <b>data</b>; the standard error (s/√n) measures spread of the <b>sample mean</b>. Mixing them up is the most common notation accident in student papers.<span class="zh">樣本標準差 s 量的是「資料」的散布；標準誤 s/√n 量的是「樣本平均」的散布。兩者混用是學生報告裡最常見的翻車點。</span></span></div>
+    <div id="cp1"></div>
+  </section>
+
+  <!-- ============ 2 CI ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>Confidence Intervals: What "95%" Actually Promises</h2><p class="h2-zh">信賴區間：「95%」到底保證了什麼</p></div></div>
+    <div class="bi">
+      <p class="en">A point estimate without an error bar is a guess. The interval estimate is</p>
+      <p class="zh">沒有誤差範圍的點估計只是猜測。區間估計的公式是：</p>
+    </div>
+    <div class="card" style="max-width:560px">
+      <h4>Formula 公式</h4>
+      <p style="font-size:1.25rem;text-align:center;margin:8px 0">x̄ ± t<sub>(confidence, df=n−1)</sub> × SE</p>
+      <ul>
+        <li>t comes from the t distribution (σ unknown — the usual case). With σ known, t is replaced by z (1.96 for 95%).<span class="zh">σ 未知（常態情況）用 t 分布的臨界值；σ 已知則用 z（95% 對應 1.96）。</span></li>
+        <li>Wider interval ⇐ more confidence, smaller n, or noisier data.<span class="zh">要更高信心、樣本更小、資料更吵 → 區間更寬。</span></li>
+      </ul>
+    </div>
+    <div class="bi">
+      <p class="en">Now the part everyone gets wrong. "95% confident" is a promise about the <b>procedure</b>, not about any single interval: if you repeated the whole study many times and built an interval each time, about 95% of those intervals would capture μ — and about 5% would miss. The lecture slide is literally titled <em>"Confidence Intervals Sometimes Miss"</em>. Watch it happen:</p>
+      <p class="zh">接下來是所有人都會答錯的部分。「95% 信心」是對<b>程序</b>的承諾，不是對某一個區間的承諾：把整個研究重做很多次、每次都算一個區間，大約 95% 的區間會抓到 μ——也就是約 5% 會漏接。講義那頁的標題就叫「信賴區間有時會失手」。親眼看它發生：</p>
+    </div>
+
+    <div class="sim">
+      <div class="sim-head">
+        <span class="sim-title">CI simulator 信賴區間模擬器 — population: μ = 100, σ = 15, each sample n = 25</span>
+        <div class="sim-ctrl">
+          <button class="btn primary" id="ciDraw">Draw 50 samples 抽 50 個樣本</button>
+          <button class="btn" id="ciReset">↺ Reset 歸零</button>
+        </div>
+      </div>
+      <div class="sim-msg" id="ciMsg">Each row is one sample's 95% CI: x̄ ± 1.96 × σ/√25. Green = captures μ; red = misses. 每列是一個樣本的 95% CI：綠＝抓到 μ、紅＝漏接。</div>
+      <div id="ciPlot"></div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">samples drawn 已抽樣本</span><br><span class="rc-v" id="ciN">0</span></div>
+        <div class="result-cell"><span class="rc-l">captured μ 抓到 μ</span><br><span class="rc-v" id="ciHit">0</span></div>
+        <div class="result-cell"><span class="rc-l">coverage 累積涵蓋率</span><br><span class="rc-v" id="ciCov">—</span></div>
+      </div>
+      <p class="note">Keep clicking: the running coverage drifts toward 95%. No single interval is "95% likely" to contain μ — it either does or it doesn't. The 95% belongs to the long-run procedure. 一直按：累積涵蓋率會逐漸靠向 95%。任何單一區間並非「95% 機率包含 μ」——它要嘛包含、要嘛不包含；95% 屬於長期執行的程序。</p>
+    </div>
+
+    <div class="callout good"><span class="mark">Use it</span><span>CIs double as tests (lecture quiz 2.06): the SAT study's 95% CI was (1157.90, 1223.35). Since the board's target 1200 lies <b>inside</b>, the mean is not significantly different from 1200 at α = .05.<span class="zh">CI 可以直接當檢定用（講義 Quiz 2.06）：SAT 研究的 95% CI 是 (1157.90, 1223.35)，董事會目標 1200 落在區間內 → α = .05 下平均與 1200 無顯著差異。</span></span></div>
+  </section>
+
+  <!-- ============ 3 five steps ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>The Five-Step Hypothesis Testing Framework</h2><p class="h2-zh">假設檢定五步驟框架</p></div></div>
+    <div class="bi">
+      <p class="en">Every test in this course — t, chi-square, ANOVA, regression — runs the same five-step script. Learn it once here; Units 5–11 only swap the statistic in step 4.</p>
+      <p class="zh">本課程的每個檢定——t、卡方、ANOVA、迴歸——跑的都是同一套五步驟劇本。在這裡學一次；單元 5–11 只是把步驟 4 的統計量換掉而已。</p>
+    </div>
+    <ol class="clickpath">
+      <li><span class="no">1</span><span><b>State hypotheses.</b> H<sub>0</sub>: no difference — any observed gap is population variability. H<sub>1</sub>: there is a real difference. E.g., H<sub>0</sub>: fiber intake does not differ between men and women; H<sub>1</sub>: it does. A good hypothesis includes a rationale.<span class="zh">寫假說。H₀：無差異——看到的差距只是母體變異；H₁：有真實差異。例：H₀ 男女膳食纖維攝取無差異、H₁ 有差異。好的假說要附理由。</span></span></li>
+      <li><span class="no">2</span><span><b>Set α before looking at data.</b> Usually .05; the lecture notes some fields (e.g., exploratory cancer research) tolerate .09–.10. Once chosen, α is <em>set in stone</em>.<span class="zh">看資料前先訂 α。通常 .05；講義註明某些領域（如癌症研究）願承擔較高風險用 .09–.10。一旦選定，α 不可再改。</span></span></li>
+      <li><span class="no">3</span><span><b>Check assumptions &amp; describe the data</b> — scale of measurement, independence, distribution shape, outliers (Unit 3's toolkit).<span class="zh">檢查假設並描述資料——量尺、獨立性、分布形狀、離群值（單元 3 的工具箱）。</span></span></li>
+      <li><span class="no">4</span><span><b>Compute the test statistic and its p value.</b><span class="zh">計算檢定統計量與 p 值。</span></span></li>
+      <li><span class="no">5</span><span><b>Decide and report:</b> p &lt; α → reject H<sub>0</sub>; p ≥ α → fail to reject H<sub>0</sub>. Report the statistic, df, exact p, and (from Unit 5 on) an effect size.<span class="zh">決策與報告：p &lt; α 拒絕 H₀；p ≥ α 不拒絕 H₀。報告統計量、自由度、精確 p 值，之後的單元還要加效果量。</span></span></li>
+    </ol>
+    <div class="callout"><span class="mark">p value</span><span><b>The correct definition:</b> the p value is the probability of seeing data <em>at least this extreme</em> <b>if H<sub>0</sub> were true</b>. It is <em>not</em> the probability that H<sub>0</sub> is true, not the probability the result is due to chance, and 1−p is not the probability H<sub>1</sub> is true. It measures how surprised H<sub>0</sub> should be by your data — nothing more.<span class="zh"><b>正確定義：</b>p 值是「假設 H₀ 為真時，看到至少這麼極端的資料」的機率。它<b>不是</b> H₀ 為真的機率、不是結果出於巧合的機率，1−p 也不是 H₁ 為真的機率。它衡量的是你的資料讓 H₀ 有多難堪——僅此而已。</span></span></div>
+    <div class="callout info"><span class="mark">Analogy</span><span>The lecture's judicial analogy: H<sub>0</sub> is the presumption of innocence. A verdict of "not guilty" means the evidence was insufficient — it never means "proven innocent". Likewise p ≥ α means <b>fail to reject</b> H<sub>0</sub>, never "H<sub>0</sub> is true".<span class="zh">講義的司法類比：H₀ 是無罪推定。「無罪判決」代表證據不足，從不代表「證明清白」。同理，p ≥ α 是「不拒絕 H₀」，永遠不是「H₀ 為真」。</span></span></div>
+    <div id="cp3"></div>
+  </section>
+
+  <!-- ============ 4 errors & power ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>Two Ways to Be Wrong — and the Power to Be Right</h2><p class="h2-zh">兩類錯誤與統計檢定力</p></div></div>
+    <div class="bi">
+      <p class="en">Every decision in step 5 can go wrong in exactly two ways. α = .05 means: <em>if H<sub>0</sub> is true</em>, you will falsely reject it about 1 time in 20. β is the miss rate when a real effect exists — and <b>power = 1 − β</b> is the probability you catch it.</p>
+      <p class="zh">步驟 5 的決策恰好有兩種出錯方式。α = .05 的意思是：若 H₀ 為真，大約每 20 次會誤拒 1 次。β 是真效果存在時的漏接率——<b>檢定力 = 1 − β</b>，就是抓到真效果的機率。</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable">
+      <tr><th></th><th>H₀ true 為真（無效果）</th><th>H₀ false 為假（有效果）</th></tr>
+      <tr><th>Reject H₀ 拒絕</th><td style="color:var(--bad);font-weight:700">Type I error 型一錯誤 (α)<br><span style="font-weight:400">false positive 偽陽性</span></td><td style="color:var(--ok);font-weight:700">Correct ✓ 正確<br><span style="font-weight:400">power 檢定力 = 1 − β</span></td></tr>
+      <tr><th>Fail to reject 不拒絕</th><td style="color:var(--ok);font-weight:700">Correct ✓ 正確<br><span style="font-weight:400">(1 − α)</span></td><td style="color:var(--bad);font-weight:700">Type II error 型二錯誤 (β)<br><span style="font-weight:400">false negative 偽陰性</span></td></tr>
+    </table></div>
+    <div class="bi">
+      <p class="en">The lecture lists four levers that raise power: bigger <b>n</b>, bigger <b>effect size</b> (e.g., Cohen's d, Pearson r), a more lenient <b>α</b> (.01 → .05 → .10 trades Type I for Type II), and <b>lower variability</b>. Play with the first two:</p>
+      <p class="zh">講義列出提高檢定力的四個槓桿：更大的樣本數 n、更大的效果量（如 Cohen's d、Pearson r）、更寬鬆的 α（.01 → .05 → .10，用型一換型二）、以及更低的變異性。動手玩前兩個：</p>
+    </div>
+    <div class="widget">
+      <div class="widget-row">
+        <label>Effect size d 效果量</label>
+        <input type="range" id="pwD" min="0.1" max="1.2" step="0.05" value="0.5">
+        <span class="rc-v" id="pwDv" style="min-width:44px">0.50</span>
+      </div>
+      <div class="widget-row">
+        <label>n per group 每組樣本數</label>
+        <input type="range" id="pwN" min="5" max="200" step="5" value="50">
+        <span class="rc-v" id="pwNv" style="min-width:44px">50</span>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">approx. power 近似檢定力</span><br><span class="rc-v" id="pwOut">—</span></div>
+        <div class="result-cell"><span class="rc-l">β (miss rate 漏接率)</span><br><span class="rc-v" id="pwBeta">—</span></div>
+        <div class="result-cell"><span class="rc-l">verdict 判定</span><br><span class="rc-v" id="pwVerdict" style="font-size:15px">—</span></div>
+      </div>
+      <p class="note">Teaching approximation for a two-sample, two-tailed test at α = .05: power ≈ Φ( d·√(n/2) − 1.96 ). Real studies should use a proper sample-size calculator (e.g., G*Power). 教學用近似公式（雙樣本雙尾、α = .05）：power ≈ Φ( d·√(n/2) − 1.96 )。實際研究請用正式的樣本數計算工具（如 G*Power）。</p>
+    </div>
+    <div class="callout good"><span class="mark">Benchmark</span><span>The conventional target is <b>power ≥ .80</b>. With d = 0.5 (medium), you need about 64 per group to reach it — check it on the sliders. Underpowered studies don't just miss effects; the effects they do find are exaggerated.<span class="zh">慣例目標是檢定力 ≥ .80。d = 0.5（中等效果）時每組約需 64 人才達標——用滑桿驗證看看。檢定力不足的研究不只漏接效果；連它抓到的效果都常被高估。</span></span></div>
+  </section>
+
+  <!-- ============ 5 sample size ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>The Power of n: The Two Coin Experiments</h2><p class="h2-zh">樣本數的威力：硬幣雙實驗</p></div></div>
+    <div class="bi">
+      <p class="en">The lecture's most instructive demo. Fix the effect (57% heads) and vary n: with 100 flips, z = 1.40, p = .16 — nothing. With 10,000 flips, z = 14.0, p &lt; .0001 — overwhelming. Conversely, fix n = 100 and vary the effect: 55 heads is nothing (p = .37), 15 heads is a scandal (p &lt; .0001). <b>p values confound effect size with sample size</b> — that is why Unit 5 starts insisting on effect sizes.</p>
+      <p class="zh">講義最有教學價值的演示。固定效果（57% 正面）改變 n：丟 100 次，z = 1.40、p = .16——沒事；丟 10,000 次，z = 14.0、p &lt; .0001——鐵證如山。反過來固定 n = 100 改變效果：55 次正面沒事（p = .37）、15 次正面是醜聞（p &lt; .0001）。<b>p 值把效果量和樣本數混在一起</b>——這正是單元 5 開始堅持報告效果量的原因。</p>
+    </div>
+
+    <div class="widget">
+      <div class="sim-head"><span class="sim-title">Is this coin fair? 這枚硬幣公平嗎（H₀: P(heads) = 0.5）</span></div>
+      <div class="widget-row">
+        <label>Flips n 投擲次數</label>
+        <select id="cnN">
+          <option value="10">10</option>
+          <option value="40">40</option>
+          <option value="100" selected>100</option>
+          <option value="400">400</option>
+          <option value="1000">1,000</option>
+          <option value="10000">10,000</option>
+        </select>
+        <label>Heads 正面比例</label>
+        <input type="range" id="cnP" min="1" max="99" step="1" value="57">
+        <span class="rc-v" id="cnPv" style="min-width:44px">57%</span>
+      </div>
+      <div class="widget-row">
+        <button class="btn" id="cnCase1">Preset: 57 / 100</button>
+        <button class="btn" id="cnCase2">Preset: 5,700 / 10,000</button>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">heads 正面次數</span><br><span class="rc-v" id="cnHeads">—</span></div>
+        <div class="result-cell"><span class="rc-l">z</span><br><span class="rc-v" id="cnZ">—</span></div>
+        <div class="result-cell"><span class="rc-l">p (two-tail)</span><br><span class="rc-v" id="cnPout">—</span></div>
+        <div class="result-cell"><span class="rc-l">verdict at α = .05</span><br><span class="rc-v" id="cnVerdict" style="font-size:15px">—</span></div>
+      </div>
+      <p class="note">z = (p̂ − 0.5) ⁄ √(0.25/n), normal approximation. The lecture tables below use the exact binomial test, so their p values differ slightly at small n. z = (p̂ − 0.5) ⁄ √(0.25/n)，常態近似；下方講義表用二項精確檢定，小樣本時 p 值略有差異。</p>
+    </div>
+
+    <div class="cards2">
+      <div class="card"><h4>Lecture table 1 — fix n = 100, vary effect 固定 n 改效果（講義）</h4>
+        <div class="tbl-wrap"><table class="dtable">
+          <tr><th>Heads 正面</th><th>p (exact 精確)</th></tr>
+          <tr><td>55 / 100</td><td>.3682</td></tr>
+          <tr><td>40 / 100</td><td>.0569</td></tr>
+          <tr><td>37 / 100</td><td>.0120</td></tr>
+          <tr><td class="hl-cell">15 / 100</td><td class="hl-cell">&lt; .0001</td></tr>
+        </table></div>
+        <p class="note">Farther from 50% = bigger effect = smaller p. 離 50% 越遠＝效果量越大＝p 越小。</p>
+      </div>
+      <div class="card"><h4>Lecture table 2 — fix 40% heads, vary n 固定效果改 n（講義）</h4>
+        <div class="tbl-wrap"><table class="dtable">
+          <tr><th>Result 結果</th><th>p (exact 精確)</th></tr>
+          <tr><td>4 / 10</td><td>.7539</td></tr>
+          <tr><td>16 / 40</td><td>.2682</td></tr>
+          <tr><td>40 / 100</td><td>.0569</td></tr>
+          <tr><td class="hl-cell">160 / 400</td><td class="hl-cell">&lt; .0001</td></tr>
+        </table></div>
+        <p class="note">Same effect, growing n: p collapses. 同一效果量，n 越大 p 越小。</p>
+      </div>
+    </div>
+    <div id="cp5"></div>
+  </section>
+
+  <!-- ============ 6 multiple testing ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>The Multiple Testing Problem</h2><p class="h2-zh">多重檢定問題</p></div></div>
+    <div class="bi">
+      <p class="en">Each test at α = .05 carries a 5% false-alarm risk <em>on its own</em>. Run m independent tests and the family-wise error rate — the chance of <b>at least one</b> false positive — compounds: FWER = 1 − (1 − .05)<sup>m</sup>. Twenty tests on noise and a "discovery" is more likely than not.</p>
+      <p class="zh">每個 α = .05 的檢定「單獨」帶著 5% 的誤報風險。跑 m 個獨立檢定，族系錯誤率（至少出現一次偽陽性的機率）會複利成長：FWER = 1 − (1 − .05)<sup>m</sup>。對純雜訊跑二十個檢定，「發現」的機率過半。</p>
+    </div>
+    <div class="widget">
+      <div class="widget-row">
+        <label>Number of comparisons m 比較次數</label>
+        <input type="range" id="fwM" min="1" max="20" step="1" value="3">
+        <span class="rc-v" id="fwMv" style="min-width:32px">3</span>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">FWER = 1 − 0.95<sup>m</sup></span><br><span class="rc-v" id="fwOut">—</span></div>
+        <div class="result-cell"><span class="rc-l">Bonferroni α′ = .05/m</span><br><span class="rc-v" id="fwBon">—</span></div>
+      </div>
+      <div id="fwBar" style="margin-top:10px"></div>
+      <p class="note">Milestones 里程碑: m = 3 → FWER = .143 · m = 10 → .401 · m = 20 → .642. Bonferroni fixes the family by testing each comparison at α/m — simple, but conservative when m is large. Bonferroni 校正把每個比較改用 α/m 檢定——簡單有效，但 m 大時偏保守。</p>
+    </div>
+    <div class="callout"><span class="mark">Preview</span><span>This is exactly why comparing 3+ group means uses <b>ANOVA</b> (one overall test) followed by corrected <b>post-hoc</b> comparisons — the full toolkit arrives in Unit 7. It is also why "we tested 40 outcomes and one was significant" should never impress you.<span class="zh">這正是比較三組以上平均數要用 ANOVA（一次總檢定）＋校正後事後比較的原因——完整工具在單元 7。也是為什麼「我們檢定了 40 個結果、有一個顯著」完全不值得驚豔。</span></span></div>
+  </section>
+
+  <!-- ============ 7 parametric vs nonparametric ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Parametric or Nonparametric? Three Criteria and a Map</h2><p class="h2-zh">參數或無母數？三準則與對照地圖</p></div></div>
+    <div class="bi">
+      <p class="en">Parametric tests (t, ANOVA, Pearson) compare means and assume interval/ratio data, roughly normal distributions, and — in some tests — equal variances. Nonparametric tests are <b>distribution-free</b>: they replace values with ranks, assume little, and shrug at outliers, at the cost of discarding scale information and some power. The Week 5 slides give three checkpoints for choosing:</p>
+      <p class="zh">參數檢定（t、ANOVA、Pearson）比較平均數，假設 interval/ratio 量尺、近似常態、部分檢定還要求變異數相等。無母數檢定是 distribution-free：用名次取代原值、假設極少、對離群值免疫——代價是丟掉尺度資訊、檢定力較低。Week 5 講義給了三個選擇準則：</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>1 · Data type 資料型態</h4>
+        <ul>
+          <li>Ordinal or nominal DV, or small n → nonparametric.<span class="zh">次序/名目依變數或小樣本 → 無母數。</span></li>
+          <li>Continuous DV with adequate n → parametric. Rule of thumb: N should exceed the number of variables studied.<span class="zh">連續依變數＋樣本夠大 → 參數。經驗法則：N 要大於研究中的變數個數。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>2 · Distribution 分布</h4>
+        <ul>
+          <li>Parametric tests want approximate normality — check skewness/kurtosis and the plots from Unit 3 (histogram, normal probability plot, box plot).<span class="zh">參數檢定要求近似常態——用偏態/峰度與單元 3 的圖（直方圖、常態機率圖、盒鬚圖）檢查。</span></li>
+          <li>Non-normal? Try a transformation first (log for right skew, square-root for counts, arcsine for proportions); if that fails, go nonparametric.<span class="zh">非常態？先試資料轉換（右偏取 log、計數開根號、比例用 arcsine）；轉不動再用無母數。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>3 · Equal variances 變異數相等性</h4>
+        <ul>
+          <li>Check with <b>Levene's test</b> (SPSS runs it automatically inside the t test; in one-way ANOVA tick "Homogeneity of variance test" under Options).<span class="zh">用 Levene 檢定（SPSS 的 t 檢定自動附帶；one-way ANOVA 要在 Options 勾「變異數同質性檢定」）。</span></li>
+          <li>Quick screen: if one group's SD is more than <b>twice</b> another's, treat variances as unequal. Some tests have unequal-variance versions (Welch t); others force you nonparametric.<span class="zh">快篩法：任一組 SD 超過另一組兩倍即視為不等。有些檢定有不等變異版本（Welch t），沒有的就得改無母數。</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>The swap table 參數↔無母數對照表</h3>
+    <div class="tbl-wrap"><table class="dtable">
+      <tr><th>Design 設計</th><th>Parametric 參數（比較 means）</th><th>Nonparametric 無母數（比較 medians/ranks）</th></tr>
+      <tr><td>2 independent groups 兩獨立組</td><td>Independent t test</td><td>Mann–Whitney U</td></tr>
+      <tr><td>2 paired measures 成對測量</td><td>Paired t test</td><td>Wilcoxon signed-rank</td></tr>
+      <tr><td>3+ groups 三組以上</td><td>One-way ANOVA</td><td>Kruskal–Wallis</td></tr>
+      <tr><td>Repeated measures 重複測量</td><td>rANOVA</td><td>(rank-based alternatives)</td></tr>
+      <tr><td>Correlation 相關</td><td>Pearson's r</td><td>Spearman's rank order</td></tr>
+      <tr><td>Categorical counts 類別次數</td><td>—</td><td>Chi-square (Unit 6)</td></tr>
+    </table></div>
+    <div class="callout info"><span class="mark">Map</span><span>Every row of this table is a coming unit: t tests (U5), chi-square (U6), ANOVA (U7), correlation (U8). When a test's assumptions collapse, you now know exactly which door to exit through.<span class="zh">這張表的每一列都是接下來的單元：t 檢定（U5）、卡方（U6）、ANOVA（U7）、相關（U8）。當檢定假設垮掉時，你已經知道該從哪扇門離開。</span></span></div>
+  </section>
+
+  <!-- ============ 8 quiz ============ -->
+  <section class="unit" id="s8">
+    <div class="sec-label"><span class="sec-num">§8</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u03.html"><span class="dir">◀ Previous</span>U3 · Descriptive Statistics &amp; Data Presentation 描述統計與資料呈現</a>
+    <a href="u05.html"><span class="dir">Next ▶</span>U5 · t Tests: Comparing Means t 檢定</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- §1 checkpoint (lecture quiz 2.03) ---------- */
+  initCheckpoint("cp1", {
+    en:"When is the distribution of sample means approximately normal? (lecture quiz 2.03)",
+    zh:"樣本平均的分布何時近似常態？（講義 Quiz 2.03）",
+    opts:["Only when the population is normal","Only when n is large","When the population is normal OR n is large enough","Never — means follow the t distribution"],
+    ans:2,
+    exp_en:"Both routes work: a normal population makes means normal at any n; the CLT makes them approximately normal for large n regardless of the population's shape.",
+    exp_zh:"兩條路都通：母體常態則任何 n 下平均都常態；母體不常態時，n 夠大 CLT 也保證近似常態。（講義答案：a 和 b。）"
+  });
+
+  /* ---------- §2 CI simulator ---------- */
+  const CI_MU = 100, CI_SIGMA = 15, CI_N = 25;
+  const CI_SE = CI_SIGMA/Math.sqrt(CI_N);       // 3
+  const CI_HW = 1.96*CI_SE;                     // 5.88
+  let ciTotal = 0, ciHits = 0;
+  function randn(){
+    let u = 0, v = 0;
+    while(u === 0) u = Math.random();
+    while(v === 0) v = Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  }
+  function ciDrawBatch(){
+    const lo = 88, hi = 112;
+    const X = v => 30 + (Math.min(Math.max(v,lo),hi) - lo)/(hi - lo)*640;
+    const rows = 50, rowH = 6, top = 24;
+    let hitB = 0;
+    let s = '<svg viewBox="0 0 700 '+(top + rows*rowH + 26)+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto" role="img" aria-label="confidence interval simulation">';
+    s += '<line x1="'+X(CI_MU)+'" y1="'+(top-14)+'" x2="'+X(CI_MU)+'" y2="'+(top+rows*rowH+4)+'" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    s += '<text x="'+X(CI_MU)+'" y="'+(top-18)+'" text-anchor="middle" font-size="12" fill="var(--ink)" font-weight="700">μ = 100</text>';
+    for(let i=0;i<rows;i++){
+      const xbar = CI_MU + randn()*CI_SE;
+      const l = xbar - CI_HW, r = xbar + CI_HW;
+      const hit = (l <= CI_MU && CI_MU <= r);
+      if(hit) hitB++;
+      const y = top + i*rowH + rowH/2;
+      const col = hit ? "var(--ok)" : "var(--bad)";
+      s += '<line x1="'+X(l)+'" y1="'+y+'" x2="'+X(r)+'" y2="'+y+'" stroke="'+col+'" stroke-width="'+(hit?2:3)+'"/>';
+      s += '<circle cx="'+X(xbar)+'" cy="'+y+'" r="1.8" fill="'+col+'"/>';
+    }
+    const axY = top + rows*rowH + 10;
+    [90,95,100,105,110].forEach(v => {
+      s += '<text x="'+X(v)+'" y="'+(axY+10)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+v+'</text>';
+    });
+    s += '</svg>';
+    document.getElementById("ciPlot").innerHTML = s;
+    ciTotal += rows; ciHits += hitB;
+    document.getElementById("ciN").textContent = ciTotal;
+    document.getElementById("ciHit").textContent = ciHits;
+    document.getElementById("ciCov").textContent = fmt(100*ciHits/ciTotal,1) + "%";
+    document.getElementById("ciMsg").innerHTML =
+      "This batch: <b>" + hitB + " / 50</b> intervals captured μ; <b style='color:var(--bad)'>" + (50-hitB) + " missed</b>. Running coverage: <b>" +
+      fmt(100*ciHits/ciTotal,1) + "%</b> → converging on 95%.<span class='zh'>這批：" + hitB + "/50 個區間抓到 μ、" + (50-hitB) + " 個漏接。累積涵蓋率 " +
+      fmt(100*ciHits/ciTotal,1) + "%，正逐漸收斂到 95%。</span>";
+  }
+  document.getElementById("ciDraw").addEventListener("click", ciDrawBatch);
+  document.getElementById("ciReset").addEventListener("click", () => {
+    ciTotal = 0; ciHits = 0;
+    document.getElementById("ciN").textContent = "0";
+    document.getElementById("ciHit").textContent = "0";
+    document.getElementById("ciCov").textContent = "—";
+    document.getElementById("ciPlot").innerHTML = "";
+    document.getElementById("ciMsg").innerHTML = "Each row is one sample's 95% CI: x̄ ± 1.96 × σ/√25. Green = captures μ; red = misses. 每列是一個樣本的 95% CI：綠＝抓到 μ、紅＝漏接。";
+  });
+  ciDrawBatch();
+
+  /* ---------- §3 checkpoint ---------- */
+  initCheckpoint("cp3", {
+    en:"Your test gives p = .21 at α = .05. The correct conclusion is…",
+    zh:"檢定得到 p = .21、α = .05。正確結論是……",
+    opts:["H₀ is true","H₀ is probably true (79% likely)","Fail to reject H₀ — the evidence is insufficient","Increase α until the result is significant"],
+    ans:2,
+    exp_en:"Like a 'not guilty' verdict: the evidence didn't clear the bar. p is not the probability that H₀ is true, and α can never be changed after the fact.",
+    exp_zh:"如同「無罪判決」：證據不夠力，僅此而已。p 不是 H₀ 為真的機率，α 也絕不能事後調整。"
+  });
+
+  /* ---------- §4 power widget ---------- */
+  function runPw(){
+    const d = +document.getElementById("pwD").value;
+    const n = +document.getElementById("pwN").value;
+    document.getElementById("pwDv").textContent = fmt(d,2);
+    document.getElementById("pwNv").textContent = n;
+    const power = normCdf(d*Math.sqrt(n/2) - 1.96);
+    document.getElementById("pwOut").textContent = fmt(100*power,1) + "%";
+    document.getElementById("pwBeta").textContent = fmt(100*(1-power),1) + "%";
+    const v = document.getElementById("pwVerdict");
+    v.textContent = power >= 0.8 ? "adequate 達標 (≥80%)" : "underpowered 不足";
+    v.style.color = power >= 0.8 ? "var(--ok)" : "var(--bad)";
+  }
+  document.getElementById("pwD").addEventListener("input", runPw);
+  document.getElementById("pwN").addEventListener("input", runPw);
+  runPw();
+
+  /* ---------- §5 coin explorer ---------- */
+  function runCoin(){
+    const n = +document.getElementById("cnN").value;
+    const pct = +document.getElementById("cnP").value;
+    document.getElementById("cnPv").textContent = pct + "%";
+    const phat = pct/100;
+    const heads = Math.round(phat*n);
+    const z = (phat - 0.5)/Math.sqrt(0.25/n);
+    const p = pFromZ(z);
+    document.getElementById("cnHeads").textContent = heads.toLocaleString() + " / " + n.toLocaleString();
+    document.getElementById("cnZ").textContent = fmt(z,2);
+    document.getElementById("cnPout").innerHTML = fmtP(p);
+    const v = document.getElementById("cnVerdict");
+    v.textContent = p < 0.05 ? "reject H₀ — biased 拒絕：有偏" : "fair enough 不拒絕：看不出偏";
+    v.style.color = p < 0.05 ? "var(--bad)" : "var(--ok)";
+  }
+  document.getElementById("cnN").addEventListener("change", runCoin);
+  document.getElementById("cnP").addEventListener("input", runCoin);
+  document.getElementById("cnCase1").addEventListener("click", () => {
+    document.getElementById("cnN").value = "100";
+    document.getElementById("cnP").value = "57";
+    runCoin();
+  });
+  document.getElementById("cnCase2").addEventListener("click", () => {
+    document.getElementById("cnN").value = "10000";
+    document.getElementById("cnP").value = "57";
+    runCoin();
+  });
+  runCoin();
+
+  /* ---------- §5 checkpoint (lecture quiz 2.04) ---------- */
+  initCheckpoint("cp5", {
+    en:"Could a FAIR coin land heads 100 times in 100 flips? (lecture quiz 2.04)",
+    zh:"一枚公平的硬幣有可能 100 次全丟出正面嗎？（講義 Quiz 2.04）",
+    opts:["No — that would prove the coin is biased","Yes — possible, just astronomically unlikely","Only if the flips are not independent","No — the CLT forbids it"],
+    ans:1,
+    exp_en:"Probability (1/2)^100 ≈ 8×10⁻³¹: possible, absurdly improbable. Hypothesis tests deal in improbability, never impossibility — which is why Type I errors can always happen.",
+    exp_zh:"機率 (1/2)^100 ≈ 8×10⁻³¹：可能，但荒謬地不可能。假設檢定處理的是「不太可能」而非「不可能」——所以型一錯誤永遠可能發生。"
+  });
+
+  /* ---------- §6 FWER widget ---------- */
+  function runFw(){
+    const m = +document.getElementById("fwM").value;
+    document.getElementById("fwMv").textContent = m;
+    const fwer = 1 - Math.pow(0.95, m);
+    document.getElementById("fwOut").textContent = fmt(fwer,3);
+    document.getElementById("fwBon").textContent = fmt(0.05/m,4);
+    const w = Math.round(fwer*100);
+    document.getElementById("fwBar").innerHTML =
+      '<svg viewBox="0 0 700 46" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto" role="img" aria-label="FWER bar">' +
+      '<rect x="0" y="8" width="660" height="20" rx="10" fill="var(--accent-soft)" stroke="var(--line)"/>' +
+      '<rect x="0" y="8" width="'+(660*fwer)+'" height="20" rx="10" fill="'+(fwer>0.3?"var(--bad)":"var(--warn)")+'"/>' +
+      '<text x="'+Math.min(660*fwer+8, 600)+'" y="23" font-size="13" font-weight="700" fill="var(--ink)">'+w+'% chance of ≥1 false positive 至少一次偽陽性</text>' +
+      '</svg>';
+  }
+  document.getElementById("fwM").addEventListener("input", runFw);
+  runFw();
+
+  /* ---------- §8 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"The p value is best defined as…",
+     zh:"p 值的最佳定義是……",
+     opts:["The probability that H₀ is true","The probability of data at least this extreme, assuming H₀ is true","The probability the result occurred by chance","1 minus the probability that H₁ is true"],
+     ans:1,
+     exp_en:"p conditions on H₀ being true and measures the extremeness of the data. It says nothing directly about the probability of either hypothesis.",
+     exp_zh:"p 值以「H₀ 為真」為前提，衡量資料有多極端；它完全沒有直接告訴你任一假說為真的機率。"},
+    {en:"The SAT study's 95% CI for the mean score is (1157.90, 1223.35). The board's target is 1200, α = .05. Conclusion? (lecture quiz 2.06)",
+     zh:"SAT 研究平均分數的 95% CI 為 (1157.90, 1223.35)，董事會目標 1200、α = .05。結論？（講義 Quiz 2.06）",
+     opts:["The mean is significantly below 1200","The true mean does not differ significantly from 1200","The mean is significantly above 1200","The CI is too wide to conclude anything"],
+     ans:1,
+     exp_en:"1200 lies inside the interval, so a test of H₀: μ = 1200 would not reject at α = .05 — CI and two-tailed test always agree.",
+     exp_zh:"1200 落在區間內，H₀: μ = 1200 在 α = .05 下不會被拒絕——CI 與雙尾檢定的結論永遠一致。"},
+    {en:"A screening study concludes a drug works when it actually does nothing. This is…",
+     zh:"研究結論說藥有效，實際上藥毫無作用。這是……",
+     opts:["A Type II error (β)","A Type I error (α) — a false positive","Low statistical power","Sampling bias"],
+     ans:1,
+     exp_en:"Rejecting a true H₀ is a Type I error, controlled at rate α. Missing a real effect would be Type II (β).",
+     exp_zh:"誤拒為真的 H₀ 是型一錯誤，發生率由 α 控制；漏掉真效果才是型二（β）。"},
+    {en:"57% heads gives p = .16 with 100 flips but p < .0001 with 10,000 flips. Why?",
+     zh:"同樣 57% 正面，100 次投擲 p = .16、10,000 次投擲 p < .0001。為什麼？",
+     opts:["The effect size grew with more flips","Larger n shrinks the standard error, so the same effect becomes more detectable","The 10,000-flip experiment was biased","α changes with sample size"],
+     ans:1,
+     exp_en:"SE = √(0.25/n) falls with n, so z = 0.07/SE grows from 1.40 to 14.0. Effect size (7 points off fair) never changed — only the precision did.",
+     exp_zh:"SE = √(0.25/n) 隨 n 縮小，z = 0.07/SE 從 1.40 漲到 14.0。效果量（偏離公平 7 個百分點）從沒變——變的是精確度。"},
+    {en:"You run 10 independent tests at α = .05 on pure noise. The chance of at least one 'significant' finding is about…",
+     zh:"對純雜訊跑 10 個獨立檢定（α = .05），至少出現一個「顯著」結果的機率約為……",
+     opts:["5%","10%","40%","95%"],
+     ans:2,
+     exp_en:"FWER = 1 − 0.95¹⁰ = .401. The Bonferroni fix tests each comparison at .05/10 = .005.",
+     exp_zh:"FWER = 1 − 0.95¹⁰ = .401。Bonferroni 校正改用 .05/10 = .005 檢定每個比較。"},
+    {en:"Patient satisfaction is measured on an ordinal 1–4 scale in two independent clinics. The appropriate test is…",
+     zh:"病人滿意度以 1–4 次序量尺測量，比較兩家獨立診所。適合的檢定是……",
+     opts:["Independent t test","Paired t test","Mann–Whitney U","Pearson correlation"],
+     ans:2,
+     exp_en:"Ordinal DV + two independent groups → the nonparametric Mann–Whitney U, the rank-based swap for the independent t.",
+     exp_zh:"次序依變數＋兩獨立組 → 無母數的 Mann–Whitney U，即獨立 t 的等級版替身。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

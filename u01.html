@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U1 · Course Introduction &amp; Statistics in Research｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 Why stats</a>
+      <a href="#s2">2 Six steps</a>
+      <a href="#s3">3 Seven types</a>
+      <a href="#s4">4 Probability</a>
+      <a href="#s5">5 OR lab</a>
+      <a href="#s6">6 Errors</a>
+      <a href="#s7">7 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 1 · Module A 研究與資料基礎 Foundations</div>
+    <h1>Course Introduction &amp; Statistics in Research</h1>
+    <p class="h1-zh">課程導論與研究中的統計</p>
+    <div class="bi">
+      <p class="en lead">"30% of smokers develop heart disease — so you should quit, right?" Wait. What percentage of <em>non-smokers</em> develop heart disease? If it is also 30%, the scary headline says nothing at all. This course is about that reflex: asking what the numbers are being compared to, knowing which analysis answers which question, and running it yourself in R, SPSS and SAS. Unit 1 sets up the map — the analytics workflow, the family of statistical analyses, just enough probability, and your first real effect measure: the odds ratio.</p>
+      <p class="zh">「30% 的吸菸者會得心臟病——所以該戒菸了吧？」等等，那非吸菸者是多少？如果也是 30%，這個嚇人的標題其實什麼都沒說。這門課要練的就是這個反射動作：問「數字在跟什麼比」、知道哪種分析回答哪種問題，並且自己用 R、SPSS、SAS 跑出來。單元 1 先把地圖攤開——資料分析流程、統計分析的家族、剛好夠用的機率，以及你的第一個效果量：勝算比。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">R · SPSS · SAS 三工具</span>
+      <span class="chip">資料分析六步驟</span>
+      <span class="chip">統計分析七大類型</span>
+      <span class="chip">條件機率 Conditional probability</span>
+      <span class="chip">Odds Ratio 勝算比</span>
+      <span class="chip">Type I / II Errors</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 2 slides (Basic Probability Theory · Data Analytics)</b> | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 why statistics ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>Why Research Needs Statistics</h2><p class="h2-zh">為什麼研究需要統計</p></div></div>
+    <div class="bi">
+      <p class="en">Three jobs this course prepares you for: <b>read</b> research critically (spot how statistics get misused), <b>do</b> research (choose, run and report the right analysis for your term paper), and <b>defend</b> your conclusions with evidence. Statistics is the grammar of all three. We practice in three tools — the lectures lean on SAS and R, and every test unit gives you the SPSS menu path too.</p>
+      <p class="zh">這門課幫你準備三件事：批判性地「讀」研究（看穿統計被誤用的手法）、動手「做」研究（為期末報告選對、跑對、寫對分析），以及用證據「捍衛」你的結論。統計是這三件事共同的文法。我們用三種工具練習——講義以 SAS 與 R 為主，每個檢定單元也都附 SPSS 選單路徑。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>R</h4>
+        <ul>
+          <li>Free, open source, scriptable — the research community's lingua franca<span class="zh">免費開源、可寫腳本，研究社群的共通語言</span></li>
+          <li>One line per test: <code class="inline">t.test()</code>, <code class="inline">chisq.test()</code>, <code class="inline">lm()</code></li>
+        </ul>
+      </div>
+      <div class="card"><h4>SPSS</h4>
+        <ul>
+          <li>Menu-driven — no code needed, popular in health &amp; social sciences<span class="zh">選單操作、不用寫程式，醫療與社會科學常用</span></li>
+          <li>We give the click path for every test 每個檢定都附點選路徑</li>
+        </ul>
+      </div>
+      <div class="card"><h4>SAS</h4>
+        <ul>
+          <li>Industry standard in healthcare, pharma and government data<span class="zh">醫療、製藥與政府資料的業界標準</span></li>
+          <li>Lecture outputs use SAS — learn to read its tables<span class="zh">講義輸出以 SAS 為主，要學會讀它的表</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bi">
+      <p class="en">How you are graded — note where the weight sits: the term paper is the destination of everything we build.</p>
+      <p class="zh">評量方式——注意比重放在哪：期末報告是整學期所有訓練的匯流點。</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable" style="max-width:520px">
+      <tr><th>Assessment 評量項目</th><th>Weight 比重</th></tr>
+      <tr><td>Class participation 課堂參與</td><td>25%</td></tr>
+      <tr><td>Homework 作業</td><td>30%</td></tr>
+      <tr><td class="hl-cell">Final report 期末報告</td><td class="hl-cell">40%</td></tr>
+      <tr><td>Final exam 期末考</td><td>5%</td></tr>
+    </table></div>
+    <div class="callout info"><span class="mark">Plan</span><span>The final report (40%) is a small research project: design → data → analysis → write-up. Every unit feeds a piece of it — see the <a href="paper.html">term paper guide</a>.<span class="zh">期末報告（40%）是一個小型研究專案：設計 → 資料 → 分析 → 寫作。每個單元都是它的一塊拼圖——見<a href="paper.html">期末報告指引</a>。</span></span></div>
+  </section>
+
+  <!-- ============ 2 six steps ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>The Data Analytics Workflow: Six Steps</h2><p class="h2-zh">資料分析六步驟</p></div></div>
+    <div class="bi">
+      <p class="en">Analytics is the process of developing <em>actionable insights</em> from data through statistical models and analysis. It is not one magic model — it is a pipeline. Click each step to see what happens there and what goes wrong when it is skipped.</p>
+      <p class="zh">Analytics 是「透過統計模型與分析，從資料中發展可行動洞察」的過程。它不是一個神奇模型，而是一條生產線。點每個步驟看該做什麼、跳過會出什麼事。</p>
+    </div>
+    <div class="flow">
+      <button class="flow-node" data-note="<b>Step 1 · Data Collection.</b> The quality, quantity, validity and nature of the data directly affect every result downstream. Also think about variables that influence the outcome but are not directly collected — you cannot analyze what you never measured.<span class='zh'>資料的品質、數量、效度與性質直接影響下游所有結果。也要考慮「有影響但沒被直接收集」的變數——沒量到的東西永遠分析不到。</span>">
+        <b>1 · Data Collection 資料收集</b><span class="zh">品質、數量、效度決定一切</span>
+      </button>
+      <div class="flow-arrow">↓</div>
+      <button class="flow-node" data-note="<b>Step 2 · Data Preparation.</b> Raw data are rarely analyzable as-is. Most platforms want a <em>matrix</em>: columns = variables, rows = observations. Key jargon: <b>ETL</b> (Extract, Transform, Load — pull data from sources, clean/reshape it, load it into the analysis platform) and <b>ABT</b> (Analytics Base Table — the single flat table your models actually read).<span class='zh'>原始資料幾乎不能直接分析。多數平台要求「矩陣」形式：欄＝變數、列＝觀測值。兩個行話：ETL（抽取、轉換、載入）與 ABT（分析基底表——模型真正讀的那張大表）。</span>">
+        <b>2 · Data Preparation 資料準備</b><span class="zh">ETL → 矩陣形式 → ABT</span>
+      </button>
+      <div class="flow-arrow">↓</div>
+      <button class="flow-node" data-note="<b>Step 3 · Data Analysis.</b> Find the underlying trends: linear / nonlinear regression, principal component analysis, cluster analysis, normality checks. This is where you decide whether parametric models are OK or you need nonparametric methods.<span class='zh'>找出資料的底層趨勢：線性/非線性迴歸、主成分分析、集群分析、常態性檢查。也在這裡判斷可以用參數模型、還是得改用無母數方法。</span>">
+        <b>3 · Data Analysis 資料分析</b><span class="zh">找底層趨勢、檢查假設</span>
+      </button>
+      <div class="flow-arrow">↓</div>
+      <button class="flow-node" data-note="<b>Step 4 · Model Building.</b> Anything from a one-variable linear regression to complex machine learning. The lecture's key line: <em>model quality is not about complexity — it is about capturing the real trend and extracting information from noise.</em><span class='zh'>從單變量線性迴歸到複雜的機器學習都算。講義金句：模型品質不在複雜度，而在能否捕捉真實趨勢、從雜訊中萃取資訊。</span>">
+        <b>4 · Model Building 建立模型</b><span class="zh">品質 ≠ 複雜度</span>
+      </button>
+      <div class="flow-arrow">↓</div>
+      <button class="flow-node" data-note="<b>Step 5 · Results &amp; Validation.</b> Prove the model is real: (1) split the data into training and validation sets; (2) after deployment, validate against live data; (3) sometimes fit several different models on the same data to confirm the finding is not a <em>statistical artifact</em>.<span class='zh'>證明模型是真的：(1) 切 training / validation 資料集；(2) 部署後用即時資料驗證；(3) 有時對同一筆資料建多種模型，確認結果不是統計假象。</span>">
+        <b>5 · Results 驗證結果</b><span class="zh">training / validation、排除假象</span>
+      </button>
+      <div class="flow-arrow">↓</div>
+      <button class="flow-node" data-note="<b>Step 6 · Put into Use.</b> Deploy to the live environment — and keep maintaining it: add or drop variables, and <em>recalibrate</em> continuously as new data arrive. A model is never 'done'.<span class='zh'>部署到即時環境——然後持續維護：增刪變數、隨新資料不斷重新校準（recalibrate）。模型沒有「完工」的一天。</span>">
+        <b>6 · Put into Use 部署應用</b><span class="zh">持續重新校準</span>
+      </button>
+    </div>
+    <div class="filedetail" id="flowNote">Click a step above. 點上方任一步驟。</div>
+    <div class="callout info"><span class="mark">Map</span><span>This course lives mostly in Steps 3–4: Units 3–8 are the analysis toolbox, Units 9–11 are the model-building units. Your term paper walks the whole pipeline once.<span class="zh">本課程主要住在步驟 3–4：單元 3–8 是分析工具箱、單元 9–11 是建模單元。期末報告則要把整條生產線完整走一遍。</span></span></div>
+  </section>
+
+  <!-- ============ 3 seven types ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>Seven Types of Statistical Analysis</h2><p class="h2-zh">統計分析七大類型概覽</p></div></div>
+    <div class="bi">
+      <p class="en">Different questions need different analyses. The lecture's taxonomy has seven types — each card gives the question it answers and a quick example. (Big-data folks often compress this to three: descriptive, predictive, prescriptive.)</p>
+      <p class="zh">不同的問題需要不同的分析。講義的分類有七型——每張卡片寫出它回答的問題與速例。（大數據領域常壓縮成三型：描述、預測、指示。）</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>1 · Descriptive 描述型</h4>
+        <ul>
+          <li><b>What does the data look like?</b> Describes, never concludes.<span class="zh">「資料長什麼樣？」只描述、不下結論。</span></li>
+          <li>Mean / median / mode; range, quartiles, SD. Example: 100 students average 55 — some above, some below; the spread makes the mean 55.<span class="zh">例：100 位學生平均 55 分——有人高、有人低，散布造成平均 55。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>2 · Inferential 推論型</h4>
+        <ul>
+          <li><b>What is true of the population?</b> Sample → population; the sample must be representative.<span class="zh">「母體是什麼樣？」由樣本推母體；樣本必須有代表性。</span></li>
+          <li>Two branches: estimating parameters &amp; hypothesis testing — the spine of Units 4–11.<span class="zh">兩支：參數估計與假設檢定——單元 4–11 的主軸。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>3 · Predictive 預測型</h4>
+        <ul>
+          <li><b>What might happen?</b> Uses current and historical facts.<span class="zh">「接下來會發生什麼？」基於現有與歷史事實。</span></li>
+          <li>Heavy users: marketing, financial services, online providers, insurers. Tools: data mining, modeling, AI.<span class="zh">主要使用者：行銷、金融、線上服務、保險。技術：資料探勘、建模、AI。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>4 · Prescriptive 指示型</h4>
+        <ul>
+          <li><b>What should be done?</b> Finds the best recommendation.<span class="zh">「該怎麼做？」找最適建議。也譯「建議型／規範型」。</span></li>
+          <li>Techniques: simulation, graph analysis, business rules, algorithms, machine learning.<span class="zh">技術：模擬、圖分析、商業規則、演算法、機器學習。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>5 · Causal 因果型</h4>
+        <ul>
+          <li><b>Why did it happen?</b> Hunts the root cause.<span class="zh">「為什麼會發生？」追根本原因。</span></li>
+          <li>Common in IT software QA and major-disaster investigation.<span class="zh">常見於軟體品質保證、重大災害調查。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>6 · Exploratory (EDA) 探索型</h4>
+        <ul>
+          <li><b>What patterns are hiding here?</b> Finds unknown relationships, checks missing values, screens assumptions.<span class="zh">「藏著什麼模式？」找未知關係、檢查缺失值、檢驗假設。</span></li>
+          <li>A birds-eye view only — the first step before formal analysis, never used alone.<span class="zh">只是鳥瞰圖——正式分析前的第一步，不能單獨使用。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>7 · Mechanistic 機制型</h4>
+        <ul>
+          <li><b>Exactly how does X change Y?</b> Assumes the system is driven by internal component interactions, ignoring outside influence.<span class="zh">「X 究竟怎麼改變 Y？」假設系統由內部元件交互驅動、不考慮外部影響。</span></li>
+          <li>Fits precisely defined systems — e.g., biological science.<span class="zh">適用於定義清楚的系統，如生物科學。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 probability ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>Probability, Just Enough</h2><p class="h2-zh">機率快速複習</p></div></div>
+    <div class="bi">
+      <p class="en">Four terms carry all of inferential statistics. A <b>probability</b> assigns event A a value between 0 and 1. A <b>probability distribution</b> assigns one probability to every possible outcome — a fair die gives each face 1/6, so P(rolling a 4) = 1/6. A <b>conditional probability</b> P(A|B) means the probability of A <em>given</em> that B already happened. Events are <b>independent</b> when P(A|B) = P(A) — knowing B tells you nothing about A.</p>
+      <p class="zh">四個詞扛起整個推論統計。「機率」給事件 A 一個 0 到 1 的值；「機率分布」給每個可能結果各一個機率——公平骰子每面 1/6，所以 P(擲出 4) = 1/6。「條件機率」P(A|B) 是在 B 已發生的前提下 A 的機率。當 P(A|B) = P(A) 時，兩事件「獨立」——知道 B 對 A 毫無幫助。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>Without replacement 抽後不放回</h4>
+        <ul>
+          <li>Standard 52-card deck, draw two. P(1st is a spade) = 13/52 = 1/4.<span class="zh">52 張標準牌抽兩張。P(第一張黑桃) = 13/52 = 1/4。</span></li>
+          <li>P(2nd spade | 1st spade) = <b>12/51</b> — one spade is gone.<span class="zh">P(第二張黑桃｜第一張黑桃) = 12/51——少了一張黑桃。</span></li>
+          <li>P(2nd spade | 1st heart) = <b>13/51</b> — all 13 spades remain, but only 51 cards.<span class="zh">P(第二張黑桃｜第一張紅心) = 13/51——黑桃還有 13 張，但只剩 51 張牌。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>With replacement 抽後放回＝獨立</h4>
+        <ul>
+          <li>Put the first card back and reshuffle: P(2nd spade) = 13/52, no matter what the first card was.<span class="zh">第一張放回重洗：P(第二張黑桃) = 13/52，跟第一張抽到什麼無關。</span></li>
+          <li>That is the definition of independence: conditioning changes nothing.<span class="zh">這就是獨立的定義：加上條件，機率不動。</span></li>
+        </ul>
+      </div>
+    </div>
+    <div id="cp4"></div>
+  </section>
+
+  <!-- ============ 5 odds ratio lab ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>The 2×2 Table &amp; Odds Ratio Lab</h2><p class="h2-zh">旗艦互動：2×2 表與勝算比計算器</p></div></div>
+    <div class="bi">
+      <p class="en">Back to the hook: "30% of smokers develop heart disease" is only <em>half</em> a comparison — it is like saying "100% of smokers eventually die… but so do 100% of non-smokers." To say anything, you need all four cells of a 2×2 table. The lecture's data: among 107 smokers, 7 had heart disease; among 101 non-smokers, 1 did. The <b>odds</b> of disease are 7/100 for smokers and 1/100 for non-smokers, so the <b>odds ratio</b> is OR = (a/b)⁄(c/d) = ad⁄bc = 7 — smokers' odds are 7 times the non-smokers'.</p>
+      <p class="zh">回到開場：「30% 的吸菸者得心臟病」只有半個比較——就像說「100% 的吸菸者終將一死……但非吸菸者也是」。要說出任何結論，你需要 2×2 表的四個格子。講義資料：107 位吸菸者中 7 位心臟病發；101 位非吸菸者中 1 位。吸菸者的「勝算」是 7/100、非吸菸者是 1/100，所以「勝算比」OR = (a/b)⁄(c/d) = ad⁄bc = 7——吸菸者的勝算是非吸菸者的 7 倍。</p>
+    </div>
+    <div class="widget">
+      <div class="sim-head"><span class="sim-title">Editable 2×2 · smoking × heart disease 吸菸 × 心臟病（講義 Table 1.1A）</span></div>
+      <div class="tbl-wrap"><table class="dtable" style="max-width:460px">
+        <tr><th></th><th>Smokers 吸菸</th><th>Non-smokers 非吸菸</th></tr>
+        <tr><th>Heart disease 心臟病</th>
+            <td><input type="number" id="orA" value="7" min="0" style="width:90px;font-family:var(--font-mono);font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink)"> <span style="color:var(--muted);font-size:11.5px">a</span></td>
+            <td><input type="number" id="orC" value="1" min="0" style="width:90px;font-family:var(--font-mono);font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink)"> <span style="color:var(--muted);font-size:11.5px">c</span></td></tr>
+        <tr><th>No heart disease 無心臟病</th>
+            <td><input type="number" id="orB" value="100" min="0" style="width:90px;font-family:var(--font-mono);font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink)"> <span style="color:var(--muted);font-size:11.5px">b</span></td>
+            <td><input type="number" id="orD" value="100" min="0" style="width:90px;font-family:var(--font-mono);font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink)"> <span style="color:var(--muted);font-size:11.5px">d</span></td></tr>
+      </table></div>
+      <div class="widget-row">
+        <button class="btn primary" id="orGo">Compute 計算</button>
+        <button class="btn" id="orScale">No-disease cells ×100 無病兩格 ×100</button>
+        <button class="btn" id="orReset">↺ Reset 還原講義數字</button>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">OR = ad/bc</span><br><span class="rc-v" id="orOR">—</span></div>
+        <div class="result-cell"><span class="rc-l">95% CI</span><br><span class="rc-v" id="orCI">—</span></div>
+        <div class="result-cell"><span class="rc-l">χ² (df=1)</span><br><span class="rc-v" id="orX2">—</span></div>
+        <div class="result-cell"><span class="rc-l">p</span><br><span class="rc-v" id="orP">—</span></div>
+        <div class="result-cell"><span class="rc-l">Cramér V</span><br><span class="rc-v" id="orV">—</span></div>
+      </div>
+      <div id="orNote" class="note"></div>
+    </div>
+    <div class="callout good"><span class="mark">Try</span><span>Press the <b>×100</b> button: the no-disease cells become 10,000 vs 10,000 (the lecture's scaled table), yet OR stays exactly 7.00. The odds ratio is <em>independent of the incidence rate</em> — but the absolute <em>likelihood</em> of disease is not. Since incidence rates are normally small, OR ≈ RR (relative risk).<span class="zh">按下「×100」：無病兩格變成 10,000 vs 10,000（講義的放大版表格），OR 仍然是 7.00。勝算比「與發生率無關」——但罹病的絕對可能性跟發生率有關。發生率通常很小，此時 OR ≈ RR（相對風險）。</span></span></div>
+    <div class="callout"><span class="mark">Read</span><span>OR = 7 sounds dramatic, but the 95% CI is <b>0.85 – 57.94</b> — it contains 1, so by the CI this association is <em>not</em> statistically significant: with only 8 disease cases, the estimate is wildly imprecise. (The χ² test lands at p = .0374 — borderline; with samples this small, CI and χ² can even disagree. More on this tension in Unit 4 and Unit 6.)<span class="zh">OR = 7 聽起來很戲劇化，但 95% CI 是 0.85–57.94——包含 1，就 CI 而言這個關聯「不顯著」：只有 8 個病例，估計極不精確。（卡方檢定 p = .0374，在邊緣；樣本這麼小時 CI 與卡方甚至可能不一致。單元 4、6 會再回來談。）</span></span></div>
+    <div class="bi">
+      <p class="en">Vocabulary check: <b>incidence rate</b> = new cases over a period ÷ population at risk (often per 1,000); <b>prevalence rate</b> = all existing cases at a time point ÷ population. Case-control studies can only give you OR — that is why it matters.</p>
+      <p class="zh">名詞備忘：「發生率」＝一段期間的新病例 ÷ 風險人口（常以每千人計）；「盛行率」＝某時點所有現存病例 ÷ 人口。病例對照研究只能算 OR——這正是它重要的原因。</p>
+    </div>
+  </section>
+
+  <!-- ============ 6 errors ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Two Ways to Be Wrong: Type I &amp; II Errors</h2><p class="h2-zh">Type I／II 錯誤與混淆矩陣初登場</p></div></div>
+    <div class="bi">
+      <p class="en">Every yes/no statistical decision can go wrong in exactly two ways. Rejecting a true H₀ is a <b>Type I error</b> (false positive); failing to reject a false H₀ is a <b>Type II error</b> (false negative). Memorize the geography of this table — it returns in Unit 4 with α, β and power attached.</p>
+      <p class="zh">每個「是／否」的統計決策，出錯的方式恰好有兩種。拒絕了為真的 H₀ 是「型一錯誤」（偽陽性）；該拒絕卻沒拒絕是「型二錯誤」（偽陰性）。把這張表的地理位置背起來——單元 4 它會帶著 α、β 與檢定力回歸。</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable" style="max-width:560px">
+      <tr><th>Decision 決策 ↓</th><th>H₀ true H₀ 為真</th><th>H₀ false H₀ 為假</th></tr>
+      <tr><td>Do not reject H₀ 不拒絕</td><td>Correct 正確</td><td class="hl-cell">Type II error 型二錯誤</td></tr>
+      <tr><td>Reject H₀ 拒絕</td><td class="hl-cell">Type I error 型一錯誤</td><td>Correct 正確</td></tr>
+    </table></div>
+    <div class="bi">
+      <p class="en">The same 2×2 logic, dressed for diagnostics and machine learning, is the <b>confusion matrix</b>: compare a test result against the gold standard (does the disease truly exist?). False positive = Type I; false negative = Type II.</p>
+      <p class="zh">同一套 2×2 邏輯換上診斷與機器學習的外衣，就是「混淆矩陣」：把檢驗結果對照黃金標準（疾病是否真的存在）。偽陽性＝型一、偽陰性＝型二。</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable" style="max-width:560px">
+      <tr><th>Test 檢驗 ↓</th><th>Disease 有病</th><th>No disease 無病</th></tr>
+      <tr><td>Positive 陽性</td><td>a · True Positive 真陽性</td><td class="hl-cell">b · False Positive（Type I）</td></tr>
+      <tr><td>Negative 陰性</td><td class="hl-cell">c · False Negative（Type II）</td><td>d · True Negative 真陰性</td></tr>
+    </table></div>
+    <div class="cards2">
+      <div class="card"><h4>Precision 精確度</h4>
+        <ul><li>a ⁄ (a + b) — of all positive calls, how many are truly diseased?<span class="zh">所有喊「陽性」的裡面，多少是真的有病？</span></li></ul>
+      </div>
+      <div class="card"><h4>Recall · Sensitivity 敏感度</h4>
+        <ul><li>a ⁄ (a + c) — of all truly diseased, how many did the test catch? (= true positive rate)<span class="zh">所有真的有病的人裡，檢驗抓到多少？（＝真陽性率）</span></li></ul>
+      </div>
+    </div>
+    <div class="callout info"><span class="mark">Next</span><span>Unit 4 attaches numbers to this table: α = P(Type I), β = P(Type II), power = 1 − β, and why shrinking one error inflates the other.<span class="zh">單元 4 會給這張表掛上數字：α＝P(型一)、β＝P(型二)、檢定力＝1 − β，以及為什麼壓低一種錯誤會推高另一種。</span></span></div>
+  </section>
+
+  <!-- ============ 7 quiz ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="syllabus.html"><span class="dir">◀ Previous</span>Syllabus 課程大綱</a>
+    <a href="u02.html"><span class="dir">Next ▶</span>U2 · Study Design, Sampling &amp; Variables 研究設計、抽樣與變數</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- §2 six-step flow picker ---------- */
+  initPicker("#s2 .flow-node", "flowNote",
+    "Click a step above to unpack it. 點上方任一步驟看細節。");
+
+  /* ---------- §4 checkpoint ---------- */
+  initCheckpoint("cp4", {
+    en:"Two cards are drawn from a standard 52-card deck without replacement. The first card is a spade. What is the probability the second card is also a spade?",
+    zh:"52 張標準牌抽兩張、不放回。第一張是黑桃，第二張也是黑桃的機率是？",
+    opts:["13/52","12/51","12/52","13/51"],
+    ans:1,
+    exp_en:"After removing one spade, 12 spades remain among 51 cards: P = 12/51. If the first card had been a heart, it would be 13/51.",
+    exp_zh:"抽走一張黑桃後，51 張牌裡剩 12 張黑桃：P = 12/51。若第一張是紅心，答案則是 13/51。"
+  });
+
+  /* ---------- §5 OR calculator ---------- */
+  const orIds = ["orA","orB","orC","orD"];
+  function runOR(){
+    const a = +document.getElementById("orA").value,
+          b = +document.getElementById("orB").value,
+          c = +document.getElementById("orC").value,
+          d = +document.getElementById("orD").value;
+    const note = document.getElementById("orNote");
+    const cells = [a,b,c,d];
+    if(cells.some(v => !isFinite(v) || v < 0)){
+      note.innerHTML = "Enter non-negative numbers in all four cells. 四格都要填入非負數字。"; return;
+    }
+    if(cells.some(v => v === 0)){
+      document.getElementById("orOR").textContent = "—";
+      document.getElementById("orCI").textContent = "—";
+      document.getElementById("orX2").textContent = "—";
+      document.getElementById("orP").textContent  = "—";
+      document.getElementById("orV").textContent  = "—";
+      note.innerHTML = "A zero cell makes OR/CI undefined — software usually adds 0.5 to every cell (Haldane correction). 有格子為 0 時 OR 與 CI 無法定義——軟體通常對每格加 0.5（Haldane 校正）。";
+      return;
+    }
+    const N = a+b+c+d;
+    const or = (a*d)/(b*c);
+    const se = Math.sqrt(1/a + 1/b + 1/c + 1/d);
+    const lo = Math.exp(Math.log(or) - 1.96*se);
+    const hi = Math.exp(Math.log(or) + 1.96*se);
+    const x2 = N * Math.pow(a*d - b*c, 2) / ((a+b)*(c+d)*(a+c)*(b+d));
+    const p  = pFromChisq(x2, 1);
+    const V  = Math.sqrt(x2 / N);
+    /* exposure groups: smokers = a & b, non-smokers = c & d */
+    const riskExp = a/(a+b), riskUn = c/(c+d);
+    const RR = riskExp / riskUn;
+    document.getElementById("orOR").textContent = fmt(or,2);
+    document.getElementById("orCI").textContent = fmt(lo,2)+" – "+fmt(hi,2);
+    document.getElementById("orX2").textContent = fmt(x2,3);
+    document.getElementById("orP").innerHTML    = fmtP(p);
+    document.getElementById("orV").textContent  = fmt(V,3);
+    const sig = (lo > 1 || hi < 1);
+    note.innerHTML = "Odds(smokers) = "+a+"/"+b+" · Odds(non-smokers) = "+c+"/"+d+
+      " · RR = ("+a+"/"+(a+b)+") ⁄ ("+c+"/"+(c+d)+") = "+fmt(RR,2)+
+      " · CI "+(sig
+        ? "excludes 1 → significant at .05. CI 不含 1 → 0.05 水準下顯著。"
+        : "<b>contains 1 → not significant</b> by the CI at .05. <b>CI 含 1 → 不顯著</b>（樣本太小、估計不精確）。");
+  }
+  document.getElementById("orGo").addEventListener("click", runOR);
+  orIds.forEach(id => document.getElementById(id).addEventListener("input", runOR));
+  document.getElementById("orScale").addEventListener("click", () => {
+    document.getElementById("orB").value = +document.getElementById("orB").value * 100;
+    document.getElementById("orD").value = +document.getElementById("orD").value * 100;
+    runOR();
+  });
+  document.getElementById("orReset").addEventListener("click", () => {
+    document.getElementById("orA").value = 7;
+    document.getElementById("orB").value = 100;
+    document.getElementById("orC").value = 1;
+    document.getElementById("orD").value = 100;
+    runOR();
+  });
+  runOR();
+
+  /* ---------- §7 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"Two cards are drawn without replacement. The first is a heart. P(second card is a spade)?",
+     zh:"抽兩張不放回，第一張是紅心。第二張是黑桃的機率？",
+     opts:["12/51","13/52","13/51","12/52"],
+     ans:2,
+     exp_en:"All 13 spades are still in the deck, but only 51 cards remain: 13/51.",
+     exp_zh:"13 張黑桃都還在，但只剩 51 張牌：13/51。"},
+    {en:"In the lecture's 2×2 table (a=7, b=100, c=1, d=100), the odds ratio ad⁄bc equals…",
+     zh:"講義的 2×2 表（a=7、b=100、c=1、d=100），勝算比 ad⁄bc 等於……",
+     opts:["7.0","0.14","6.61","3.5"],
+     ans:0,
+     exp_en:"OR = (7×100)/(100×1) = 7. (6.61 is the relative risk — a different measure.)",
+     exp_zh:"OR = (7×100)/(100×1) = 7。（6.61 是相對風險 RR——另一個量數。）"},
+    {en:"Multiply both no-disease cells by 100 (100 → 10,000). The odds ratio…",
+     zh:"把無病兩格各乘 100（100 → 10,000），勝算比會……",
+     opts:["Becomes 700","Stays exactly 7","Becomes 0.07","Cannot tell without the raw data"],
+     ans:1,
+     exp_en:"OR = ad/bc is unchanged when b and d are scaled by the same factor — OR is independent of the incidence rate.",
+     exp_zh:"b、d 同乘一個常數時 ad/bc 不變——OR 與發生率無關。"},
+    {en:"“30% of smokers develop heart disease, so quit smoking!” What key number is missing before this claim means anything?",
+     zh:"「30% 的吸菸者會得心臟病，快戒菸！」這句話要有意義，還缺哪個關鍵數字？",
+     opts:["The sample size","The disease rate among non-smokers","The p value","The number of cigarettes per day"],
+     ans:1,
+     exp_en:"Without the comparison group's rate you cannot judge the association — if non-smokers are also at 30%, smoking adds nothing.",
+     exp_zh:"沒有對照組的比率就無法判斷關聯——若非吸菸者也是 30%，吸菸根本沒有增加風險。"},
+    {en:"A hospital wants to know WHY its readmission rate suddenly rose. Which type of analysis is this?",
+     zh:"醫院想知道再入院率「為什麼」突然上升。這屬於哪一型分析？",
+     opts:["Descriptive","Predictive","Causal","Mechanistic"],
+     ans:2,
+     exp_en:"“Why did it happen?” is causal analysis — root-cause hunting.",
+     exp_zh:"「為什麼發生？」是因果型分析——追根本原因。"},
+    {en:"A study rejects H₀ even though H₀ is actually true. This is…",
+     zh:"研究拒絕了 H₀，但 H₀ 其實為真。這是……",
+     opts:["A Type I error (false positive)","A Type II error (false negative)","High statistical power","Sampling error only"],
+     ans:0,
+     exp_en:"Rejecting a true H₀ = Type I error = false positive; its probability is capped at α.",
+     exp_zh:"拒絕為真的 H₀＝型一錯誤＝偽陽性；其機率上限就是 α。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

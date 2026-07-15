@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U2 · Study Design, Sampling &amp; Variables｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 Design</a>
+      <a href="#s2">2 Bias lab</a>
+      <a href="#s3">3 Sampling</a>
+      <a href="#s4">4 Ethics</a>
+      <a href="#s5">5 Scales</a>
+      <a href="#s6">6 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 2 · Module A 研究與資料基礎 Foundations</div>
+    <h1>Study Design, Sampling &amp; Variables</h1>
+    <p class="h1-zh">研究設計、抽樣與變數</p>
+    <div class="bi">
+      <p class="en lead">A hospital posts an online satisfaction survey and proudly reports "92% of patients are satisfied." But who answered? People comfortable with the web, people with time, people motivated enough to click — and almost no frail elderly patients. The number is precise and the sample is broken. Before any test statistic matters, three design questions decide whether your data can answer anything at all: <b>how were subjects chosen</b>, <b>what was manipulated (if anything)</b>, and <b>how was each variable measured</b>. This unit gives you the vocabulary — and a bias-spotting workout.</p>
+      <p class="zh">某醫院掛出線上滿意度調查，自豪地公布「92% 病人滿意」。但誰填了問卷？會用網路的人、有空的人、動機夠強的人——體弱的高齡病人幾乎缺席。數字很精確，樣本卻壞掉了。在任何檢定統計量登場之前，三個設計問題就決定了你的資料到底能不能回答問題：受試者怎麼選、有沒有操縱什麼、每個變數怎麼量。本單元給你這套詞彙——外加一場「找偏差」實戰演練。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">實驗 vs 觀察 Experimental vs Observational</span>
+      <span class="chip">六種抽樣偏差 Sampling Bias</span>
+      <span class="chip">五種抽樣設計 Sampling Designs</span>
+      <span class="chip">IRB 研究倫理</span>
+      <span class="chip">NOIR 測量尺度</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 4 slides, Part 1 — Experimental Design (slides 1–38)</b> | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 experimental vs observational ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>Experimental vs Observational Studies</h2><p class="h2-zh">實驗研究 vs 觀察研究</p></div></div>
+    <div class="bi">
+      <p class="en">The first fork in every research road: do you <em>manipulate</em> the cause, or only <em>watch</em> it? The <b>independent variable</b> is the presumed cause (what the researcher manipulates or compares); the <b>dependent variable</b> is the outcome (the response). <b>Controlled variables</b> are the other factors that directly affect the outcome — you monitor or hold them steady.</p>
+      <p class="zh">每條研究之路的第一個岔口：你是「操縱」原因，還是只「觀察」它？「自變數」是假定的原因（研究者操縱或比較的東西）；「依變數」是結果（反應變數）。「控制變數」是其他會直接影響結果的因素——需要監控或固定。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>Experimental 實驗研究</h4>
+        <ul>
+          <li>Researcher <b>assigns</b> the independent variable — ideally at random.<span class="zh">研究者「分派」自變數——最好是隨機分派。</span></li>
+          <li>Random assignment balances everything else on average → causal claims possible.<span class="zh">隨機分派讓其他因素平均而言相同 → 可以下因果結論。</span></li>
+          <li>醫管例：把 10 個病房隨機分成新版／舊版出院衛教流程，比較 30 日再入院率。<span class="zh">Randomize 10 wards to a new vs old discharge-education workflow; compare 30-day readmission.</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>Observational 觀察研究</h4>
+        <ul>
+          <li>No manipulation — you measure the world as it is (cohort, case-control, cross-sectional).<span class="zh">不操縱——照世界原樣測量（世代、病例對照、橫斷面）。</span></li>
+          <li>Association ≠ causation: confounders ride along uninvited.<span class="zh">相關 ≠ 因果：干擾因子會不請自來。</span></li>
+          <li>醫管例：用健保資料庫比較吸菸者與非吸菸者的心臟病率（U1 的 2×2 表就是這種）。<span class="zh">Compare heart-disease rates of smokers vs non-smokers in claims data — Unit 1's 2×2 table is exactly this.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bi">
+      <p class="en">Lecture case study: "Healthy weight is associated with a good diet and regular exercise. Do Americans who eat more fiber daily have a healthier BMI?" Practice the vocabulary on it.</p>
+      <p class="zh">講義 Case Study：「健康體重與好飲食、規律運動相關。每天吃較多纖維的美國人 BMI 是否較健康？」用它練一下詞彙。</p>
+    </div>
+    <div id="cpFiber"></div>
+    <div class="callout info"><span class="mark">Also</span><span><b>Replication</b>: repeat experimental conditions to estimate the variability of the phenomenon (ASTM E1847) — run it several times, report mean or median. <b>Counterbalancing</b>: when the same subject receives several treatments, rotate the order to control learning effects and environment drift.<span class="zh">「重複（replication）」：重複實驗條件以估計現象的變異（ASTM E1847）——多做幾次、報告平均或中位數。「對抗平衡（counterbalancing）」：同一受試者接受多種處理時要輪換順序，控制學習效應與環境差異。</span></span></div>
+  </section>
+
+  <!-- ============ 2 bias lab ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>The Bias Lab: Six Ways a Sample Lies</h2><p class="h2-zh">旗艦互動：六種抽樣偏差情境卡</p></div></div>
+    <div class="bi">
+      <p class="en"><b>Bias</b> means some individuals are more likely to be selected into your sample than others. Each card below is a real research scenario from the lecture. Before you click: name the bias yourself. Then click to reveal the answer and the fix.</p>
+      <p class="zh">「偏差」指某些個體比其他個體更容易被選進樣本。下面每張卡片都是講義裡的真實研究情境。點開之前，先自己說出這是哪種偏差；再點卡片看答案與解法。</p>
+    </div>
+    <div class="filemap" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <button class="filebox" data-note="<b>Self-selection bias 自我選擇偏差.</b> People who volunteer differ systematically from those who don't — thrill-seekers are simply more willing to be hurt for science. <b>Fix:</b> define the target population and a sampling frame that matches it; recruit by invitation from the frame instead of open volunteering; always collect demographics to gauge who you actually got.<span class='zh'>志願參加者與不參加者有系統性差異——愛刺激的人就是更願意為科學痛一下。解法：先定義目標母體與抽樣框架並盡量匹配；由框架邀請而非開放報名；一定要收人口學資料，評估實際樣本長什麼樣。</span>">
+        <span class="fb-code">Scenario 情境 1</span><span class="fb-name">疼痛研究的報名者特別愛尋求刺激</span><span class="fb-en">A pain study fills up with thrill-seekers</span>
+      </button>
+      <button class="filebox" data-note="<b>Non-response bias 無回應偏差.</b> The busiest employees never answer the workload survey, so the sample's workload variation shrinks and stress looks milder than it is. <b>Fix:</b> keep the questionnaire short and easy to reach, send reminders, and follow up non-responders — even a small sample of them tells you how the missing differ.<span class='zh'>工作量最大的員工沒空填問卷，樣本的工作量變異縮小，壓力看起來比實際輕。解法：問卷短而易達、寄提醒、主動追蹤無回應者——就算只追到一小群，也能看出缺席者有多不一樣。</span>">
+        <span class="fb-code">Scenario 情境 2</span><span class="fb-name">工作量最大的員工沒填壓力問卷</span><span class="fb-en">Overloaded staff skip the workload survey</span>
+      </button>
+      <button class="filebox" data-note="<b>Undercoverage bias 涵蓋不足偏差.</b> An online-only national survey structurally misses people with limited internet access — the elderly and low-income households — so the frame never contained the whole population. <b>Fix:</b> match the sampling frame to the target population; use mixed modes (phone, paper, in-person) for the groups the web can't reach.<span class='zh'>純線上的全國調查在結構上就漏掉網路近用有限的族群——長者與低收入戶——抽樣框架從頭就不含完整母體。解法：讓框架匹配目標母體；對網路碰不到的族群改用電話、紙本、面訪等混合模式。</span>">
+        <span class="fb-code">Scenario 情境 3</span><span class="fb-name">線上全國調查漏掉長者與低收入戶</span><span class="fb-en">Online survey misses offline populations</span>
+      </button>
+      <button class="filebox" data-note="<b>Survivorship bias 倖存者偏差.</b> Journals strongly prefer positive results (publication bias) — the failed studies died before you could read them, so the literature over-states every effect. <b>Fix:</b> search trial registries and grey literature, check funnel plots in meta-analyses, and pre-register your own studies.<span class='zh'>期刊強烈偏好正面結果（發表偏差）——失敗的研究在你讀到之前就「陣亡」了，文獻因此高估每個效果。解法：查試驗註冊平台與灰色文獻、在統合分析裡看漏斗圖、自己的研究做預先註冊。</span>">
+        <span class="fb-code">Scenario 情境 4</span><span class="fb-name">文獻回顧發現期刊幾乎只登「有效」</span><span class="fb-en">Journals only print the studies that worked</span>
+      </button>
+      <button class="filebox" data-note="<b>Pre-screening / advertising bias 預篩選（廣告）偏差.</b> An ad for a 'sleep improvement intervention' recruits people already motivated to fix their sleep — the improvement you observe is partly their motivation, not your intervention. <b>Fix:</b> use neutral recruitment wording, invite randomly from a frame rather than advertising for the outcome you hope to change.<span class='zh'>「改善睡眠介入」的廣告招來的，本來就是有強烈動機改善睡眠的人——你觀察到的進步有一部分是動機、不是介入。解法：招募文字保持中性；從抽樣框架隨機邀請，別對著你想改變的結果打廣告。</span>">
+        <span class="fb-code">Scenario 情境 5</span><span class="fb-name">睡眠介入廣告招來「本來就想改善」的人</span><span class="fb-en">Sleep-study ads attract the already-motivated</span>
+      </button>
+      <button class="filebox" data-note="<b>Healthy user bias 健康使用者偏差.</b> Volunteers for a preventive intervention also eat better, exercise more, and avoid tobacco and alcohol — the 'treatment effect' may be an interaction with these traits. <b>Fix:</b> randomize; measure lifestyle covariates and adjust for them; compare against a volunteer control group, not the general population.<span class='zh'>預防性介入的志願者同時吃得好、動得多、不菸不酒——「治療效果」可能其實是與這些特質的交互作用。解法：隨機分派；測量並校正生活型態變數；對照組也要來自志願者，而不是一般大眾。</span>">
+        <span class="fb-code">Scenario 情境 6</span><span class="fb-name">預防性介入的志願者本來就超健康</span><span class="fb-en">Prevention-trial volunteers are extra healthy</span>
+      </button>
+    </div>
+    <div class="filedetail" id="biasNote">Click a scenario card. 點一張情境卡。</div>
+    <div class="callout"><span class="mark">Nuance</span><span>Bias is sometimes acceptable — <em>if it is identified and justified</em>. What sinks a paper is bias you never noticed or never disclosed. Reviewers forgive limitations; they do not forgive blind spots.<span class="zh">偏差有時是可以接受的——前提是「被識別、且有正當理由」。讓論文沉船的是你沒發現、沒揭露的偏差。審查人可以原諒研究限制，不會原諒盲點。</span></span></div>
+  </section>
+
+  <!-- ============ 3 sampling designs ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>Five Sampling Designs</h2><p class="h2-zh">五種抽樣設計</p></div></div>
+    <div class="bi">
+      <p class="en">In <b>probability sampling</b> every member's chance of selection is known (random number generators do the picking); <b>non-probability sampling</b> selects by non-random criteria and invites bias. Click each design, then compare them in the table.</p>
+      <p class="zh">「機率抽樣」中每位成員被選中的機率已知（用亂數產生器來挑）；「非機率抽樣」以非隨機準則選人，容易引入偏差。點每個設計，再看下方比較表。</p>
+    </div>
+    <div class="filemap" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <button class="filebox" data-note="<b>Simple random sample 簡單隨機抽樣.</b> Everyone has an equal, independent chance — the gold standard for representativeness. Use a random number generator on the full member list. Cost: you need a complete sampling frame.<span class='zh'>人人等機率且彼此獨立——代表性的黃金標準。對完整名單用亂數產生器抽。代價：你得先有完整的抽樣框架。</span>">
+        <span class="fb-code">probability</span><span class="fb-name">Simple random 簡單隨機</span><span class="fb-en">亂數產生器直接抽</span>
+      </button>
+      <button class="filebox" data-note="<b>Systematic sample 系統抽樣.</b> Order the list, pick a random start, then take every k-th person, where k = population ÷ desired sample size. Lecture example: choose 7 from 40 → k = 40/7 ≈ 6, so take every 6th name after a random start. Beware hidden periodicity in the list (e.g., every 6th bed is an isolation room).<span class='zh'>名單排序後隨機選起點，之後每第 k 位取一位；k＝母體數 ÷ 期望樣本數。講義例：40 人取 7 → k = 40/7 ≈ 6，隨機起點後每 6 位取 1。小心名單的隱藏週期性（例如每第 6 床剛好是隔離病房）。</span>">
+        <span class="fb-code">probability</span><span class="fb-name">Systematic 系統</span><span class="fb-en">每第 k 位取一位</span>
+      </button>
+      <button class="filebox" data-note="<b>Stratified sample 分層抽樣.</b> First split the population into strata (sex, ethnicity, age group, hospital department), then randomly sample <em>within each</em> stratum. Guarantees every subgroup is represented — great when small groups matter.<span class='zh'>先按類別分層（性別、族裔、年齡層、科別），再從「每一層內」隨機抽。保證每個子群都被涵蓋——當小族群很重要時特別好用。</span>">
+        <span class="fb-code">probability</span><span class="fb-name">Stratified 分層</span><span class="fb-en">先分層、層內隨機</span>
+      </button>
+      <button class="filebox" data-note="<b>Cluster sample 集群抽樣</b>（supplementary design 補充設計）. Randomly select whole <em>clusters</em> (hospitals, wards, schools), then measure everyone inside the chosen clusters. Cheap for field work across many sites, but members of a cluster resemble each other, so the effective sample size shrinks.<span class='zh'>（補充的標準設計）隨機抽出整個「群」（醫院、病房、學校），再對被抽中的群內全員測量。多院區田野調查很省成本；但同群成員彼此相似，有效樣本數會縮水。</span>">
+        <span class="fb-code">probability</span><span class="fb-name">Cluster 集群</span><span class="fb-en">抽整群、群內全查</span>
+      </button>
+      <button class="filebox" data-note="<b>Convenience sample 便利抽樣.</b> Take whoever is nearest — the outpatient lobby, your own classmates. Presumed <em>non-representative</em> by default. Related: the <b>volunteer sample</b>, presumed biased — if you must use either, collect demographics so readers can judge the bias. Avoid for anything you want to generalize.<span class='zh'>就近取樣——門診大廳、自己的同學。預設「不具代表性」。近親是「志願者樣本」，預設有偏差——若不得不用，務必收集人口學資料讓讀者評估偏差。想推論母體就別用。</span>">
+        <span class="fb-code">non-probability</span><span class="fb-name">Convenience 便利</span><span class="fb-en">就近取樣（預設有偏）</span>
+      </button>
+    </div>
+    <div class="filedetail" id="sampNote">Click a design above. 點上方任一設計。</div>
+    <div class="tbl-wrap"><table class="dtable" style="margin-top:14px">
+      <tr><th>Design 設計</th><th>How 做法</th><th>Representativeness 代表性</th><th>Cost / need 成本與前提</th><th>醫管例</th></tr>
+      <tr><td>Simple random 簡單隨機</td><td>RNG on the full list 全名單亂數抽</td><td>Best 最佳</td><td>Needs complete frame 需完整名單</td><td>從全院員工名冊抽 100 人</td></tr>
+      <tr><td>Systematic 系統</td><td>Every k-th, random start 隨機起點每 k 位</td><td>High（beware periodicity 防週期性）</td><td>Easy in the field 現場好執行</td><td>門診掛號序每 10 號訪 1 位</td></tr>
+      <tr><td>Stratified 分層</td><td>Random within strata 層內隨機</td><td>High + subgroups guaranteed 子群必入</td><td>Need strata info 需分層資訊</td><td>各科別依人數比例抽護理師</td></tr>
+      <tr><td>Cluster 集群</td><td>Sample whole clusters 抽整群</td><td>Medium（intra-cluster similarity 群內相似）</td><td>Cheapest multi-site 多點最省</td><td>抽 5 家分院、院內全查</td></tr>
+      <tr><td>Convenience 便利</td><td>Whoever is at hand 就近</td><td class="hl-cell">Presumed non-representative 預設無代表性</td><td>Cheapest 最便宜</td><td>只訪大廳等候的家屬</td></tr>
+    </table></div>
+  </section>
+
+  <!-- ============ 4 ethics ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>Research Ethics &amp; the IRB</h2><p class="h2-zh">研究倫理與 IRB</p></div></div>
+    <div class="bi">
+      <p class="en">Any study on human subjects must be approved <em>before it starts</em> by an <b>IRB</b> (Institutional Review Board; 倫理審查委員會). Animal research goes to the <b>IACUC</b>. The APA's "Five principles for research ethics" is the classic further reading: informed consent, confidentiality, minimizing harm, honest reporting, and fair credit. This maps to the program's <b>AACSB Learning Goal 5</b> — ethical reasoning: you should be able to recognize the ethical issues in a research design, not just its statistics.</p>
+      <p class="zh">人體研究必須在「開始之前」通過 IRB（機構倫理審查委員會）審查；動物研究則送 IACUC。延伸閱讀經典是 APA 的〈研究倫理五原則〉：知情同意、保密、傷害最小化、誠實報告、公平掛名。這對應本學程的 AACSB 學習目標 5——倫理推理：你要能辨識研究設計裡的倫理議題，而不只是它的統計。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>IRB checklist 送審前自問</h4>
+        <ul>
+          <li>Is participation voluntary, with informed consent? 參與是否自願、有知情同意？</li>
+          <li>Are identities protected (de-identification)? 個資是否去識別化？</li>
+          <li>Is risk minimized and justified by benefit? 風險是否最小化且效益足以正當化？</li>
+        </ul>
+      </div>
+      <div class="card"><h4>In this course 在這門課</h4>
+        <ul>
+          <li>Homework and term-paper datasets are simulated or public teaching data.<span class="zh">作業與期末報告用模擬資料或公開教學資料。</span></li>
+          <li>Real patient data would require IRB review first — do not shortcut this.<span class="zh">真實病人資料必須先過 IRB——不要抄捷徑。</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><span class="mark">Rule</span><span>Use <b>simulated data</b> for coursework — never paste real, identifiable patient records into an assignment, a spreadsheet on your laptop, or an AI tool. De-identified ≠ automatically safe: small cells can re-identify people.<span class="zh">課堂一律用「模擬資料」——絕不要把真實、可識別的病人紀錄貼進作業、自己筆電的試算表或 AI 工具。去識別化 ≠ 自動安全：小格子的計數仍可能重新識別出個人。</span></span></div>
+  </section>
+
+  <!-- ============ 5 scales ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>Measurement Scales: NOIR</h2><p class="h2-zh">變數的測量尺度</p></div></div>
+    <div class="bi">
+      <p class="en">Every statistical test in this course starts with "what scale is the variable?" — it decides whether you may take means, compute ratios, or only count. <b>N</b>ominal: categories with no order (blood type A/B/AB/O, transport mode). <b>O</b>rdinal: ordered but arithmetic is meaningless — poor(1) + acceptable(2) ≠ good(3) (satisfaction 1–4, pain mild/moderate/severe, cancer stage I–IV). <b>I</b>nterval: equal spacing, arbitrary zero — 20°C is not "twice as hot" as 10°C. <b>R</b>atio: true zero, multiples make sense — a 4-ft snake <em>is</em> twice a 2-ft snake (height, weight, income). Qualitative = nominal/ordinal/binary; quantitative = discrete counts or continuous measures.</p>
+      <p class="zh">本課程每個統計檢定的第一問都是「這變數是什麼尺度？」——它決定你能不能取平均、能不能算倍數、還是只能計數。Nominal 名目：無序類別（血型 A/B/AB/O、交通方式）。Ordinal 次序：有序但不可做算術——poor(1)＋acceptable(2) ≠ good(3)（滿意度 1–4、疼痛 mild/moderate/severe、癌症分期 I–IV）。Interval 等距：間隔相等、零點任意——20°C 不是 10°C 的「兩倍熱」。Ratio 比率：真零點、可比倍數——4 呎蛇「就是」2 呎蛇的兩倍長（身高、體重、收入）。質性＝名目／次序／二元；量性＝離散計數或連續測量。</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable" style="max-width:720px">
+      <tr><th>Scale 尺度</th><th>Order 有序?</th><th>Equal steps 等距?</th><th>True zero 真零點?</th><th>OK to… 可以做</th><th>Example 例</th></tr>
+      <tr><td>Nominal 名目</td><td>✗</td><td>✗</td><td>✗</td><td>count, mode 計數、眾數</td><td>血型、飲料類型</td></tr>
+      <tr><td>Ordinal 次序</td><td>✓</td><td>✗</td><td>✗</td><td>+ median, rank 中位數、名次</td><td>癌症分期 I–IV、尺寸 S/M/L</td></tr>
+      <tr><td>Interval 等距</td><td>✓</td><td>✓</td><td>✗</td><td>+ mean, difference 平均、差值</td><td>攝氏／華氏溫度</td></tr>
+      <tr><td>Ratio 比率</td><td>✓</td><td>✓</td><td>✓</td><td>+ ratios 倍數比較</td><td>身高、體積、收入</td></tr>
+    </table></div>
+    <h3>Classification game <span class="zh">尺度分類遊戲：8 題連發</span></h3>
+    <div class="bi">
+      <p class="en">The lecture drills this with a drinks stand (slides 35–38). Classify each variable — answer all 8 and watch your streak on the bar below.</p>
+      <p class="zh">講義用一攤飲料店來操練（slides 35–38）。把每個變數分到正確尺度——答完 8 題，看下方進度條。</p>
+    </div>
+    <div class="quiz-list" id="scaleBox"></div>
+    <div class="scorebar"><span class="stat" id="sStat">Answered 0 / 8</span><div class="bar"><div class="fill" id="sFill"></div></div><span class="score-msg" id="sMsg"></span></div>
+    <div class="callout info"><span class="mark">Field note</span><span>Researchers routinely average Likert (ordinal) scores as if they were interval — a tolerated convention, but know you are bending the rules, and consider medians or nonparametric tests when the scale is short or skewed.<span class="zh">實務上大家常把 Likert（次序）分數當等距來取平均——這是被容忍的慣例，但你要知道自己在通融規則；量表短或分布偏斜時，改用中位數或無母數檢定較穩。</span></span></div>
+  </section>
+
+  <!-- ============ 6 quiz ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u01.html"><span class="dir">◀ Previous</span>U1 · Course Introduction &amp; Statistics in Research 課程導論與研究中的統計</a>
+    <a href="u03.html"><span class="dir">Next ▶</span>U3 · Descriptive Statistics &amp; Data Presentation 描述統計與資料呈現</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- §1 fiber case checkpoint ---------- */
+  initCheckpoint("cpFiber", {
+    en:"“Do Americans who eat more fiber daily have a healthier BMI?” In this study, the independent variable is…",
+    zh:"「每天吃較多纖維的美國人 BMI 是否較健康？」在這個研究裡，自變數是……",
+    opts:["Daily fiber intake 每日纖維攝取量","BMI","Exercise habits 運動習慣","Sample size 樣本數"],
+    ans:0,
+    exp_en:"Fiber intake is the presumed cause (independent variable); BMI is the response (dependent). Exercise is a controlled variable to monitor. H₀: no BMI difference by fiber intake; H₁: fiber intake is associated with BMI.",
+    exp_zh:"纖維攝取量是假定的原因（自變數）；BMI 是反應（依變數）；運動是需要監控的控制變數。H₀：纖維攝取與 BMI 無差異；H₁：纖維攝取與 BMI 有關。"
+  });
+
+  /* ---------- §2 bias scenario picker ---------- */
+  initPicker("#s2 .filebox", "biasNote",
+    "Click a scenario card — but name the bias yourself first. 先自己說出偏差名稱，再點卡片對答案。");
+
+  /* ---------- §3 sampling design picker ---------- */
+  initPicker("#s3 .filebox", "sampNote",
+    "Click a design above to see how it works and when it breaks. 點上方設計，看做法與破功時機。");
+
+  /* ---------- §5 classification game ---------- */
+  const NOIR = ["Nominal 名目","Ordinal 次序","Interval 等距","Ratio 比率"];
+  initQuiz("scaleBox", [
+    {en:"Drink type: cola / tea / juice (you may code them 1/2/3). (lecture, slide 35)",
+     zh:"飲料類型：可樂／茶／果汁（可以編碼成 1/2/3）。（講義 slide 35）",
+     opts:NOIR, ans:0,
+     exp_en:"Codes 1/2/3 are labels with no order — nominal. Numbering categories does not make them numeric.",
+     exp_zh:"1/2/3 只是無序的標籤——名目尺度。把類別編上數字並不會讓它變成數值。"},
+    {en:"Drink size: Small / Medium / Large. (lecture, slide 36)",
+     zh:"飲料尺寸：小／中／大。（講義 slide 36）",
+     opts:NOIR, ans:1,
+     exp_en:"Ordered, but the S→M gap need not equal the M→L gap — ordinal.",
+     exp_zh:"有順序，但小→中的間隔不必等於中→大——次序尺度。"},
+    {en:"Drink volume: 0 to 4.0 liters. (lecture, slide 37)",
+     zh:"飲料體積：0 到 4.0 公升。（講義 slide 37）",
+     opts:NOIR, ans:3,
+     exp_en:"Continuous with a true zero (no liquid) — ratio: 4 L really is twice 2 L.",
+     exp_zh:"連續且有真零點（沒有液體）——比率尺度：4 公升確實是 2 公升的兩倍。"},
+    {en:"Drink temperature in °C. (lecture, slide 38)",
+     zh:"飲料溫度（攝氏）。（講義 slide 38）",
+     opts:NOIR, ans:2,
+     exp_en:"Equal degrees but 0°C is arbitrary — interval: 20°C is not twice as hot as 10°C.",
+     exp_zh:"每度等距但 0°C 是人為定的——等距尺度：20°C 不是 10°C 的兩倍熱。"},
+    {en:"Blood type: A / B / AB / O.",
+     zh:"血型：A／B／AB／O。",
+     opts:NOIR, ans:0,
+     exp_en:"Pure categories, no ordering — nominal.",
+     exp_zh:"純類別、無順序——名目尺度。"},
+    {en:"Cancer stage: I / II / III / IV.",
+     zh:"癌症分期：I／II／III／IV。",
+     opts:NOIR, ans:1,
+     exp_en:"Stages are ordered severity, but stage II is not 'twice' stage I — ordinal.",
+     exp_zh:"分期是嚴重度的順序，但第二期不是第一期的「兩倍」——次序尺度。"},
+    {en:"Patient satisfaction: 1 = poor, 2 = acceptable, 3 = good, 4 = excellent.",
+     zh:"病人滿意度：1=poor、2=acceptable、3=good、4=excellent。",
+     opts:NOIR, ans:1,
+     exp_en:"Ordered ratings; arithmetic is meaningless — poor(1) + acceptable(2) ≠ good(3). Ordinal.",
+     exp_zh:"有序評分，但不可做算術——poor(1)＋acceptable(2) ≠ good(3)。次序尺度。"},
+    {en:"Monthly income in dollars.",
+     zh:"月收入（元）。",
+     opts:NOIR, ans:3,
+     exp_en:"True zero (no income) and meaningful multiples — ratio.",
+     exp_zh:"有真零點（零收入）、倍數有意義——比率尺度。"}
+  ], {stat:"sStat", fill:"sFill", msg:"sMsg"});
+
+  /* ---------- §6 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"A sample should be… (lecture Quiz 2.01)",
+     zh:"樣本應該是……（講義 Quiz 2.01）",
+     opts:["Random","Representative","Normal"],
+     ans:1,
+     exp_en:"Representative of the population is the goal; randomness is the usual tool to get there, not the goal itself.",
+     exp_zh:"目標是「代表母體」；隨機只是達成代表性的常用手段，不是目的本身。"},
+    {en:"Using the national claims database, a team compares heart-disease rates between smokers and non-smokers. This study is…",
+     zh:"研究團隊用健保資料庫比較吸菸者與非吸菸者的心臟病率。這個研究是……",
+     opts:["Experimental — the exposure differs between groups","Observational — nothing was manipulated or assigned","Experimental — the database is randomized","A paired design"],
+     ans:1,
+     exp_en:"No one assigned smoking; the researchers only observed existing exposure. Association here cannot prove causation.",
+     exp_zh:"沒有人「分派」吸菸；研究者只是觀察既有的暴露。這種關聯無法證明因果。"},
+    {en:"A meta-analysis finds journals mostly publish studies with positive results. Which bias threatens its conclusions?",
+     zh:"統合分析發現期刊幾乎只刊登正面結果的研究。這威脅到結論的偏差是？",
+     opts:["Undercoverage","Non-response","Survivorship (publication) bias","Healthy user bias"],
+     ans:2,
+     exp_en:"Failed studies never 'survived' to publication, so the pooled effect is inflated — survivorship bias.",
+     exp_zh:"失敗的研究沒有「存活」到發表，合併效果因此被高估——倖存者（發表）偏差。"},
+    {en:"In systematic sampling, the interval k is computed as…",
+     zh:"系統抽樣中，間隔 k 的算法是……",
+     opts:["Population size ÷ desired sample size","Desired sample size ÷ population size","Always 10","A random number each time"],
+     ans:0,
+     exp_en:"k = N ÷ n. Lecture example: choose 7 from 40 → k = 40/7 ≈ 6, take every 6th after a random start.",
+     exp_zh:"k＝母體數 ÷ 期望樣本數。講義例：40 人取 7 → k = 40/7 ≈ 6，隨機起點後每 6 位取 1。"},
+    {en:"Before collecting data from human subjects, a study must first be approved by…",
+     zh:"對人類受試者收集資料之前，研究必須先通過……",
+     opts:["The journal editor","The IRB (Institutional Review Board)","The IACUC","The statistics department"],
+     ans:1,
+     exp_en:"Human research → IRB, before the study starts. IACUC handles animal research.",
+     exp_zh:"人體研究 → IRB，而且是在研究開始前。IACUC 管的是動物研究。"},
+    {en:"Why is temperature in °C interval rather than ratio scale?",
+     zh:"為什麼攝氏溫度是等距尺度而不是比率尺度？",
+     opts:["It can be negative, so it has no order","Its zero point is arbitrary, so 20°C is not twice as hot as 10°C","It is measured with error","It is a discrete count"],
+     ans:1,
+     exp_en:"0°C does not mean 'no heat' — the zero is a convention, so multiples are meaningless. Height and volume have true zeros: those are ratio.",
+     exp_zh:"0°C 不代表「沒有熱」——零點是人為約定，倍數因此無意義。身高、體積有真零點，才是比率尺度。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

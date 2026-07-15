@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U7 · ANOVA: Comparing Several Means｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 Why ANOVA</a>
+      <a href="#s2">2 Partition</a>
+      <a href="#s3">3 F table</a>
+      <a href="#s4">4 Calculator</a>
+      <a href="#s5">5 Post hoc</a>
+      <a href="#s6">6 Designs</a>
+      <a href="#s7">7 Software</a>
+      <a href="#s8">8 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 7 · Module B 雙變數分析 Bivariate Analysis</div>
+    <h1>ANOVA: Comparing Several Means</h1>
+    <p class="h1-zh">變異數分析：一次比較多組平均</p>
+    <div class="bi">
+      <p class="en lead">Your trial has three arms — placebo, Treatment 1, Treatment 2 — and you want to know whether mean T-cell counts differ. The tempting move is three t tests (1 vs 2, 1 vs 3, 2 vs 3). Resist it: run three tests at α = .05 and your real chance of at least one false alarm is already about 14%. <b>ANOVA</b> asks the whole question at once — “are all the group means equal?” — with a single F statistic built from a beautiful idea: <em>split the total variation into “between groups” and “within groups”, then compare the two piles</em>.</p>
+      <p class="zh">你的試驗有三組——安慰劑、處理一、處理二——想知道 T 細胞數的平均是否有差。直覺會想跑三次 t 檢定（1 vs 2、1 vs 3、2 vs 3）。忍住：在 α = .05 下跑三次，至少一次誤報的真實機率已經約 14%。ANOVA 用一個 F 統計量一次問完整個問題——「所有組平均都相等嗎？」——背後是一個漂亮的想法：把總變異拆成「組間」與「組內」兩堆，再比較這兩堆的大小。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">Omnibus F test</span>
+      <span class="chip">SS<sub>Total</sub> = SS<sub>Model</sub> + SS<sub>Error</sub></span>
+      <span class="chip">Post hoc：Tukey · Dunnett</span>
+      <span class="chip">Two-way ＋ interaction 交互作用</span>
+      <span class="chip">rANOVA · Kruskal-Wallis</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 9 ANOVA slides (Chapter 6)</b> · Data: <b>plant_growth.csv (R PlantGrowth)</b> | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 why not t ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>Why Not Just Run Many t Tests?</h2><p class="h2-zh">為什麼不是多跑幾次 t 檢定？</p></div></div>
+    <div class="bi">
+      <p class="en">Each t test at α = .05 carries a 5% false-alarm risk. Stack up comparisons and the <b>experiment-wise error rate</b> (EER) compounds: EER ≈ 1 − (1−α)<sup>nc</sup>, where nc is the number of comparisons — the same family-wise inflation you met in Unit 4. The lecture table:</p>
+      <p class="zh">每一次 α = .05 的 t 檢定都帶著 5% 的誤報風險。比較次數一疊加，「整體實驗錯誤率」（EER）就會複利式膨脹：EER ≈ 1 − (1−α)<sup>nc</sup>，nc 是比較次數——正是單元 4 講過的 family-wise 膨脹。講義的數字：</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable" style="max-width:520px">
+      <tr><th>Comparisons 比較次數</th><td>1</td><td>3</td><td>6</td><td>10</td></tr>
+      <tr><th>EER (α = .05)</th><td>.05</td><td class="hl-cell">.14</td><td>.26</td><td class="hl-cell">.40</td></tr>
+    </table></div>
+    <div class="bi">
+      <p class="en">With k groups, all-pairs testing needs nc = k(k−1)/2 comparisons. Pick a number of groups and watch the risk grow:</p>
+      <p class="zh">k 組資料做全部成對比較需要 nc = k(k−1)/2 次。選一個組數，看風險怎麼長大：</p>
+    </div>
+    <div class="widget">
+      <div class="widget-row">
+        <label for="eerK">Number of groups k 組數</label>
+        <select id="eerK">
+          <option value="3" selected>3</option><option value="4">4</option><option value="5">5</option>
+          <option value="6">6</option><option value="8">8</option><option value="10">10</option>
+        </select>
+        <label>α</label>
+        <select id="eerA"><option value="0.05" selected>0.05</option><option value="0.01">0.01</option></select>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">pairwise comparisons nc</span><br><span class="rc-v" id="eerNc">—</span></div>
+        <div class="result-cell"><span class="rc-l">EER ≈ 1−(1−α)^nc</span><br><span class="rc-v" id="eerVal">—</span></div>
+      </div>
+      <p class="note" id="eerNote"></p>
+    </div>
+    <div class="callout info"><span class="mark">Fix</span><span>ANOVA replaces the whole pile with ONE omnibus test: H<sub>0</sub>: μ₁ = μ₂ = … = μ<sub>k</sub> vs H<sub>1</sub>: at least one mean differs. “Omnibus” is Latin for “for all” — significance says <em>something</em> differs, not <em>which</em> group (that is §5's job). With k = 2 groups, ANOVA and the independent t give identical answers: t² = F.<span class="zh">ANOVA 用「一個」omnibus 檢定取代整堆比較：H₀: μ₁ = μ₂ = … = μₖ vs H₁: 至少一組不同。Omnibus 是拉丁文「全部」——顯著只代表「有」組不同，不告訴你是哪組（那是 §5 的工作）。兩組時 ANOVA 與獨立 t 完全等價：t² = F。</span></span></div>
+  </section>
+
+  <!-- ============ 2 partition ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>Partitioning Variance: The Hand-Calculation</h2><p class="h2-zh">變異拆解直覺：手算例一步一步來</p></div></div>
+    <div class="bi">
+      <p class="en">Everything in ANOVA follows from one identity: <b>SS<sub>Total</sub> = SS<sub>Model</sub> + SS<sub>Error</sub></b> — total variation splits into the part explained by group membership (between) and the leftover noise (within). The lecture's tiny example makes it concrete: Group 1 = {3, 4, 5}, Group 2 = {7, 8, 9}. Step through the whole computation:</p>
+      <p class="zh">ANOVA 的一切都源自一條恆等式：<b>SS<sub>Total</sub> = SS<sub>Model</sub> + SS<sub>Error</sub></b>——總變異拆成「組別能解釋的部分」（組間）與「剩下的雜訊」（組內）。講義的迷你例子把它算得清清楚楚：組 1 = {3, 4, 5}、組 2 = {7, 8, 9}。逐步走完整個計算：</p>
+    </div>
+
+    <div class="sim">
+      <div class="sim-head">
+        <span class="sim-title">SS partition, five steps 平方和拆解五步驟 — {3,4,5} vs {7,8,9}</span>
+        <div class="sim-ctrl">
+          <button class="btn" id="avPrev">◀ Prev</button>
+          <span class="stepno" id="avNo">1 / 5</span>
+          <button class="btn" id="avNext">Next ▶</button>
+          <button class="btn" id="avPlay">▶ Auto-play</button>
+          <button class="btn" id="avReset">↺ Reset</button>
+        </div>
+      </div>
+      <div class="sim-msg" id="avMsg"></div>
+      <div class="sim-grid">
+        <div>
+          <p class="panel-label">Data 資料</p>
+          <div class="tbl-wrap"><table class="dtable">
+            <tr><th>Group 1</th><td>3</td><td>4</td><td>5</td><th>mean = 4</th></tr>
+            <tr><th>Group 2</th><td>7</td><td>8</td><td>9</td><th>mean = 8</th></tr>
+            <tr><th colspan="4">grand mean 總平均 = 6　(n = 6, k = 2)</th><th></th></tr>
+          </table></div>
+        </div>
+        <div>
+          <p class="panel-label">Working 計算過程</p>
+          <div id="avWork" style="font-size:14.5px"></div>
+        </div>
+      </div>
+    </div>
+    <div id="cp2"></div>
+  </section>
+
+  <!-- ============ 3 F & table ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>The F Statistic and the ANOVA Table, Dissected</h2><p class="h2-zh">F 統計量與 ANOVA 表解剖</p></div></div>
+    <div class="bi">
+      <p class="en">Divide each SS by its degrees of freedom to get a <b>mean square</b>, then F = MS<sub>Model</sub> ⁄ MS<sub>Error</sub>: signal over noise. If group means are truly equal, F hovers near 1; a large F (compared against the F distribution with df₁ = k−1, df₂ = n−k) is evidence against H₀. Here is the full table for the hand example:</p>
+      <p class="zh">把每個 SS 除以自由度得到「均方」，再算 F = MS<sub>Model</sub> ⁄ MS<sub>Error</sub>：訊號除以雜訊。若各組平均真的相等，F 會在 1 附近；F 很大（對照 df₁ = k−1、df₂ = n−k 的 F 分布）就是反對 H₀ 的證據。手算例的完整表：</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable" style="max-width:640px">
+      <tr><th>Source</th><th>SS</th><th>df</th><th>MS = SS/df</th><th>F</th><th>p</th></tr>
+      <tr><th>Model (Between / Treatment)</th><td class="hl-cell">24</td><td>k−1 = 1</td><td>24.0</td><td class="hl-cell">24.00</td><td>.008</td></tr>
+      <tr><th>Error (Within)</th><td>4</td><td>n−k = 4</td><td>1.0</td><td></td><td></td></tr>
+      <tr><th>Total</th><td>28</td><td>n−1 = 5</td><td></td><td></td><td></td></tr>
+    </table></div>
+    <div class="cards2">
+      <div class="card"><h4>Read it 怎麼讀</h4>
+        <ul>
+          <li>F(1, 4) = (24⁄1) ⁄ (4⁄4) = <b>24.00</b>, p = .008 &lt; .05 → reject H₀ 拒絕 H₀</li>
+          <li><b>R² = SS<sub>Model</sub> ⁄ SS<sub>Total</sub></b> = 24⁄28 = .857 — group membership explains 85.7% of variation 組別解釋 85.7% 的變異</li>
+          <li>Report as: F(df₁, df₂) = value, p 報告格式：F(1, 4) = 24.00, p = .008</li>
+        </ul>
+      </div>
+      <div class="card"><h4>Terminology map 術語對照</h4>
+        <ul>
+          <li>Model = Between groups = Treatment (SSR / SSTr) 組間</li>
+          <li>Error = Within groups (SSE) 組內；Total = SST/SSTo</li>
+          <li>Natural sciences say Treatment/Error; social sciences (and SPSS) say Between/Within — same table 自然科學稱 Treatment/Error，社會科學與 SPSS 稱 Between/Within，同一張表</li>
+          <li>Model form: Y<sub>ik</sub> = μ + τ<sub>i</sub> + ε<sub>ik</sub>（base level ＋ treatment effect ＋ noise）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><span class="mark">Predict</span><span>ANOVA's predicted value for every case is simply its <b>group mean</b>; the residual is observed − group mean. Residuals always sum to 0 (lecture question 3.02) — but their squared sum is the data-dependent SS<sub>Error</sub>.<span class="zh">ANOVA 對每筆個案的預測值就是它的「組平均」；殘差 = 觀察值 − 組平均。殘差總和恆為 0（講義題 3.02），但殘差平方和是隨資料而定的 SS<sub>Error</sub>。</span></span></div>
+  </section>
+
+  <!-- ============ 4 calculator ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>The One-Way ANOVA Calculator</h2><p class="h2-zh">旗艦互動：單因子 ANOVA 計算器</p></div></div>
+    <div class="bi">
+      <p class="en">Paste one group per box (comma / space / newline separated; leave the third box empty for a two-group ANOVA). Preloaded: the <b>PlantGrowth</b> data from the lecture's SAS demo — plant dry weight under a control and two treatments. The bar shows how SS<sub>Total</sub> splits between Model and Error.</p>
+      <p class="zh">每個框貼一組資料（逗號、空格或換行分隔；第三框留空就是兩組 ANOVA）。預載講義 SAS 示範用的 <b>PlantGrowth</b> 資料——對照組與兩種處理下的植物乾重。橫條圖顯示 SS<sub>Total</sub> 在 Model 與 Error 之間怎麼分。</p>
+    </div>
+    <div class="widget">
+      <div class="two-inputs" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+        <div>
+          <label for="gA">Group 1 · ctrl 對照組</label>
+          <textarea id="gA" rows="3" style="width:100%;font-family:var(--font-mono);font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px">4.17, 5.58, 5.18, 6.11, 4.50, 4.61, 5.17, 4.53, 5.33, 5.14</textarea>
+        </div>
+        <div>
+          <label for="gB">Group 2 · trt1 處理一</label>
+          <textarea id="gB" rows="3" style="width:100%;font-family:var(--font-mono);font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px">4.81, 4.17, 4.41, 3.59, 5.87, 3.83, 6.03, 4.89, 4.32, 4.69</textarea>
+        </div>
+        <div>
+          <label for="gC">Group 3 · trt2 處理二</label>
+          <textarea id="gC" rows="3" style="width:100%;font-family:var(--font-mono);font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px">6.31, 5.12, 5.54, 5.50, 5.37, 5.29, 4.92, 6.15, 5.80, 5.26</textarea>
+        </div>
+      </div>
+      <div class="widget-row">
+        <button class="btn primary" id="anGo">Compute ANOVA 計算</button>
+        <label>α</label>
+        <select id="anAlpha"><option value="0.05" selected>0.05</option><option value="0.10">0.10</option><option value="0.01">0.01</option></select>
+      </div>
+      <div id="anOut"></div>
+    </div>
+    <div class="callout good"><span class="mark">Match</span><span>Preloaded result — F(2, 27) = 4.846, p = .0159 — matches R's official <code class="inline">summary(aov(weight ~ group, PlantGrowth))</code> output exactly. Significant at α = .05 → proceed to post hoc (§5).<span class="zh">預載結果 F(2, 27) = 4.846、p = .0159，與 R 官方 aov 輸出完全一致。在 α = .05 顯著 → 進入事後比較（§5）。</span></span></div>
+  </section>
+
+  <!-- ============ 5 post hoc ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>After a Significant F: Post Hoc Comparisons</h2><p class="h2-zh">F 顯著之後：事後比較</p></div></div>
+    <div class="bi">
+      <p class="en">A significant omnibus F only says “at least one group differs”. To find <em>which</em> pairs differ without re-inflating the §1 error rate, use a <b>post hoc</b> (Latin: “after this”) procedure that controls the experiment-wise α. For PlantGrowth, Tukey's HSD finds that only <b>trt2 vs trt1</b> differ (adjusted p = .012, R TukeyHSD output); neither treatment differs significantly from control. Click a method to see when to use it:</p>
+      <p class="zh">Omnibus F 顯著只說「至少有一組不同」。要找出「哪幾對」不同、又不讓 §1 的錯誤率再度膨脹，就用能控制整體 α 的事後比較（post hoc，拉丁文「在此之後」）。以 PlantGrowth 為例，Tukey HSD 只找到 <b>trt2 vs trt1</b> 有差（校正後 p = .012，R TukeyHSD 輸出）；兩種處理跟對照組都沒有顯著差異。點一個方法看使用時機：</p>
+    </div>
+    <div class="filemap" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <button class="filebox" data-note="<b>Tukey HSD</b> — the default for <em>all pairwise</em> comparisons with (roughly) equal group sizes and equal variances. Based on the studentized range; when you test all pairs, EER = α exactly.<span class='zh'>Tukey HSD——「全部成對比較」的預設選擇，適用組數相近、變異數相等。基於 studentized range；做全部成對比較時 EER 恰為 α。</span>">
+        <span class="fb-code">all pairs</span><span class="fb-name">Tukey HSD</span><span class="fb-en">全成對比較首選</span>
+      </button>
+      <button class="filebox" data-note="<b>Dunnett</b> — when there is one natural <em>control group</em> (e.g. placebo) and you only care about treatment-vs-control. Only k−1 comparisons, so more power than testing all pairs; one-sided versions available.<span class='zh'>Dunnett——有天然對照組（如安慰劑）、只想做「處理 vs 對照」時用。只需 k−1 次比較，檢定力比全成對高；可做單尾。</span>">
+        <span class="fb-code">vs control</span><span class="fb-name">Dunnett</span><span class="fb-en">與對照組比較</span>
+      </button>
+      <button class="filebox" data-note="<b>Bonferroni</b> — divide α by the number of tests. Simple, works for any small set of <em>planned</em> comparisons (not just pairwise), but conservative when you test many pairs. Sidak is the slightly less conservative cousin.<span class='zh'>Bonferroni——把 α 除以檢定數。簡單、適合少量「事先計畫」的比較（不限成對），但比較次數多時偏保守。Sidak 是稍寬一點的親戚。</span>">
+        <span class="fb-code">α ⁄ m</span><span class="fb-name">Bonferroni</span><span class="fb-en">少量計畫性比較</span>
+      </button>
+      <button class="filebox" data-note="<b>Scheffé</b> — protects <em>every possible linear contrast</em> (e.g. average of groups 1+2 vs group 3), not just pairs. The most conservative for simple pairwise questions — use it only when you explore complex contrasts.<span class='zh'>Scheffé——保護「所有可能的線性對比」（例如組 1+2 的平均 vs 組 3），不只成對。對單純成對問題最保守——要探索複雜對比才用它。</span>">
+        <span class="fb-code">contrasts</span><span class="fb-name">Scheffé</span><span class="fb-en">複雜對比</span>
+      </button>
+      <button class="filebox" data-note="<b>LSD (unprotected t)</b> — pairwise t tests with NO correction. Maximum power, zero protection: the §1 inflation in full force. The lecture pairs it with Tukey so you can compare confidence-band widths — but never report LSD alone for many comparisons.<span class='zh'>LSD（未保護 t）——完全不校正的成對 t。檢定力最大、保護為零：§1 的膨脹全額上演。講義建議與 Tukey 並跑比較信賴帶寬度——多重比較時絕不能只報 LSD。</span>">
+        <span class="fb-code">no correction</span><span class="fb-name">LSD</span><span class="fb-en">未校正（慎用）</span>
+      </button>
+      <button class="filebox" data-note="<b>Unequal variances?</b> Use the family built for it: <b>Games-Howell</b>, <b>Dunnett's T3 / C</b>, or <b>Tamhane's T2</b> — all available under SPSS's “Equal Variances Not Assumed” panel.<span class='zh'>變異數不同質？用專屬家族：Games-Howell、Dunnett's T3／C、Tamhane's T2——都在 SPSS「不假設變異數相等」區塊裡。</span>">
+        <span class="fb-code">unequal var</span><span class="fb-name">Games-Howell 家族</span><span class="fb-en">變異數不同質時</span>
+      </button>
+    </div>
+    <div class="filedetail" id="phNote">Click a method above. 點上方方法卡片。</div>
+    <div class="callout"><span class="mark">Order</span><span>Check assumptions FIRST: <b>Levene's test</b> for equal variances (SAS: <code class="inline">hovtest=levene</code>). If violated, the overall F is unreliable — switch to <b>Welch's ANOVA</b> and an unequal-variance post hoc. And if the omnibus F is NOT significant (e.g. “F(2, 27) = 1.397, p = .15”, lecture example), report the group means ± SD and <b>stop — no post hoc</b>.<span class="zh">先驗假設：用 Levene 檢定變異數同質（SAS：hovtest=levene）。違反時整體 F 不可信——改用 Welch ANOVA 與不等變異的事後比較。若 omnibus F 不顯著（講義例：「F(2, 27) = 1.397, p = .15」），報告各組平均 ± SD 後就停——不做 post hoc。</span></span></div>
+  </section>
+
+  <!-- ============ 6 designs ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Beyond One Factor: Two-way, Blocks, Repeated Measures</h2><p class="h2-zh">延伸設計：二因子、隨機集區、重複測量</p></div></div>
+    <div class="bi">
+      <p class="en">Add a second categorical factor (e.g. fertilizer type × planting density from the lecture's crop-yield example) and you have a <b>two-way ANOVA</b> testing three hypotheses at once: main effect A, main effect B, and their <b>interaction</b> — “does the effect of one factor depend on the level of the other?” The interaction plot tells the story at a glance. Click each panel:</p>
+      <p class="zh">再加入第二個類別因子（如講義作物產量例的肥料種類 × 種植密度）就是<b>二因子 ANOVA</b>，同時檢定三個假說：主效果 A、主效果 B、以及<b>交互作用</b>——「一個因子的效果是否依另一個因子的水準而變？」交互作用圖一眼就能看出故事。點下面兩張圖：</p>
+    </div>
+    <div class="filemap" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <button class="filebox" data-note="<b>Parallel lines → no interaction.</b> Fertilizer raises yield by the same amount at low and high density; the two effects simply add up. You can interpret each main effect on its own, and may drop the interaction term from the model.<span class='zh'>平行線 → 無交互作用。肥料在低密度與高密度下提升的產量相同；兩個效果單純相加。可各自解讀主效果，模型中的交互作用項也可刪除。</span>">
+        <svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="parallel lines: no interaction" style="width:100%;height:auto">
+          <line x1="36" y1="120" x2="240" y2="120" stroke="var(--line)" stroke-width="1.5"/>
+          <line x1="36" y1="120" x2="36" y2="14" stroke="var(--line)" stroke-width="1.5"/>
+          <line x1="60" y1="96" x2="216" y2="46" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="60" y1="112" x2="216" y2="62" stroke="var(--warn)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="96" r="4" fill="var(--accent)"/><circle cx="216" cy="46" r="4" fill="var(--accent)"/>
+          <circle cx="60" cy="112" r="4" fill="var(--warn)"/><circle cx="216" cy="62" r="4" fill="var(--warn)"/>
+          <text x="138" y="140" font-size="11" text-anchor="middle" fill="var(--muted)">Factor A: fertilizer 1 → 3</text>
+          <text x="222" y="40" font-size="11" fill="var(--accent)" text-anchor="end">high density</text>
+          <text x="222" y="80" font-size="11" fill="var(--warn)" text-anchor="end">low density</text>
+        </svg>
+        <span class="fb-name">Parallel 平行</span><span class="fb-en">no interaction 無交互作用</span>
+      </button>
+      <button class="filebox" data-note="<b>Crossing (or fanning) lines → interaction.</b> Fertilizer helps at high density but hurts at low density — the effect of A <em>depends on</em> B. Keep the interaction term, and interpret it FIRST: reporting the main effects alone would be misleading, since 'the average effect of fertilizer' describes no actual condition.<span class='zh'>交叉（或張開）的線 → 有交互作用。肥料在高密度有利、低密度反而有害——A 的效果「依賴」B。保留交互作用項並優先解讀：只報主效果會誤導，因為「肥料的平均效果」不對應任何真實情境。</span>">
+        <svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="crossing lines: interaction" style="width:100%;height:auto">
+          <line x1="36" y1="120" x2="240" y2="120" stroke="var(--line)" stroke-width="1.5"/>
+          <line x1="36" y1="120" x2="36" y2="14" stroke="var(--line)" stroke-width="1.5"/>
+          <line x1="60" y1="100" x2="216" y2="34" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="60" y1="52" x2="216" y2="104" stroke="var(--warn)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="100" r="4" fill="var(--accent)"/><circle cx="216" cy="34" r="4" fill="var(--accent)"/>
+          <circle cx="60" cy="52" r="4" fill="var(--warn)"/><circle cx="216" cy="104" r="4" fill="var(--warn)"/>
+          <text x="138" y="140" font-size="11" text-anchor="middle" fill="var(--muted)">Factor A: fertilizer 1 → 3</text>
+          <text x="222" y="28" font-size="11" fill="var(--accent)" text-anchor="end">high density</text>
+          <text x="222" y="98" font-size="11" fill="var(--warn)" text-anchor="end">low density</text>
+        </svg>
+        <span class="fb-name">Crossed 交叉</span><span class="fb-en">interaction 有交互作用</span>
+      </button>
+    </div>
+    <div class="filedetail" id="ixNote">Click a plot above to interpret it. 點上方圖形看判讀。</div>
+    <div class="cards2">
+      <div class="card"><h4>Randomized block design 隨機集區設計</h4>
+        <ul>
+          <li>A known <b>nuisance factor</b> (field sector, hospital site, day of week) adds noise 已知的干擾因子會增加雜訊</li>
+          <li>Left out of the model, its variation sits in <b>SS Error</b> (lecture 3.04) 不放進模型時，它的變異落在 SS Error</li>
+          <li>Add it as a block: Y = μ + τ<sub>i</sub> + β<sub>j</sub> + ε — its variation moves to <b>SS Model</b> (lecture 3.05), shrinking Error and sharpening F 放進模型後移到 SS Model，Error 變小、F 更銳利</li>
+        </ul>
+      </div>
+      <div class="card"><h4>Repeated measures rANOVA 重複測量</h4>
+        <ul>
+          <li>Paired t generalized: the <b>same subjects</b> measured at ≥3 time points / conditions 成對 t 的推廣：同一批受試者量三次以上</li>
+          <li>Fewer subjects needed, but observations are no longer independent 需要的受試者較少，但觀察值不再獨立</li>
+          <li>Extra assumption: <b>sphericity</b> — equal variances of all pairwise difference scores 額外假設「球形性」：任兩水準差值的變異數相等</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout info"><span class="mark">Swap</span><span>Assumptions badly violated (non-normal, unequal variances, ordinal outcome)? The nonparametric stand-in for one-way ANOVA is the <b>Kruskal-Wallis test</b>. One factor continuous instead of categorical? That's <b>ANCOVA</b> — coming in the regression units.<span class="zh">假設嚴重違反（非常態、變異數不等、次序型結果）？單因子 ANOVA 的無母數替身是 Kruskal-Wallis 檢定。若其中一個自變數是連續的？那是 ANCOVA——迴歸單元會再見到它。</span></span></div>
+    <div id="cp6"></div>
+  </section>
+
+  <!-- ============ 7 software ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Run It: R · SPSS · SAS</h2><p class="h2-zh">三工具實作對照</p></div></div>
+    <div class="bi">
+      <p class="en">One-way ANOVA on PlantGrowth in all three tools, with Levene's check and Tukey's post hoc.</p>
+      <p class="zh">用三種工具對 PlantGrowth 跑單因子 ANOVA，含 Levene 檢查與 Tukey 事後比較。</p>
+    </div>
+    <div id="swTabs">
+      <div class="tabs">
+        <button class="tab sel" data-pane="swR">R</button>
+        <button class="tab" data-pane="swSPSS">SPSS</button>
+        <button class="tab" data-pane="swSAS">SAS</button>
+      </div>
+      <div class="tabpanes">
+        <div class="tabpane sel" id="swR">
+<pre class="code"><span class="c"># PlantGrowth ships with R</span>
+data(PlantGrowth)
+fit <span class="k">&lt;-</span> aov(weight ~ group, data = PlantGrowth)
+summary(fit)          <span class="c"># F(2,27) = 4.846, p = 0.0159</span>
+
+TukeyHSD(fit)         <span class="c"># post hoc: which pairs differ?</span>
+
+<span class="c"># Levene's test (car package) and the Welch fallback</span>
+car::leveneTest(weight ~ group, data = PlantGrowth)
+oneway.test(weight ~ group, data = PlantGrowth)   <span class="c"># Welch ANOVA</span>
+
+<span class="c"># nonparametric stand-in</span>
+kruskal.test(weight ~ group, data = PlantGrowth)</pre>
+          <p class="note"><code class="inline">aov()</code> + <code class="inline">summary()</code> prints the ANOVA table; <code class="inline">TukeyHSD()</code> gives adjusted p-values and CIs per pair. aov()+summary() 印 ANOVA 表；TukeyHSD() 給每一對的校正 p 與信賴區間。</p>
+        </div>
+        <div class="tabpane" id="swSPSS">
+          <ol class="clickpath">
+            <li><span class="no">1</span><span><span class="menupath">Analyze ▸ Compare Means ▸ One-Way ANOVA</span> ▸ Dependent = plant_weight, Factor = treatment.<span class="zh">分析 ▸ 比較平均數 ▸ 單因子變異數分析：依變數 plant_weight、因子 treatment。</span></span></li>
+            <li><span class="no">2</span><span><b>Options…</b> ▸ tick <b>Homogeneity of variance test</b> (Levene), plus <b>Welch</b> and <b>Brown-Forsythe</b> as insurance.<span class="zh">「選項」勾變異數同質性檢定（Levene），並勾 Welch 與 Brown-Forsythe 備用。</span></span></li>
+            <li><span class="no">3</span><span><b>Post Hoc…</b> ▸ equal variances: <b>Tukey</b> (or Dunnett with a control group); not equal: <b>Games-Howell</b> / Dunnett's C.<span class="zh">「事後比較」：等變異用 Tukey（有對照組用 Dunnett）；不等變異用 Games-Howell／Dunnett's C。</span></span></li>
+            <li><span class="no">4</span><span>Read Levene first → choose the matching F row (standard or Welch) and post hoc family.<span class="zh">先讀 Levene → 再決定讀標準 F 還是 Welch F，以及對應的事後比較家族。</span></span></li>
+          </ol>
+        </div>
+        <div class="tabpane" id="swSAS">
+<pre class="code"><span class="c">* one-way ANOVA + Levene + Welch + Tukey (lecture workflow);</span>
+<span class="k">proc glm</span> data=plants;
+  <span class="k">class</span> treatment;
+  <span class="k">model</span> plant_weight = treatment;
+  <span class="k">means</span> treatment / hovtest=levene(type=abs) welch tukey;
+  <span class="k">lsmeans</span> treatment / pdiff adjust=tukey lines;
+<span class="k">run</span>; <span class="k">quit</span>;
+
+<span class="c">* quick alternative for balanced designs;</span>
+<span class="k">proc anova</span> data=plants;
+  <span class="k">class</span> treatment;
+  <span class="k">model</span> plant_weight = treatment;
+  <span class="k">means</span> treatment / bon tukey scheffe cldiff lines;
+<span class="k">run</span>;</pre>
+          <p class="note">Watch for the slide's typo: post hoc <code class="inline">ALPHA=</code> should be <b>0.05</b>, not 0.5. LINES marks non-significant subsets with the same letter. 注意講義錯字：ALPHA= 應為 0.05 而非 0.5；LINES 用相同字母標示無顯著差異的子集。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 quiz ============ -->
+  <section class="unit" id="s8">
+    <div class="sec-label"><span class="sec-num">§8</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u06.html"><span class="dir">◀ Previous</span>U6 · Chi-square 卡方檢定與類別資料</a>
+    <a href="u08.html"><span class="dir">Next ▶</span>U8 · Correlation 相關分析</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- §1 EER widget ---------- */
+  function runEER(){
+    const k=+document.getElementById("eerK").value;
+    const a=+document.getElementById("eerA").value;
+    const nc=k*(k-1)/2;
+    const eer=1-Math.pow(1-a,nc);
+    document.getElementById("eerNc").textContent = nc + " (= "+k+"×"+(k-1)+"/2)";
+    document.getElementById("eerVal").textContent = fmt(eer,3);
+    document.getElementById("eerNote").innerHTML =
+      "With "+k+" groups, testing every pair means "+nc+" t tests — a "+fmt(eer*100,1)+"% chance of at least one false positive. "+
+      k+" 組做全部成對比較要跑 "+nc+" 次 t 檢定——至少一次偽陽性的機率高達 "+fmt(eer*100,1)+"%。";
+  }
+  document.getElementById("eerK").addEventListener("change", runEER);
+  document.getElementById("eerA").addEventListener("change", runEER);
+  runEER();
+
+  /* ---------- §2 partition stepper ---------- */
+  const AV_STEPS = [
+    {msg:"<b>Step 1 — Means.</b> Group means: 4 and 8. Grand mean of all six values: (3+4+5+7+8+9)⁄6 = <b>6</b>.<span class='zh'>步驟 1——先算平均。兩組平均是 4 與 8；六個數的總平均 = 6。</span>",
+     work:"<p>x̄₁ = 4　x̄₂ = 8</p><p>grand mean 總平均 = 36⁄6 = <b>6</b></p>"},
+    {msg:"<b>Step 2 — SS<sub>Total</sub>.</b> Squared distance of every value from the grand mean: 9+4+1+1+4+9 = <b>28</b> (df = n−1 = 5).<span class='zh'>步驟 2——SS_Total：每個值到總平均的平方距離，合計 28（df = 5）。</span>",
+     work:"<p>(3−6)²+(4−6)²+(5−6)² = 9+4+1</p><p>(7−6)²+(8−6)²+(9−6)² = 1+4+9</p><p>SS<sub>T</sub> = <b>28</b>, df = 5</p>"},
+    {msg:"<b>Step 3 — SS<sub>Model</sub> (between).</b> Pretend every case sits at its group mean: 3×(4−6)² + 3×(8−6)² = 12+12 = <b>24</b> (df = k−1 = 1).<span class='zh'>步驟 3——SS_Model（組間）：把每筆資料想成落在自己的組平均上，3×(4−6)²+3×(8−6)² = 24（df = 1）。</span>",
+     work:"<p>3×(4−6)² = 12</p><p>3×(8−6)² = 12</p><p>SS<sub>M</sub> = <b>24</b>, df = 1</p>"},
+    {msg:"<b>Step 4 — SS<sub>Error</sub> (within).</b> Leftover scatter around each group mean: (1+0+1)+(1+0+1) = <b>4</b> (df = n−k = 4). Check the identity: 24 + 4 = 28 ✓<span class='zh'>步驟 4——SS_Error（組內）：各組平均附近的殘餘散布 = 4（df = 4）。驗算：24 + 4 = 28 ✓</span>",
+     work:"<p>(3−4)²+(4−4)²+(5−4)² = 2</p><p>(7−8)²+(8−8)²+(9−8)² = 2</p><p>SS<sub>E</sub> = <b>4</b>, df = 4</p><p class='note'>SS<sub>M</sub>+SS<sub>E</sub> = 24+4 = 28 = SS<sub>T</sub> ✓</p>"},
+    {msg:"<b>Step 5 — F and decide.</b> F = MS<sub>M</sub>⁄MS<sub>E</sub> = (24⁄1)⁄(4⁄4) = <b>24.00</b>, p = <b>.008</b> &lt; .05 → reject H₀: the two group means differ.<span class='zh'>步驟 5——算 F 並下結論。F = (24⁄1)⁄(4⁄4) = 24、p = .008 &lt; .05 → 拒絕 H₀，兩組平均不同。</span>",
+     work:"<p>MS<sub>M</sub> = 24⁄1 = 24　MS<sub>E</sub> = 4⁄4 = 1</p><p>F(1, 4) = <b>24.00</b></p><p>p = <b>"+fmt(pFromF(24,1,4),4)+"</b> → reject H₀ 拒絕 H₀</p>"}
+  ];
+  makeStepper({
+    steps: AV_STEPS,
+    render: (s)=>{ document.getElementById("avMsg").innerHTML = s.msg;
+                   document.getElementById("avWork").innerHTML = s.work; },
+    prev:"avPrev", next:"avNext", play:"avPlay", reset:"avReset", no:"avNo"
+  });
+
+  /* ---------- §2 checkpoint ---------- */
+  initCheckpoint("cp2", {
+    en:"In the hand example, what share of total variation does group membership explain (R²)?",
+    zh:"手算例中，組別解釋了多少比例的總變異（R²）？",
+    opts:["24 ⁄ 28 ≈ 86%","4 ⁄ 28 ≈ 14%","24 ⁄ 4 = 600%","1 ⁄ 24 ≈ 4%"],
+    ans:0,
+    exp_en:"R² = SS_Model / SS_Total = 24/28 = .857 — the model (group means) accounts for 85.7% of the variation.",
+    exp_zh:"R² = SS_Model ⁄ SS_Total = 24⁄28 = .857——模型（組平均）解釋了 85.7% 的變異。"
+  });
+
+  /* ---------- §4 ANOVA calculator ---------- */
+  function runAn(){
+    const defs=[["Group 1","gA"],["Group 2","gB"],["Group 3","gC"]];
+    const groups=[];
+    defs.forEach(([name,id])=>{
+      const v=parseNums(document.getElementById(id).value);
+      if(v.length>=2) groups.push({name, vals:v});
+    });
+    const out=document.getElementById("anOut");
+    const alpha=+document.getElementById("anAlpha").value;
+    if(groups.length<2){ out.innerHTML="<p class='note'>Need at least 2 groups with ≥2 numbers each. 至少兩組、每組至少 2 個數字。</p>"; return; }
+    const all=[].concat(...groups.map(g=>g.vals));
+    const gm=mean(all), n=all.length, k=groups.length;
+    let ssm=0, sse=0;
+    groups.forEach(g=>{
+      g.m=mean(g.vals); g.s=sd(g.vals);
+      ssm += g.vals.length*(g.m-gm)*(g.m-gm);
+      g.vals.forEach(v=>{ sse += (v-g.m)*(v-g.m); });
+    });
+    const sst=ssm+sse, df1=k-1, df2=n-k;
+    const msm=ssm/df1, mse=sse/df2, F=msm/mse, p=pFromF(F,df1,df2), r2=ssm/sst;
+    const sig = p < alpha;
+    let h='<div class="tbl-wrap" style="margin-top:12px"><table class="dtable">'
+      +"<tr><th></th><th>n</th><th>mean</th><th>SD</th></tr>"
+      +groups.map(g=>"<tr><td>"+g.name+"</td><td>"+g.vals.length+"</td><td>"+fmt(g.m,3)+"</td><td>"+fmt(g.s,3)+"</td></tr>").join("")
+      +"<tr><td>Overall 全體</td><td>"+n+"</td><td>"+fmt(gm,3)+"</td><td></td></tr></table></div>";
+    h+='<div class="tbl-wrap" style="margin-top:10px"><table class="dtable">'
+      +"<tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th><th>p</th></tr>"
+      +"<tr"+(sig?" class='flash'":"")+"><td>Model (Between)</td><td>"+fmt(ssm,4)+"</td><td>"+df1+"</td><td>"+fmt(msm,4)+"</td><td><b>"+fmt(F,3)+"</b></td><td><b>"+fmtP(p)+"</b></td></tr>"
+      +"<tr><td>Error (Within)</td><td>"+fmt(sse,4)+"</td><td>"+df2+"</td><td>"+fmt(mse,4)+"</td><td></td><td></td></tr>"
+      +"<tr><td>Total</td><td>"+fmt(sst,4)+"</td><td>"+(n-1)+"</td><td></td><td></td><td></td></tr></table></div>";
+    const wM=Math.round(600*r2), wE=600-wM;
+    h+='<svg viewBox="0 0 660 74" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SS partition bar" style="max-width:660px;width:100%;margin-top:10px">'
+      +'<rect x="30" y="22" width="'+wM+'" height="26" rx="4" fill="var(--accent)"/>'
+      +'<rect x="'+(30+wM)+'" y="22" width="'+wE+'" height="26" rx="4" fill="var(--warn)" opacity="0.75"/>'
+      +'<text x="30" y="14" font-size="12" fill="var(--accent-deep)">Model '+fmt(r2*100,1)+'% (R²) 組間</text>'
+      +'<text x="630" y="14" font-size="12" fill="var(--warn)" text-anchor="end">Error '+fmt((1-r2)*100,1)+'% 組內</text>'
+      +'<text x="30" y="66" font-size="11.5" fill="var(--muted)">SS_Total = '+fmt(sst,3)+' split into SS_Model = '+fmt(ssm,3)+' + SS_Error = '+fmt(sse,3)+'</text>'
+      +'</svg>';
+    h+="<p class='note'>F("+df1+", "+df2+") = "+fmt(F,3)+", "+(sig
+      ? "p "+(p<0.001?"&lt; .001":"= "+fmtP(p))+" &lt; α = "+alpha+" → <b>reject H₀</b>: at least one mean differs — go find which with a post hoc test (§5). 拒絕 H₀：至少一組平均不同——用事後比較找出是哪幾組（§5）。"
+      : "p = "+fmtP(p)+" ≥ α = "+alpha+" → <b>do not reject H₀</b>: no evidence the means differ. Report means ± SD and stop — no post hoc. 不拒絕 H₀：無證據顯示平均不同。報告平均 ± SD 即止，不做事後比較。")+"</p>";
+    out.innerHTML=h;
+  }
+  document.getElementById("anGo").addEventListener("click", runAn);
+  runAn();
+
+  /* ---------- §5 post hoc picker ---------- */
+  initPicker("#s5 .filebox", "phNote",
+    "Click a method above to see when to use it. 點上方方法卡片看使用時機。");
+
+  /* ---------- §6 interaction picker ---------- */
+  initPicker("#s6 .filebox", "ixNote",
+    "Click a plot above to interpret it. 點上方圖形看判讀。");
+
+  /* ---------- §6 checkpoint ---------- */
+  initCheckpoint("cp6", {
+    en:"You want to model crop yield with fertilizer type (categorical) AND daily sunlight hours (continuous). Which analysis?",
+    zh:"想用肥料種類（類別）「加上」每日日照時數（連續）來解釋作物產量。該用哪種分析？",
+    opts:["Two-way ANOVA","ANCOVA","Repeated-measures ANOVA","Kruskal-Wallis"],
+    ans:1,
+    exp_en:"Two-way ANOVA needs two categorical factors. Mixing a categorical factor with a continuous covariate is ANCOVA.",
+    exp_zh:"二因子 ANOVA 要兩個都是類別因子；類別因子＋連續共變數的組合是 ANCOVA。"
+  });
+
+  /* ---------- §7 tabs ---------- */
+  initTabs("swTabs");
+
+  /* ---------- §8 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"An ANOVA is fit to 20 observations. The sum of the residuals equals… (lecture question 3.02)",
+     zh:"對 20 筆觀察值配適 ANOVA，殘差「總和」等於……（講義題 3.02）",
+     opts:["−20","0","20","400","Cannot be determined"],
+     ans:1,
+     exp_en:"Residuals are deviations from group means, and deviations from a mean always sum to zero.",
+     exp_zh:"殘差是對組平均的離差，而對平均數的離差總和恆為 0。"},
+    {en:"Same model, 20 observations. The sum of SQUARED residuals equals… (lecture question 3.03)",
+     zh:"同一模型、20 筆觀察值，殘差「平方和」等於……（講義題 3.03）",
+     opts:["−20","0","20","400","Cannot be determined"],
+     ans:4,
+     exp_en:"The squared sum is SS_Error — it depends on how noisy the data are, so no fixed value exists.",
+     exp_zh:"殘差平方和就是 SS_Error——大小取決於資料的雜訊程度，沒有固定值。"},
+    {en:"Flip a fair coin twice. P(at least one head) = ? (lecture question 3.08 — the logic behind error-rate inflation)",
+     zh:"擲公平硬幣兩次，至少一次正面的機率是？（講義題 3.08——錯誤率膨脹背後的邏輯）",
+     opts:["0.25","0.50","0.625","0.75"],
+     ans:3,
+     exp_en:"1 − P(no heads) = 1 − 0.5² = 0.75. Swap 'head' for 'false positive' and you have the EER formula of §1.",
+     exp_zh:"1 − P(全反面) = 1 − 0.5² = 0.75。把「正面」換成「偽陽性」，就是 §1 的 EER 公式。"},
+    {en:"A nuisance factor is NOT included in the ANOVA model. Its variability ends up in… (lecture question 3.04)",
+     zh:"干擾因子「沒有」放進 ANOVA 模型時，它的變異會落在……（講義題 3.04）",
+     opts:["Sum of Squares Model","Sum of Squares Error","The grand mean","The F numerator"],
+     ans:1,
+     exp_en:"Unmodeled variation is 'unexplained' by definition — it inflates SS_Error and weakens F.",
+     exp_zh:"沒被建模的變異依定義是「未解釋」的——它灌進 SS_Error，讓 F 變弱。"},
+    {en:"Now the nuisance factor IS added as a blocking variable. Its variability moves to… (lecture question 3.05)",
+     zh:"把干擾因子當集區變數「放進」模型後，它的變異移到……（講義題 3.05）",
+     opts:["Sum of Squares Model","Sum of Squares Error","Sum of Squares Total","Nowhere — it disappears"],
+     ans:0,
+     exp_en:"Blocking shifts that variation from Error into Model: SS_Total is unchanged, Error shrinks, and the F test gets sharper.",
+     exp_zh:"集區化把該變異從 Error 移進 Model：SS_Total 不變、Error 縮小、F 檢定更銳利。"},
+    {en:"To compare mean monthly credit-card spending between men and women (two groups), which method gives a conclusion equivalent to the two-sample t test? (adapted from lecture question 3.09)",
+     zh:"比較男、女（兩組）平均每月信用卡消費，哪個方法會得到與獨立雙樣本 t 檢定等價的結論？（改編自講義題 3.09）",
+     opts:["One-sample t test","One-way ANOVA","Two-way ANOVA","Chi-square test"],
+     ans:1,
+     exp_en:"With exactly two groups, one-way ANOVA and the independent t are the same test: t² = F, identical p-value.",
+     exp_zh:"剛好兩組時，單因子 ANOVA 與獨立 t 是同一個檢定：t² = F，p 值完全相同。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

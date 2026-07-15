@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U5 · t Tests: Comparing Means｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 Family</a>
+      <a href="#s2">2 One-sample</a>
+      <a href="#s3">3 Independent</a>
+      <a href="#s4">4 Paired</a>
+      <a href="#s5">5 Software</a>
+      <a href="#s6">6 Effect size</a>
+      <a href="#s7">7 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 5 · Module B 雙變數分析 Bivariate Analysis</div>
+    <h1>t Tests: Comparing Means</h1>
+    <p class="h1-zh">t 檢定：比較平均數</p>
+    <div class="bi">
+      <p class="en lead">A court claims its cases are settled in about 80 days on average. You pull 20 recent cases and the sample mean is 89.85 days. Is that just sampling noise — or evidence the claim is wrong? The <b>t test</b> is the workhorse that answers this kind of question for one mean, for two independent groups, and for paired before/after measurements. It will also be the first test in this course where you run the full five-step hypothesis-testing routine end to end.</p>
+      <p class="zh">法院宣稱案件平均約 80 天結案。你抽出 20 件近期案件，樣本平均是 89.85 天——這只是抽樣雜訊，還是宣稱有誤的證據？t 檢定就是回答這類問題的主力工具：單一平均數、兩獨立組、成對前後測都有對應版本。這也是本課程第一個把「假設檢定五步驟」完整走一遍的檢定。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">One-sample t 單樣本</span>
+      <span class="chip">Independent t：Pooled vs Welch</span>
+      <span class="chip">Paired t 成對</span>
+      <span class="chip">Levene vs Folded F</span>
+      <span class="chip">Cohen's d 效果量</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 5 t-test slides</b> · Data: <b>court_days.csv · clinic_wait.csv · training_score.csv</b> | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 family ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>The t-Test Family: Which One Do I Need?</h2><p class="h2-zh">t 檢定家族：我該用哪一個？</p></div></div>
+    <div class="bi">
+      <p class="en">All t tests compare <b>means</b> of a continuous outcome. The one you need depends only on <em>how many groups</em> you have and <em>whether the measurements are linked</em>. Click each card to see its typical research question.</p>
+      <p class="zh">所有 t 檢定都在比較連續變數的「平均數」。選哪一種，只取決於你有幾組資料、以及測量值之間是否互相配對。點每張卡片看典型的研究問題。</p>
+    </div>
+    <div class="filemap" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <button class="filebox" data-note="<b>One-sample t</b> — compare a sample mean against a fixed <em>test value</em> from literature, regulation, or an industry standard. Example: are our court cases really settled in 80 days? H<sub>0</sub>: μ = μ<sub>0</sub>.<span class='zh'>單樣本 t——樣本平均 vs 文獻/法規/產業標準的固定值。例：案件真的 80 天結案嗎？H₀: μ = μ₀。</span>">
+        <span class="fb-code">1 group vs constant</span><span class="fb-name">One-sample t</span><span class="fb-en">單樣本 t 檢定</span>
+      </button>
+      <button class="filebox" data-note="<b>Independent-samples t</b> — two <em>separate</em> groups of different people/units. Example: do wait times differ between clinic site A and site B? H<sub>0</sub>: μ<sub>1</sub> = μ<sub>2</sub>. Also called unpaired / two-sample / Student's t.<span class='zh'>獨立雙樣本 t——兩組不同的人或單位。例：甲乙院區候診時間有差嗎？H₀: μ₁ = μ₂。別名 unpaired／two-sample／Student's t。</span>">
+        <span class="fb-code">2 unrelated groups</span><span class="fb-name">Independent t</span><span class="fb-en">獨立雙樣本 t 檢定</span>
+      </button>
+      <button class="filebox" data-note="<b>Paired-samples t</b> — the <em>same</em> subjects measured twice (before/after, two conditions, left/right side). It tests whether the mean <em>difference</em> is 0. Example: did the training course raise test scores? H<sub>0</sub>: μ<sub>d</sub> = 0.<span class='zh'>成對樣本 t——同一批對象量兩次（前後測、兩種條件、身體兩側），檢定「差值」平均是否為 0。例：教育訓練有沒有提高成績？H₀: μ_d = 0。</span>">
+        <span class="fb-code">same units, 2 measures</span><span class="fb-name">Paired t</span><span class="fb-en">成對樣本 t 檢定</span>
+      </button>
+    </div>
+    <div class="filedetail" id="famNote">Click a card above. 點上方卡片。</div>
+    <div class="callout info"><span class="mark">Rule</span><span>Comparing <b>three or more</b> group means? Stop — that is ANOVA territory (Unit 7). Running several t tests instead inflates your Type I error (Unit 4's multiple-testing problem).<span class="zh">要比三組以上的平均數？停——那是 ANOVA 的地盤（單元 7）。硬跑多次 t 檢定會膨脹型一誤差（單元 4 的多重檢定問題）。</span></span></div>
+  </section>
+
+  <!-- ============ 2 one-sample ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>One-Sample t: The Court-Case Walkthrough</h2><p class="h2-zh">單樣本 t：法院案件完整演練</p></div></div>
+    <div class="bi">
+      <p class="en">The test statistic asks: <em>how many standard errors is the sample mean away from the hypothesized value?</em></p>
+      <p class="zh">檢定統計量問的是：樣本平均離假設值有幾個「標準誤」遠？</p>
+    </div>
+    <div class="card" style="max-width:520px">
+      <h4>Formula 公式</h4>
+      <p style="font-size:1.25rem;text-align:center;margin:8px 0"><i>t</i> = ( x̄ − μ<sub>0</sub> ) ⁄ ( s ⁄ √n )　,　df = n − 1</p>
+      <ul>
+        <li>x̄ = sample mean 樣本平均　·　μ<sub>0</sub> = test value 檢定值</li>
+        <li>s = sample SD 樣本標準差　·　s⁄√n = standard error 標準誤</li>
+        <li>|t| &gt; critical value → reject H<sub>0</sub>　|t| 大於臨界值 → 拒絕 H₀</li>
+      </ul>
+    </div>
+    <div class="bi">
+      <p class="en">Data — 20 recent court cases, settlement time in days (from the lecture slides). Test value μ<sub>0</sub> = 80, α = 0.10. Walk through the five steps:</p>
+      <p class="zh">資料——20 件案件的結案天數（講義原始資料）。檢定值 μ₀ = 80、α = 0.10。走一遍五步驟：</p>
+    </div>
+
+    <div class="sim">
+      <div class="sim-head">
+        <span class="sim-title">Five-step hypothesis test 假設檢定五步驟 — court days</span>
+        <div class="sim-ctrl">
+          <button class="btn" id="ctPrev">◀ Prev</button>
+          <span class="stepno" id="ctNo">1 / 5</span>
+          <button class="btn" id="ctNext">Next ▶</button>
+          <button class="btn" id="ctPlay">▶ Auto-play</button>
+          <button class="btn" id="ctReset">↺ Reset</button>
+        </div>
+      </div>
+      <div class="sim-msg" id="ctMsg"></div>
+      <div class="sim-grid">
+        <div>
+          <p class="panel-label">Data (n = 20)</p>
+          <div class="tbl-wrap"><table class="dtable" id="ctData"></table></div>
+        </div>
+        <div>
+          <p class="panel-label">Working 計算過程</p>
+          <div id="ctWork" style="font-size:14.5px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cp2"></div>
+  </section>
+
+  <!-- ============ 3 independent ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>Independent t: Two Groups, Two Answers?</h2><p class="h2-zh">獨立雙樣本 t：兩組資料，兩個答案？</p></div></div>
+    <div class="bi">
+      <p class="en">With two independent groups there are <b>two versions</b> of the t statistic, and they can disagree. The <b>pooled</b> version assumes both groups share one variance; <b>Welch (Satterthwaite)</b> does not. Software always prints both — your job is to know <em>which row to read</em>, and the variance test tells you.</p>
+      <p class="zh">兩獨立組時 t 統計量有「兩個版本」，而且結論可能不同。Pooled 版假設兩組共享同一變異數；Welch（Satterthwaite）版則不假設。軟體兩列都會印出來——你的工作是知道「該讀哪一列」，而變異數檢定就是路標。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>SPSS：Levene's Test</h4>
+        <ul>
+          <li>H<sub>0</sub>: σ₁² = σ₂² (equal variances 變異數相等)</li>
+          <li>Levene p large → read <b>Equal variances assumed</b> row<span class="zh">Levene p 大 → 讀「假設變異數相等」列</span></li>
+          <li>Levene p small → read <b>not assumed</b> row<span class="zh">p 小 → 讀「不假設相等」列</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>SAS：Folded F Test</h4>
+        <ul>
+          <li>Same H<sub>0</sub>, printed automatically by <code>PROC TTEST</code></li>
+          <li>F p large → read <b>Pooled</b> row<span class="zh">F 檢定 p 大 → 讀 Pooled 列</span></li>
+          <li>F p small → read <b>Satterthwaite</b> row<span class="zh">p 小 → 讀 Satterthwaite 列</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="max-width:640px">
+      <h4>Two formulas 兩個公式</h4>
+      <ul>
+        <li><b>Pooled</b>: t = (x̄₁ − x̄₂) ⁄ [ s<sub>p</sub>·√(1/n₁ + 1/n₂) ]，s<sub>p</sub>² = [(n₁−1)s₁² + (n₂−1)s₂²] ⁄ (n₁+n₂−2)，df = n₁+n₂−2</li>
+        <li><b>Welch</b>: t = (x̄₁ − x̄₂) ⁄ √(s₁²/n₁ + s₂²/n₂)，df 用 Satterthwaite 近似（通常不是整數）</li>
+      </ul>
+    </div>
+
+    <h3>Try it: the t-test calculator <span class="zh">試試看：t 檢定計算器</span></h3>
+    <div class="bi">
+      <p class="en">Preloaded: waiting times (minutes) at clinic sites A and B — a case engineered so the two rows <em>disagree</em>. Paste your own numbers (comma / space / newline separated) and press Compute.</p>
+      <p class="zh">預載資料：甲、乙兩院區候診時間（分鐘）——特別設計成兩列結論不同的案例。也可以貼上自己的數字（逗號、空格或換行分隔）再按計算。</p>
+    </div>
+    <div class="widget">
+      <div class="two-inputs">
+        <div>
+          <label for="grpA">Group A 甲院區 (n=12)</label>
+          <textarea id="grpA" rows="3" style="width:100%;font-family:var(--font-mono);font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px">25, 28, 58, 12, 41, 8, 52, 18, 35, 46, 22, 49</textarea>
+        </div>
+        <div>
+          <label for="grpB">Group B 乙院區 (n=6)</label>
+          <textarea id="grpB" rows="3" style="width:100%;font-family:var(--font-mono);font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px">44, 48, 41, 46, 50, 45</textarea>
+        </div>
+      </div>
+      <div class="widget-row">
+        <button class="btn primary" id="ttGo">Compute 計算</button>
+        <label>α</label>
+        <select id="ttAlpha"><option value="0.05" selected>0.05</option><option value="0.10">0.10</option><option value="0.01">0.01</option></select>
+      </div>
+      <div id="ttOut"></div>
+    </div>
+    <div class="callout"><span class="mark">Watch</span><span>With the preloaded data the Folded F test is significant (variances differ), so the correct row is <b>Satterthwaite: p ≈ .022 — significant</b>, while the (wrong) Pooled row says p ≈ .081 — not significant. Reading the wrong row flips your conclusion.<span class="zh">預載資料的 Folded F 檢定顯著（變異數不同質），所以該讀的是 Satterthwaite 列：p ≈ .022 顯著；而（錯誤的）Pooled 列卻說 p ≈ .081 不顯著。讀錯列，結論整個翻盤。</span></span></div>
+    <div class="bi">
+      <p class="en">Assumption checklist for the independent t: independent observations; each group roughly normal; equal variances (or switch to Welch); no extreme outliers; as a rule of thumb at least ~6 per group, and balanced designs are best. If the data are far from normal, use the nonparametric <b>Mann-Whitney U</b> instead.</p>
+      <p class="zh">獨立 t 的假設清單：觀察值獨立；各組近似常態；變異數同質（否則改用 Welch）；沒有極端離群值；經驗法則每組至少約 6 筆、平衡設計最佳。若資料嚴重偏離常態，改用無母數的 Mann-Whitney U 檢定。</p>
+    </div>
+  </section>
+
+  <!-- ============ 4 paired ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>Paired t: One Group Measured Twice</h2><p class="h2-zh">成對 t：同一組人量兩次</p></div></div>
+    <div class="bi">
+      <p class="en">A paired t test is secretly a one-sample t test in disguise: compute each subject's difference d = post − pre, then test whether the mean difference is 0 with t = d̄ ⁄ (s<sub>d</sub>⁄√n), df = n − 1. Check normality and outliers <b>on the differences</b>, not the raw columns.</p>
+      <p class="zh">成對 t 其實是變裝的單樣本 t：先算每人差值 d = 後測 − 前測，再檢定差值平均是否為 0，t = d̄ ⁄ (s_d⁄√n)、df = n − 1。常態性與離群值要檢查「差值」，不是原始兩欄。</p>
+    </div>
+    <div class="widget">
+      <div class="sim-head"><span class="sim-title">Training course, 12 staff — before vs after 教育訓練前後測</span></div>
+      <div class="tbl-wrap"><table class="dtable" id="pairTbl"></table></div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">mean diff d̄</span><br><span class="rc-v" id="pd">—</span></div>
+        <div class="result-cell"><span class="rc-l">sd of diff</span><br><span class="rc-v" id="psd">—</span></div>
+        <div class="result-cell"><span class="rc-l">t (df=11)</span><br><span class="rc-v" id="pt">—</span></div>
+        <div class="result-cell"><span class="rc-l">p (two-tail)</span><br><span class="rc-v" id="pp">—</span></div>
+      </div>
+      <p class="note">Scores rise on average by 6 points; t = 6.89, p &lt; .001 — the training effect is highly significant. 平均提高 6 分；t = 6.89、p &lt; .001，訓練效果非常顯著。</p>
+    </div>
+    <div class="callout info"><span class="mark">Swap</span><span>Paired data that are ordinal or clearly non-normal → <b>Wilcoxon Signed-Ranks Test</b>. Unrelated groups → independent t. More than two time points → repeated-measures ANOVA (Unit 7).<span class="zh">配對資料若是次序尺度或明顯非常態 → 改用 Wilcoxon 符號等級檢定。組間不相關 → 獨立 t。超過兩個時間點 → 重複測量 ANOVA（單元 7）。</span></span></div>
+    <div id="cp4"></div>
+  </section>
+
+  <!-- ============ 5 software ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>Run It: R · SPSS · SAS</h2><p class="h2-zh">三工具實作對照</p></div></div>
+    <div class="bi">
+      <p class="en">Same tests, three tools. The slides use SAS; here is the full Rosetta stone you can paste into your own environment. (Data files are on eCourse2.)</p>
+      <p class="zh">同樣的檢定、三種工具。講義以 SAS 為主，這裡給你可直接貼上的三語對照。（資料檔在 eCourse2。）</p>
+    </div>
+    <div id="swTabs">
+      <div class="tabs">
+        <button class="tab sel" data-pane="swR">R</button>
+        <button class="tab" data-pane="swSPSS">SPSS</button>
+        <button class="tab" data-pane="swSAS">SAS</button>
+      </div>
+      <div class="tabpanes">
+        <div class="tabpane sel" id="swR">
+<pre class="code"><span class="c"># one-sample: court days vs 80</span>
+court <span class="k">&lt;-</span> read.csv(<span class="s">"court_days.csv"</span>)
+t.test(court$days, mu = <span class="n">80</span>, conf.level = <span class="n">0.90</span>)
+
+<span class="c"># independent: wait time by site (Welch is R's default!)</span>
+w <span class="k">&lt;-</span> read.csv(<span class="s">"clinic_wait.csv"</span>)
+t.test(wait_min ~ site, data = w)                 <span class="c"># Welch</span>
+t.test(wait_min ~ site, data = w, var.equal = TRUE)  <span class="c"># pooled</span>
+var.test(wait_min ~ site, data = w)               <span class="c"># F test of variances</span>
+
+<span class="c"># paired: training scores</span>
+s <span class="k">&lt;-</span> read.csv(<span class="s">"training_score.csv"</span>)
+t.test(s$post, s$pre, paired = TRUE)</pre>
+          <p class="note">R's <code class="inline">t.test()</code> defaults to Welch — the safe choice. R 的 t.test() 預設就是 Welch，是安全預設。</p>
+        </div>
+        <div class="tabpane" id="swSPSS">
+          <ol class="clickpath">
+            <li><span class="no">1</span><span><b>One-sample</b>: <span class="menupath">Analyze ▸ Compare Means ▸ One-Sample T Test</span> ▸ Test Variable = days ▸ Test Value = 80.<span class="zh">單樣本：分析 ▸ 比較平均數 ▸ 單一樣本 T 檢定，檢定值填 80。</span></span></li>
+            <li><span class="no">2</span><span><b>Independent</b>: <span class="menupath">Analyze ▸ Compare Means ▸ Independent-Samples T Test</span> ▸ Test Variable = wait_min, Grouping = site ▸ Define Groups A/B.<span class="zh">獨立雙樣本：檢定變數 wait_min、分組變數 site。</span></span></li>
+            <li><span class="no">3</span><span>Read <b>Levene's Test</b> first: p large → first row (equal variances assumed); p small → second row.<span class="zh">先看 Levene 檢定：p 大讀第一列、p 小讀第二列。</span></span></li>
+            <li><span class="no">4</span><span><b>Paired</b>: <span class="menupath">Analyze ▸ Compare Means ▸ Paired-Samples T Test</span> ▸ Pair = pre & post.<span class="zh">成對：成對樣本 T 檢定，選 pre 與 post。</span></span></li>
+          </ol>
+        </div>
+        <div class="tabpane" id="swSAS">
+<pre class="code"><span class="c">* one-sample: court days vs 80 (alpha = 0.1);</span>
+<span class="k">proc ttest</span> data=court h0=<span class="n">80</span> alpha=<span class="n">0.1</span>;
+  <span class="k">var</span> days;
+<span class="k">run</span>;
+
+<span class="c">* independent: prints Pooled + Satterthwaite + Folded F;</span>
+<span class="k">proc ttest</span> data=clinic;
+  <span class="k">class</span> site;
+  <span class="k">var</span> wait_min;
+<span class="k">run</span>;
+
+<span class="c">* paired;</span>
+<span class="k">proc ttest</span> data=training;
+  <span class="k">paired</span> pre*post;
+<span class="k">run</span>;</pre>
+          <p class="note">SAS prints both rows plus the Folded F automatically — read the F test, then the right row. SAS 會自動印出兩列與 Folded F——先讀 F 檢定，再挑對的列。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 effect size ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Beyond p: Effect Size (Cohen's d)</h2><p class="h2-zh">p 值之外：效果量</p></div></div>
+    <div class="bi">
+      <p class="en">A tiny p value tells you the difference is <em>real</em>, not that it is <em>big</em> — with a huge n, a trivial difference becomes "significant". Report <b>Cohen's d</b> = (x̄₁ − x̄₂) ⁄ s<sub>p</sub> alongside p: roughly 0.2 = small, 0.5 = medium, 0.8 = large. Your term paper's Results section should give both.</p>
+      <p class="zh">p 值很小只代表差異「是真的」，不代表差異「很大」——樣本夠大時，微不足道的差異也會「顯著」。請把 Cohen's d = (x̄₁ − x̄₂) ⁄ s_p 跟 p 值一起報告：約 0.2 小、0.5 中、0.8 大。期末報告的結果段兩者都要寫。</p>
+    </div>
+    <div class="widget">
+      <div class="widget-row">
+        <label>x̄₁</label><input type="number" id="dM1" value="32.8" step="0.1">
+        <label>x̄₂</label><input type="number" id="dM2" value="45.7" step="0.1">
+        <label>pooled SD s<sub>p</sub></label><input type="number" id="dSp" value="13.8" step="0.1" min="0.1">
+        <button class="btn primary" id="dGo">Compute d</button>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">Cohen's d</span><br><span class="rc-v" id="dOut">—</span></div>
+        <div class="result-cell"><span class="rc-l">interpretation</span><br><span class="rc-v" id="dInt">—</span></div>
+      </div>
+    </div>
+    <div class="callout good"><span class="mark">APA</span><span>Write-up template: “Site B waits (M = 45.7, SD = 3.1) were longer than Site A (M = 32.8, SD = 16.5), Welch t(12.5) = 2.61, p = .022, d = 0.93.”<span class="zh">寫作模板：「乙院區候診（M = 45.7, SD = 3.1）長於甲院區（M = 32.8, SD = 16.5），Welch t(12.5) = 2.61，p = .022，d = 0.93。」</span></span></div>
+  </section>
+
+  <!-- ============ 7 quiz ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u04.html"><span class="dir">◀ Previous</span>U4 · Estimation &amp; Hypothesis Testing 估計與假設檢定</a>
+    <a href="u06.html"><span class="dir">Next ▶</span>U6 · Chi-square &amp; Categorical Data 卡方檢定</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- §1 family picker ---------- */
+  initPicker("#s1 .filebox", "famNote",
+    "Click a card above to see when to use it. 點上方卡片看使用時機。");
+
+  /* ---------- §2 court stepper ---------- */
+  const COURT = [43,90,84,87,116,95,86,99,93,92,121,71,66,98,79,102,60,112,105,98];
+  const cm = mean(COURT), cs = sd(COURT), cse = cs/Math.sqrt(20);
+  const ctT = (cm-80)/cse, ctP = pFromT(ctT,19), ctCrit = tCrit(0.10,19);
+  (function(){
+    const tbl = document.getElementById("ctData");
+    let h = "";
+    for(let r=0;r<4;r++){
+      h += "<tr>" + COURT.slice(r*5,r*5+5).map(v=>"<td>"+v+"</td>").join("") + "</tr>";
+    }
+    tbl.innerHTML = h;
+  })();
+  const CT_STEPS = [
+    {msg:"<b>Step 1 — Hypotheses.</b> H<sub>0</sub>: μ = 80 (cases settle in 80 days) vs H<sub>1</sub>: μ ≠ 80 (two-tailed).<span class='zh'>步驟 1——寫假說。H₀: μ = 80 vs H₁: μ ≠ 80（雙尾）。</span>",
+     work:"<p>H<sub>0</sub>: μ = 80　·　H<sub>1</sub>: μ ≠ 80</p><p class='note'>Two-tailed unless theory says otherwise (see quiz!). 除非理論支持方向，否則用雙尾。</p>"},
+    {msg:"<b>Step 2 — α and assumptions.</b> α = 0.10. Continuous variable ✓ independent cases ✓ no extreme outliers ✓ roughly normal ✓.<span class='zh'>步驟 2——訂 α 與檢查假設。α = 0.10；連續變數、獨立、無極端離群值、近似常態。</span>",
+     work:"<p>α = 0.10, df = 19</p><p>critical t = ±"+fmt(ctCrit,3)+"</p>"},
+    {msg:"<b>Step 3 — Descriptives.</b> x̄ = "+fmt(cm,2)+", s = "+fmt(cs,2)+", SE = s/√20 = "+fmt(cse,3)+".<span class='zh'>步驟 3——描述統計。平均 "+fmt(cm,2)+"、標準差 "+fmt(cs,2)+"、標準誤 "+fmt(cse,3)+"。</span>",
+     work:"<p>x̄ = "+fmt(cm,2)+"</p><p>s = "+fmt(cs,2)+"</p><p>SE = "+fmt(cs,2)+"/√20 = "+fmt(cse,3)+"</p>"},
+    {msg:"<b>Step 4 — Test statistic.</b> t = ("+fmt(cm,2)+" − 80) / "+fmt(cse,3)+" = <b>"+fmt(ctT,2)+"</b>, p = <b>"+fmt(ctP,4)+"</b>.<span class='zh'>步驟 4——算檢定統計量。t = "+fmt(ctT,2)+"、p = "+fmt(ctP,4)+"。</span>",
+     work:"<p>t = ("+fmt(cm,2)+" − 80) ⁄ "+fmt(cse,3)+" = <b>"+fmt(ctT,2)+"</b></p><p>two-tail p = <b>"+fmt(ctP,4)+"</b></p>"},
+    {msg:"<b>Step 5 — Decide & write.</b> p = "+fmt(ctP,4)+" &lt; α = 0.10 → reject H<sub>0</sub>. “Mean settlement time (M = 89.9, SD = 19.2) differed from 80 days, t(19) = 2.30, p = .033.”<span class='zh'>步驟 5——下結論。p &lt; α，拒絕 H₀：平均結案天數顯著不同於 80 天。</span>",
+     work:"<p><b>"+fmt(ctP,4)+" &lt; 0.10 → reject H<sub>0</sub></b></p><p class='note'>APA: t(19) = 2.30, p = .033. 與講義輸出一致。</p>"}
+  ];
+  makeStepper({
+    steps: CT_STEPS,
+    render: (s)=>{ document.getElementById("ctMsg").innerHTML = s.msg;
+                   document.getElementById("ctWork").innerHTML = s.work; },
+    prev:"ctPrev", next:"ctNext", play:"ctPlay", reset:"ctReset", no:"ctNo"
+  });
+
+  /* ---------- §2 checkpoint ---------- */
+  initCheckpoint("cp2", {
+    en:"With the same data, would the court result stay significant at α = 0.05?",
+    zh:"同一筆資料，α = 0.05 時結論還顯著嗎？",
+    opts:["Yes — p = .033 < .05","No — .033 > .05","Cannot tell without new data","Only with a one-tailed test"],
+    ans:0,
+    exp_en:"p = .033 is below .05 too, so H₀ is rejected at both levels. The α must be chosen before looking, though!",
+    exp_zh:"p = .033 也小於 .05，兩種水準都拒絕 H₀。但注意：α 必須在看資料前就決定。"
+  });
+
+  /* ---------- §3 calculator ---------- */
+  function runTT(){
+    const A = parseNums(document.getElementById("grpA").value);
+    const B = parseNums(document.getElementById("grpB").value);
+    const out = document.getElementById("ttOut");
+    const alpha = +document.getElementById("ttAlpha").value;
+    if(A.length<2 || B.length<2){ out.innerHTML = "<p class='note'>Need at least 2 numbers per group. 每組至少 2 個數字。</p>"; return; }
+    const n1=A.length,n2=B.length,m1=mean(A),m2=mean(B),s1=sd(A),s2=sd(B);
+    const sp2=((n1-1)*s1*s1+(n2-1)*s2*s2)/(n1+n2-2), sp=Math.sqrt(sp2);
+    const tp=(m1-m2)/(sp*Math.sqrt(1/n1+1/n2)), dfp=n1+n2-2, pp=pFromT(tp,dfp);
+    const sew=Math.sqrt(s1*s1/n1+s2*s2/n2);
+    const tw=(m1-m2)/sew;
+    const dfw=Math.pow(s1*s1/n1+s2*s2/n2,2)/(Math.pow(s1*s1/n1,2)/(n1-1)+Math.pow(s2*s2/n2,2)/(n2-1));
+    const pw=pFromT(tw,dfw);
+    const F=Math.max(s1,s2)**2/Math.min(s1,s2)**2;
+    const dfn=(s1>=s2?n1:n2)-1, dfd=(s1>=s2?n2:n1)-1;
+    const pF=Math.min(1, 2*pFromF(F,dfn,dfd)/2*2)/1;      // folded F two-sided
+    const pF2=Math.min(1, 2*(1-fCdf(F,dfn,dfd)));
+    const useWelch = pF2 < alpha;
+    const d = Math.abs(m1-m2)/sp;
+    out.innerHTML =
+      '<div class="tbl-wrap" style="margin-top:12px"><table class="dtable">'+
+      "<tr><th></th><th>n</th><th>mean</th><th>SD</th></tr>"+
+      "<tr><td>Group A</td><td>"+n1+"</td><td>"+fmt(m1,2)+"</td><td>"+fmt(s1,2)+"</td></tr>"+
+      "<tr><td>Group B</td><td>"+n2+"</td><td>"+fmt(m2,2)+"</td><td>"+fmt(s2,2)+"</td></tr></table></div>"+
+      '<div class="tbl-wrap" style="margin-top:10px"><table class="dtable">'+
+      "<tr><th>Method</th><th>t</th><th>df</th><th>p (two-tail)</th><th></th></tr>"+
+      "<tr"+(useWelch?"":" class='flash'")+"><td>Pooled (equal var)</td><td>"+fmt(tp,3)+"</td><td>"+dfp+"</td><td>"+fmtP(pp)+"</td><td>"+(useWelch?"":"← read this 讀這列")+"</td></tr>"+
+      "<tr"+(useWelch?" class='flash'":"")+"><td>Satterthwaite (Welch)</td><td>"+fmt(tw,3)+"</td><td>"+fmt(dfw,1)+"</td><td>"+fmtP(pw)+"</td><td>"+(useWelch?"← read this 讀這列":"")+"</td></tr>"+
+      "<tr><td>Folded F (variances)</td><td>F = "+fmt(F,2)+"</td><td>("+dfn+", "+dfd+")</td><td>"+fmtP(pF2)+"</td><td>"+(useWelch?"unequal 變異數不同質":"equal 變異數同質")+"</td></tr></table></div>"+
+      "<p class='note'>Cohen's d = "+fmt(d,2)+" · Folded F "+(useWelch?"p &lt; α → variances differ → read <b>Satterthwaite</b>":"p ≥ α → variances equal → read <b>Pooled</b>")+
+      "　（依 α = "+alpha+"）</p>";
+  }
+  document.getElementById("ttGo").addEventListener("click", runTT);
+  runTT();
+
+  /* ---------- §4 paired table ---------- */
+  (function(){
+    const pre =[62,71,55,68,74,60,66,58,80,64,70,59];
+    const post=[70,75,62,66,82,68,71,65,88,70,79,63];
+    const diff = post.map((v,i)=>v-pre[i]);
+    let h = "<tr><th>staff</th>"+pre.map((_,i)=>"<td>"+(i+1)+"</td>").join("")+"</tr>";
+    h += "<tr><th>pre</th>"+pre.map(v=>"<td>"+v+"</td>").join("")+"</tr>";
+    h += "<tr><th>post</th>"+post.map(v=>"<td>"+v+"</td>").join("")+"</tr>";
+    h += "<tr><th>d</th>"+diff.map(v=>"<td class='hl-cell'>"+(v>0?"+":"")+v+"</td>").join("")+"</tr>";
+    document.getElementById("pairTbl").innerHTML = h;
+    const md = mean(diff), sdd = sd(diff), t = md/(sdd/Math.sqrt(12));
+    document.getElementById("pd").textContent  = fmt(md,2);
+    document.getElementById("psd").textContent = fmt(sdd,2);
+    document.getElementById("pt").textContent  = fmt(t,2);
+    document.getElementById("pp").innerHTML    = fmtP(pFromT(t,11));
+  })();
+
+  initCheckpoint("cp4", {
+    en:"A researcher measures blood pressure in each patient's left and right arm and wants to compare the means. Which test?",
+    zh:"研究者量每位病人左手與右手的血壓，想比較平均。該用哪個檢定？",
+    opts:["Independent t","Paired t","One-sample t","Chi-square"],
+    ans:1,
+    exp_en:"Left/right arms of the same patient are linked measurements — a classic paired design.",
+    exp_zh:"同一位病人的左右手是配對測量——經典的成對設計。"
+  });
+
+  /* ---------- §5 tabs ---------- */
+  initTabs("swTabs");
+
+  /* ---------- §6 Cohen's d ---------- */
+  function runD(){
+    const m1=+document.getElementById("dM1").value, m2=+document.getElementById("dM2").value, sp=+document.getElementById("dSp").value;
+    if(!(sp>0)) return;
+    const d=Math.abs(m1-m2)/sp;
+    document.getElementById("dOut").textContent = fmt(d,2);
+    document.getElementById("dInt").textContent = d<0.35?"small 小":d<0.65?"medium 中":"large 大";
+  }
+  document.getElementById("dGo").addEventListener("click", runD);
+  runD();
+
+  /* ---------- §7 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"Which reason justifies a one-tailed instead of a two-tailed test? (lecture question C.01)",
+     zh:"什麼理由可正當化用單尾而非雙尾檢定？（講義題 C.01）",
+     opts:["You need more statistical power","Theoretical and discipline-specific expertise","The two-tailed test was not significant","You need an unbiased test statistic"],
+     ans:1,
+     exp_en:"Direction must be justified before seeing the data, from theory or domain knowledge — never because the two-tailed p was too big.",
+     exp_zh:"方向必須在看資料前由理論或領域知識決定——絕不能因為雙尾不顯著才改單尾。"},
+    {en:"SAS prints Folded F p = 0.0185. Which t row do you report?",
+     zh:"SAS 的 Folded F 檢定 p = 0.0185，你該報告哪一列 t？",
+     opts:["Pooled","Satterthwaite","Either — they always agree","Neither; switch to ANOVA"],
+     ans:1,
+     exp_en:"Small F-test p means variances differ, so use the Satterthwaite (unequal-variance) row.",
+     exp_zh:"F 檢定 p 小代表變異數不同質，要讀 Satterthwaite（不等變異）列。"},
+    {en:"Comparing mean satisfaction across THREE hospital departments calls for…",
+     zh:"要比較三個科別的平均滿意度，該用……",
+     opts:["Three independent t tests","One-way ANOVA","Paired t","Chi-square"],
+     ans:1,
+     exp_en:"Three groups → ANOVA. Multiple t tests inflate the family-wise Type I error rate.",
+     exp_zh:"三組以上用 ANOVA；狂跑多次 t 檢定會膨脹整體型一誤差。"},
+    {en:"In a paired t test, normality should be checked on…",
+     zh:"成對 t 檢定的常態性應該檢查……",
+     opts:["The pre-test column","The post-test column","Both raw columns","The difference scores"],
+     ans:3,
+     exp_en:"The test is a one-sample t on the differences, so assumptions apply to d.",
+     exp_zh:"成對 t 本質是對差值做單樣本 t，假設都套用在差值 d 上。"},
+    {en:"n = 50,000; the difference between groups is 0.1 point, p < .001, d = 0.03. Best description?",
+     zh:"n = 50,000，兩組差 0.1 分、p < .001、d = 0.03。最佳描述是？",
+     opts:["A large, important effect","Statistically significant but practically negligible","Not significant","The test was run incorrectly"],
+     ans:1,
+     exp_en:"Huge samples make tiny effects 'significant'. Effect size (d = 0.03, trivial) tells the practical story.",
+     exp_zh:"樣本超大時微小效果也會「顯著」；效果量（d = 0.03，極小）才說出實務意義。"},
+    {en:"Your two groups are heavily skewed with n = 7 each. Safest choice?",
+     zh:"兩組資料嚴重偏態、各只有 7 筆。最安全的選擇？",
+     opts:["Pooled t","Welch t","Mann-Whitney U","z test"],
+     ans:2,
+     exp_en:"Small n + severe non-normality breaks the t assumptions; the rank-based Mann-Whitney U is the standard fallback.",
+     exp_zh:"小樣本＋嚴重非常態違反 t 假設；改用等級型的 Mann-Whitney U。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

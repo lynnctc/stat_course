@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U3 · Descriptive Statistics &amp; Data Presentation｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 Center</a>
+      <a href="#s2">2 Spread</a>
+      <a href="#s3">3 Calculator</a>
+      <a href="#s4">4 z-scores</a>
+      <a href="#s5">5 Shape</a>
+      <a href="#s6">6 Charts</a>
+      <a href="#s7">7 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 3 · Module A 研究與資料基礎 Foundations</div>
+    <h1>Descriptive Statistics &amp; Data Presentation</h1>
+    <p class="h1-zh">描述統計與資料呈現</p>
+    <div class="bi">
+      <p class="en lead">A lab tech hands you 8 RNA concentration readings. Seven of them hover around 130 ng/μL — and one says 12. That single degraded sample drags the mean down to 121.1, below every healthy reading in the batch. Report the mean and your summary describes a dataset that doesn't exist. This unit is about choosing numbers that <b>tell the truth about your data</b> — the right measure of center, the right measure of spread, and the right chart — so that the story your table tells is the story your data actually contain.</p>
+      <p class="zh">實驗室助理交給你 8 筆 RNA 濃度讀值：七筆都在 130 ng/μL 上下，有一筆卻是 12。這個降解樣本把平均數拉到 121.1——比批次裡任何一筆健康讀值都低。若你照報平均數，摘要描述的是一個不存在的資料集。本單元要學的就是挑「對資料誠實」的數字：正確的集中趨勢量數、正確的離散量數、正確的圖表——讓表格說的故事，就是資料真正的故事。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">Mean · Median · Mode</span>
+      <span class="chip">SD · IQR · SE</span>
+      <span class="chip">Box plot 盒鬚圖</span>
+      <span class="chip">z-score 標準化分數</span>
+      <span class="chip">Chart choice 圖表選擇</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 4 slides (core concepts &amp; descriptive statistics) · SA Week 5 slides (showing your data)</b> | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 central tendency ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>Three Ways to Say "Typical"</h2><p class="h2-zh">三種集中趨勢：mean、median、mode</p></div></div>
+    <div class="bi">
+      <p class="en">Every dataset needs one number that stands for "a typical value". You have three candidates, and they disagree exactly when it matters — when the data are skewed or contain outliers.</p>
+      <p class="zh">每個資料集都需要一個代表「典型值」的數字。你有三個候選，而它們恰好在最要緊的時刻——資料偏態或有離群值時——意見分歧。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>Mean 平均數</h4>
+        <p style="text-align:center;font-size:1.1rem">x̄ = Σx<sub>i</sub> ⁄ n</p>
+        <ul>
+          <li>Uses every value — so <b>every value can move it</b>, including outliers.<span class="zh">用到每一筆值——所以每一筆都能牽動它，包括離群值。</span></li>
+          <li>Best for symmetric, well-behaved data.<span class="zh">最適合對稱、無異常的資料。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>Median 中位數</h4>
+        <ul>
+          <li>The middle value after sorting (or the average of the two middle values).<span class="zh">排序後正中間的值（偶數筆取中間兩值平均）。</span></li>
+          <li><b>Robust</b>: extreme values barely move it. Use it for skewed data or when outliers are present.<span class="zh">穩健：極端值幾乎動不了它。偏態或有離群值時用它。</span></li>
+        </ul>
+      </div>
+      <div class="card"><h4>Mode 眾數</h4>
+        <ul>
+          <li>The most frequent value; the only choice for nominal data.<span class="zh">最常出現的值；名目變數只能用它。</span></li>
+          <li>Least used for continuous measurements.<span class="zh">連續測量最少用。</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bi">
+      <p class="en">The lecture's RNA example (8 readings, ng/μL). Sum = 969, so the mean is 969/8 = <b>121.1</b>. Sorted, the middle two values are 129 and 133, so the median is <b>131</b>. The single degraded reading of 12 pulls the mean below every healthy value — the median doesn't flinch.</p>
+      <p class="zh">講義的 RNA 例（8 筆讀值，ng/μL）：總和 969，平均 969/8 = <b>121.1</b>；排序後中間兩值是 129 與 133，中位數 = <b>131</b>。一筆降解讀值 12 把平均拉到比所有健康讀值都低——中位數卻紋風不動。</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable">
+      <tr><th>Reading 讀值</th><td>125</td><td>146</td><td>133</td><td>152</td><td class="hl-cell">12</td><td>129</td><td>117</td><td>155</td></tr>
+    </table></div>
+    <div class="result-strip">
+      <div class="result-cell"><span class="rc-l">Mean 平均</span><br><span class="rc-v">121.1</span></div>
+      <div class="result-cell"><span class="rc-l">Median 中位數</span><br><span class="rc-v">131</span></div>
+      <div class="result-cell"><span class="rc-l">Outlier 離群值</span><br><span class="rc-v">12</span></div>
+    </div>
+    <div class="bi">
+      <p class="en">A tiny drill from the slides — data {1, 1, 2, 1, 10, 3}: mean = 18/6 = <b>3</b>, median (sorted 1,1,1,2,3,10 → middle two 1 and 2) = <b>1.5</b>, mode = <b>1</b>. Three "typical values", three different answers — the value 10 is doing all the damage to the mean.</p>
+      <p class="zh">講義小練習——資料 {1, 1, 2, 1, 10, 3}：平均 = 18/6 = <b>3</b>、中位數（排序 1,1,1,2,3,10 → 中間兩值 1 與 2）= <b>1.5</b>、眾數 = <b>1</b>。三種「典型值」、三個不同答案——罪魁禍首是那個 10。</p>
+    </div>
+    <div class="callout info"><span class="mark">More means</span><span>The slides also name the <b>geometric mean</b> (n-th root of the product — for averaging ratios and rates) and the <b>harmonic mean</b> (reciprocal of the mean of reciprocals — for averaging speeds). In this course "mean" means the arithmetic mean unless stated otherwise.<span class="zh">講義還介紹了幾何平均數（n 個值連乘積開 n 次方根，用於平均比率）與調和平均數（倒數的算術平均數再取倒數，用於平均速度）。本課程說「平均數」時，若無特別說明都指算術平均數。</span></span></div>
+    <div id="cp1"></div>
+  </section>
+
+  <!-- ============ 2 dispersion ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>How Spread Out? Range, Variance, SD, IQR, SE</h2><p class="h2-zh">離散趨勢：全距、變異數、標準差、四分位距、標準誤</p></div></div>
+    <div class="bi">
+      <p class="en">Two clinics can share the same mean wait time and feel completely different to patients — one steady, one chaotic. A center without a spread is half a description.</p>
+      <p class="zh">兩家診所平均候診時間相同，病人的體感卻可能天差地遠——一家穩定、一家混亂。只報集中趨勢不報離散程度，描述只做了一半。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>Range 全距</h4>
+        <p style="text-align:center">Range = max − min</p>
+        <ul><li>Fast but fragile — determined entirely by the two most extreme values.<span class="zh">最快也最脆弱——完全由兩個極端值決定。</span></li></ul>
+      </div>
+      <div class="card"><h4>Variance &amp; SD 變異數與標準差</h4>
+        <p style="text-align:center">s² = Σ(x<sub>i</sub> − x̄)² ⁄ (n − 1)　·　s = √s²</p>
+        <ul><li>SD is the <b>typical distance of a score from the mean</b>, in the original units. Variance is its square.<span class="zh">標準差＝分數與平均的「典型距離」，單位與原資料相同；變異數是它的平方。</span></li></ul>
+      </div>
+      <div class="card"><h4>IQR 四分位距</h4>
+        <p style="text-align:center">IQR = Q3 − Q1</p>
+        <ul><li>The span of the middle 50%. Robust — pair it with the median for skewed data.<span class="zh">中間 50% 資料的跨度。穩健——偏態資料以「中位數＋IQR」成對報告。</span></li></ul>
+      </div>
+      <div class="card"><h4>SE 標準誤</h4>
+        <p style="text-align:center">SE = s ⁄ √n</p>
+        <ul><li>Not a spread of the <em>data</em> — it measures how uncertain the <b>sample mean</b> is. It shrinks as n grows.<span class="zh">它不是「資料」的離散度，而是「樣本平均」的不確定性，n 越大越小。</span></li></ul>
+      </div>
+    </div>
+    <div class="callout"><span class="mark">Trap</span><span>SD describes variability among <b>observations</b>; SE describes variability of the <b>sample mean</b> across hypothetical repeated samples. Reporting SE because it "looks tighter" than SD is a classic way to make data seem less noisy than they are.<span class="zh">SD 描述「觀測值之間」的變異；SE 描述「樣本平均」在重複抽樣下的變異。因為 SE「看起來比較小」就拿它代替 SD，是讓資料顯得比實際乾淨的經典誤導手法。</span></span></div>
+  </section>
+
+  <!-- ============ 3 calculator + boxplot ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>Try It: The Descriptive Statistics Machine</h2><p class="h2-zh">旗艦互動：描述統計計算機＋盒鬚圖</p></div></div>
+    <div class="bi">
+      <p class="en">Paste any numbers (comma / space / newline separated) and press Compute: you get the full descriptive panel plus a live <b>box plot</b>. Whiskers extend to the most extreme values within 1.5×IQR of the box; anything beyond is drawn as an outlier dot — exactly the rule from the lecture's Figure 3.7/3.8. Preloaded: the 15 exam scores from the median example (median = 78).</p>
+      <p class="zh">貼上任何數字（逗號、空格或換行分隔）按「計算」：得到完整描述統計面板＋即時盒鬚圖。鬚延伸到箱外 1.5×IQR 內最極端的資料點，超出者畫成離群值點——正是講義 Figure 3.7/3.8 的規則。預載講義中位數例的 15 筆考試分數（中位數 = 78）。</p>
+    </div>
+    <div class="widget">
+      <label for="dsIn">Data 資料</label>
+      <textarea id="dsIn" rows="3" style="width:100%;font-family:var(--font-mono);font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px">76, 72, 70, 71, 70, 82, 70, 78, 78, 79, 83, 80, 81, 79, 75</textarea>
+      <div class="widget-row">
+        <button class="btn primary" id="dsGo">Compute 計算</button>
+        <button class="btn" id="dsOutlier">+ Add an outlier (150) 加入離群值</button>
+        <button class="btn" id="dsReset">↺ Reset 還原</button>
+      </div>
+      <div class="result-strip" id="dsStrip"></div>
+      <div id="dsBox" style="margin-top:14px"></div>
+      <p class="note" id="dsNote"></p>
+    </div>
+    <div class="callout good"><span class="mark">Read it</span><span>Press “+ Add an outlier”: the mean jumps, the SD balloons, the box barely moves, and a lone dot appears past the whisker. That one picture is the whole argument for median + IQR under skew.<span class="zh">按「加入離群值」：平均跳動、標準差暴增，箱體幾乎不動，鬚外多出一個孤點。這張圖就是「偏態資料用中位數＋IQR」的完整論證。</span></span></div>
+  </section>
+
+  <!-- ============ 4 z-scores ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>z-Scores: Comparing Apples to Oranges</h2><p class="h2-zh">z 分數：讓不同量尺可以互比</p></div></div>
+    <div class="bi">
+      <p class="en">A z-score re-expresses a value as "how many SDs above or below the mean": <b>z = (X − μ) ⁄ σ</b>. Standardized scores have mean 0 and SD 1, so scores from different scales become directly comparable. Lecture example: you scored 88 on a stats exam (class mean 74, SD 12) and 83 on a biology exam (class mean 66, SD 15). Which was relatively better?</p>
+      <p class="zh">z 分數把一個值改寫成「高於或低於平均幾個標準差」：<b>z = (X − μ) ⁄ σ</b>。標準化後平均為 0、標準差為 1，不同量尺的分數就能直接比較。講義例：統計考 88 分（班平均 74、SD 12）、生物考 83 分（班平均 66、SD 15）——哪科相對表現較好？</p>
+    </div>
+    <div class="widget">
+      <div class="two-inputs">
+        <div>
+          <p class="panel-label">Exam A 統計</p>
+          <div class="widget-row">
+            <label>X</label><input type="number" id="zAx" value="88" step="1">
+            <label>μ</label><input type="number" id="zAm" value="74" step="1">
+            <label>σ</label><input type="number" id="zAs" value="12" step="0.5" min="0.1">
+          </div>
+        </div>
+        <div>
+          <p class="panel-label">Exam B 生物</p>
+          <div class="widget-row">
+            <label>X</label><input type="number" id="zBx" value="83" step="1">
+            <label>μ</label><input type="number" id="zBm" value="66" step="1">
+            <label>σ</label><input type="number" id="zBs" value="15" step="0.5" min="0.1">
+          </div>
+        </div>
+      </div>
+      <div class="widget-row"><button class="btn primary" id="zGo">Compute z 計算</button></div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">z (Exam A)</span><br><span class="rc-v" id="zAout">—</span></div>
+        <div class="result-cell"><span class="rc-l">z (Exam B)</span><br><span class="rc-v" id="zBout">—</span></div>
+        <div class="result-cell"><span class="rc-l">Verdict 判定</span><br><span class="rc-v" id="zVerdict" style="font-size:15px">—</span></div>
+      </div>
+      <p class="note">Lecture answer: z = 1.17 vs 1.13 — nearly identical relative performance, with A a hair ahead. 講義答案：z = 1.17 vs 1.13——相對表現幾乎相同，A 略勝一籌。</p>
+    </div>
+    <div class="callout info"><span class="mark">Note</span><span>A z of −1.5 means "1.5 SDs <em>below</em> the class mean". And when you compare a <em>sample mean</em> to a population mean, the recipe becomes z = (x̄ − μ) ⁄ (σ⁄√n); if σ is unknown and you only have s, you switch to the t distribution — that story starts in Unit 4.<span class="zh">z = −1.5 代表「低於班平均 1.5 個標準差」。若比較的是「樣本平均」與母體平均，公式變成 z = (x̄ − μ) ⁄ (σ⁄√n)；母體 σ 未知、只有樣本 s 時改用 t 分布——這條故事線從單元 4 開始。</span></span></div>
+  </section>
+
+  <!-- ============ 5 shape ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>Distribution Shape: Symmetric, Right-Skewed, Left-Skewed</h2><p class="h2-zh">分布形狀：對稱、右偏、左偏</p></div></div>
+    <div class="bi">
+      <p class="en">Shape decides which summary to trust. In a normal distribution, mean = median = mode. Skew pulls the <b>mean toward the tail</b> first, the median a little, and leaves the mode at the peak. The lecture's severity rule of thumb: |skewness| &gt; 1 highly skewed, 0.5–1 moderately, &lt; 0.5 approximately symmetric.</p>
+      <p class="zh">形狀決定該信哪個摘要量數。常態分布中 mean = median = mode。偏態會先把「平均數拉向尾巴」、中位數小幅跟進、眾數留在峰頂。講義的程度準則：|偏態係數| &gt; 1 高度偏態、0.5–1 中度、&lt; 0.5 近似對稱。</p>
+    </div>
+    <div class="cards2">
+      <div class="card">
+        <h4>Symmetric 對稱（常態）</h4>
+        <svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="symmetric distribution">
+          <path d="M15,105 C55,103 62,18 110,18 C158,18 165,103 205,105" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+          <line x1="110" y1="18" x2="110" y2="105" stroke="var(--ok)" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="15" y1="105" x2="205" y2="105" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="110" y="122" text-anchor="middle" font-size="11" fill="var(--muted)">mean = median = mode</text>
+        </svg>
+      </div>
+      <div class="card">
+        <h4>Right skew 右偏（正偏）</h4>
+        <svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="right skewed distribution">
+          <path d="M15,105 C30,100 38,20 62,20 C100,20 130,90 205,103" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+          <line x1="62" y1="20" x2="62" y2="105" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 3"/>
+          <line x1="88" y1="52" x2="88" y2="105" stroke="var(--read)" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="108" y1="68" x2="108" y2="105" stroke="var(--bad)" stroke-width="2"/>
+          <line x1="15" y1="105" x2="205" y2="105" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="62" y="118" text-anchor="middle" font-size="10" fill="var(--muted)">mode</text>
+          <text x="90" y="128" text-anchor="middle" font-size="10" fill="var(--read)">median</text>
+          <text x="122" y="118" text-anchor="middle" font-size="10" fill="var(--bad)">mean</text>
+        </svg>
+        <p class="note">Tail to the right → mean dragged right: mode &lt; median &lt; mean. 尾巴在右 → 平均被拉向右：mode &lt; median &lt; mean。</p>
+      </div>
+      <div class="card">
+        <h4>Left skew 左偏（負偏）</h4>
+        <svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="left skewed distribution">
+          <path d="M15,103 C90,90 120,20 158,20 C182,20 190,100 205,105" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+          <line x1="158" y1="20" x2="158" y2="105" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 3"/>
+          <line x1="132" y1="52" x2="132" y2="105" stroke="var(--read)" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="112" y1="68" x2="112" y2="105" stroke="var(--bad)" stroke-width="2"/>
+          <line x1="15" y1="105" x2="205" y2="105" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="158" y="118" text-anchor="middle" font-size="10" fill="var(--muted)">mode</text>
+          <text x="130" y="128" text-anchor="middle" font-size="10" fill="var(--read)">median</text>
+          <text x="98" y="118" text-anchor="middle" font-size="10" fill="var(--bad)">mean</text>
+        </svg>
+        <p class="note">Tail to the left → mean dragged left: mean &lt; median &lt; mode. 尾巴在左 → 平均被拉向左：mean &lt; median &lt; mode。</p>
+      </div>
+    </div>
+    <div class="callout info"><span class="mark">Also</span><span><b>Kurtosis</b> describes the tails: leptokurtic 高狹峰 = heavy tails, more outliers (positive excess kurtosis); platykurtic 低闊峰 = light tails, few outliers (negative). A <b>bimodal</b> histogram often means two different groups are hiding in one variable — split them before summarizing.<span class="zh">峰度描述尾部：高狹峰＝尾重、離群值多（超值峰度為正）；低闊峰＝尾輕、離群值少（為負）。雙峰分布常代表一個變數裡藏了兩個不同族群——先拆開再做摘要。</span></span></div>
+    <div id="cp5"></div>
+  </section>
+
+  <!-- ============ 6 chart choice ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Showing Your Data: Tables &amp; the Right Chart</h2><p class="h2-zh">資料呈現：表格三原則與圖表選擇</p></div></div>
+    <div class="bi">
+      <p class="en">The Week 5 slides open with a warning: novice researchers cram in non-essential information and the reader misses the pattern. Three table principles, then a chart for every job.</p>
+      <p class="zh">Week 5 講義開場就警告：新手研究者塞進非必要資訊，讀者反而錯過重點。先記表格三原則，再學「一種任務配一種圖」。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>1 · IV on the left 自變數放左邊</h4><p class="note">Readers scan from the manipulated variable to its effect. 讓讀者從「被操縱的」讀到「效果」。</p></div>
+      <div class="card"><h4>2 · Minimize information 資訊量最小化</h4><p class="note">Every extra column competes with the pattern you want seen. 每多一欄，就多一分讓讀者分心的代價。</p></div>
+      <div class="card"><h4>3 · Highlight the pattern 凸顯重要模式</h4><p class="note">Use ∗, bold, or color to steer the eye. 用星號、粗體、顏色引導視線。</p></div>
+    </div>
+
+    <h3>Pick the chart 情境選圖：六個情境、六種圖</h3>
+    <div class="bi">
+      <p class="en">Read the scenario, click the chart type you would use, and get instant feedback. Scenarios come from the lecture's snowfall, mussel, and oil case studies.</p>
+      <p class="zh">讀情境、點你會選的圖型、立刻看回饋。情境取自講義的雪量、貽貝與油脂案例。</p>
+    </div>
+    <div class="widget">
+      <div class="sim-msg" id="pkScen"></div>
+      <div class="widget-row" id="pkBtns">
+        <button class="btn" data-c="bar">Bar 長條圖</button>
+        <button class="btn" data-c="hist">Histogram 直方圖</button>
+        <button class="btn" data-c="box">Box plot 盒鬚圖</button>
+        <button class="btn" data-c="line">Line 折線圖</button>
+        <button class="btn" data-c="scatter">Scatter 散布圖</button>
+        <button class="btn" data-c="pie">Pie 圓餅圖</button>
+      </div>
+      <div class="filedetail" id="pkFb">Click a chart type. 點一個圖型。</div>
+      <div class="widget-row">
+        <button class="btn" id="pkNext">Next scenario ▶ 下一題</button>
+        <span class="note" id="pkScore" style="margin:0"></span>
+      </div>
+    </div>
+
+    <div class="callout"><span class="mark">Pie trap</span><span>A pie chart is only meaningful when the slices are parts of one whole summing to <b>100%</b>. Missing labels, weird angles, or slices adding to 90% make it decorative at best, misleading at worst. Also remember: histogram bars touch (continuous bins — a gap means an empty range); bar-chart bars don't (separate categories).<span class="zh">圓餅圖只有在各片是同一整體的組成、加總為 100% 時才有意義。缺標籤、奇怪角度、加總只有 90% 的圓餅圖，好一點是裝飾、糟一點是誤導。另記：直方圖的 bar 相連（連續 bin，有空隙代表該範圍沒資料）；長條圖的 bar 分開（各自獨立的類別）。</span></span></div>
+  </section>
+
+  <!-- ============ 7 quiz ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u02.html"><span class="dir">◀ Previous</span>U2 · Study Design, Sampling &amp; Variables</a>
+    <a href="u04.html"><span class="dir">Next ▶</span>U4 · Estimation &amp; Hypothesis Testing 估計與假設檢定</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- §1 checkpoint ---------- */
+  initCheckpoint("cp1", {
+    en:"Hospital length-of-stay data are strongly right-skewed (a few very long stays). Which pair should the Results table report?",
+    zh:"住院天數資料嚴重右偏（少數超長住院）。結果表格應報告哪一組？",
+    opts:["Mean ± SD","Median + IQR","Mode + range","Mean + SE"],
+    ans:1,
+    exp_en:"Under heavy skew the mean and SD are dragged by the tail; the robust pair is median + IQR.",
+    exp_zh:"嚴重偏態時平均與 SD 都被尾巴拖著跑；穩健組合是中位數＋IQR。"
+  });
+
+  /* ---------- §3 descriptive machine ---------- */
+  const DS_DEFAULT = "76, 72, 70, 71, 70, 82, 70, 78, 78, 79, 83, 80, 81, 79, 75";
+  function modeOf(a){
+    const c = {};
+    a.forEach(v => c[v] = (c[v]||0)+1);
+    const mx = Math.max(...Object.values(c));
+    if(mx === 1) return "none 無";
+    return Object.keys(c).filter(k => c[k] === mx).join(", ");
+  }
+  function drawBoxplot(data){
+    const q = quartiles(data), iqr = q.q3 - q.q1;
+    const loF = q.q1 - 1.5*iqr, hiF = q.q3 + 1.5*iqr;
+    const inside = data.filter(v => v >= loF && v <= hiF);
+    const outs = data.filter(v => v < loF || v > hiF);
+    const wLo = Math.min(...inside), wHi = Math.max(...inside);
+    const mn = Math.min(...data), mx = Math.max(...data);
+    const pad = (mx - mn) * 0.08 || 1;
+    const x0 = mn - pad, x1 = mx + pad;
+    const X = v => 40 + (v - x0)/(x1 - x0) * 620;
+    const cy = 52, bh = 26;
+    let s = '<svg viewBox="0 0 700 118" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto" role="img" aria-label="box plot">';
+    // axis + ticks
+    s += '<line x1="40" y1="96" x2="660" y2="96" stroke="var(--line)" stroke-width="1.5"/>';
+    for(let i=0;i<=4;i++){
+      const v = x0 + (x1-x0)*i/4, x = X(v);
+      s += '<line x1="'+x+'" y1="96" x2="'+x+'" y2="101" stroke="var(--muted)" stroke-width="1"/>';
+      s += '<text x="'+x+'" y="114" text-anchor="middle" font-size="11" fill="var(--muted)">'+fmt(v, (x1-x0)>20?0:1)+'</text>';
+    }
+    // whiskers
+    s += '<line x1="'+X(wLo)+'" y1="'+cy+'" x2="'+X(q.q1)+'" y2="'+cy+'" stroke="var(--ink)" stroke-width="1.5"/>';
+    s += '<line x1="'+X(q.q3)+'" y1="'+cy+'" x2="'+X(wHi)+'" y2="'+cy+'" stroke="var(--ink)" stroke-width="1.5"/>';
+    s += '<line x1="'+X(wLo)+'" y1="'+(cy-9)+'" x2="'+X(wLo)+'" y2="'+(cy+9)+'" stroke="var(--ink)" stroke-width="1.5"/>';
+    s += '<line x1="'+X(wHi)+'" y1="'+(cy-9)+'" x2="'+X(wHi)+'" y2="'+(cy+9)+'" stroke="var(--ink)" stroke-width="1.5"/>';
+    // box
+    s += '<rect x="'+X(q.q1)+'" y="'+(cy-bh/2)+'" width="'+(X(q.q3)-X(q.q1))+'" height="'+bh+'" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" rx="3"/>';
+    // median
+    s += '<line x1="'+X(q.q2)+'" y1="'+(cy-bh/2)+'" x2="'+X(q.q2)+'" y2="'+(cy+bh/2)+'" stroke="var(--accent-deep)" stroke-width="3"/>';
+    // mean diamond (SAS convention)
+    const mval = mean(data), mxp = X(mval);
+    s += '<path d="M'+mxp+','+(cy-6)+' L'+(mxp+6)+','+cy+' L'+mxp+','+(cy+6)+' L'+(mxp-6)+','+cy+' Z" fill="var(--ok)" stroke="none"/>';
+    // outliers
+    outs.forEach(v => { s += '<circle cx="'+X(v)+'" cy="'+cy+'" r="4.5" fill="none" stroke="var(--bad)" stroke-width="2"/>'; });
+    // labels
+    s += '<text x="'+X(q.q2)+'" y="'+(cy-bh/2-6)+'" text-anchor="middle" font-size="11" fill="var(--accent-deep)">median '+fmt(q.q2,1)+'</text>';
+    s += '<text x="'+mxp+'" y="'+(cy+bh/2+15)+'" text-anchor="middle" font-size="11" fill="var(--ok)">◆ mean '+fmt(mval,1)+'</text>';
+    s += '</svg>';
+    return s;
+  }
+  function runDS(){
+    const data = parseNums(document.getElementById("dsIn").value);
+    const strip = document.getElementById("dsStrip");
+    const boxEl = document.getElementById("dsBox");
+    const note = document.getElementById("dsNote");
+    if(data.length < 4){
+      strip.innerHTML = "";
+      boxEl.innerHTML = "";
+      note.textContent = "Need at least 4 numbers. 至少需要 4 個數字。";
+      return;
+    }
+    const q = quartiles(data), iqr = q.q3 - q.q1;
+    const loF = q.q1 - 1.5*iqr, hiF = q.q3 + 1.5*iqr;
+    const outs = data.filter(v => v < loF || v > hiF);
+    const cells = [
+      ["n", data.length],
+      ["mean 平均", fmt(mean(data),2)],
+      ["median 中位數", fmt(median(data),2)],
+      ["mode 眾數", modeOf(data)],
+      ["SD 標準差", fmt(sd(data),2)],
+      ["Q1", fmt(q.q1,2)],
+      ["Q3", fmt(q.q3,2)],
+      ["IQR", fmt(iqr,2)]
+    ];
+    strip.innerHTML = cells.map(c =>
+      '<div class="result-cell"><span class="rc-l">'+c[0]+'</span><br><span class="rc-v">'+c[1]+'</span></div>').join("");
+    boxEl.innerHTML = drawBoxplot(data);
+    note.innerHTML = "Whisker fences 鬚的圍籬: [" + fmt(loF,1) + ", " + fmt(hiF,1) + "] (Q1−1.5×IQR, Q3+1.5×IQR) · outliers 離群值: " +
+      (outs.length ? "<b>" + outs.join(", ") + "</b>" : "none 無") +
+      " · Quartiles use linear interpolation; software conventions differ slightly. 四分位數採線性插值，不同軟體慣例略異。";
+  }
+  document.getElementById("dsGo").addEventListener("click", runDS);
+  document.getElementById("dsOutlier").addEventListener("click", () => {
+    const el = document.getElementById("dsIn");
+    if(!/,\s*150\s*$/.test(el.value)) el.value = el.value.trim().replace(/,\s*$/,"") + ", 150";
+    runDS();
+  });
+  document.getElementById("dsReset").addEventListener("click", () => {
+    document.getElementById("dsIn").value = DS_DEFAULT;
+    runDS();
+  });
+  runDS();
+
+  /* ---------- §4 z-score comparator ---------- */
+  function runZ(){
+    const ax = +document.getElementById("zAx").value, am = +document.getElementById("zAm").value, as = +document.getElementById("zAs").value;
+    const bx = +document.getElementById("zBx").value, bm = +document.getElementById("zBm").value, bs = +document.getElementById("zBs").value;
+    if(!(as > 0) || !(bs > 0)) return;
+    const za = (ax - am)/as, zb = (bx - bm)/bs;
+    document.getElementById("zAout").textContent = fmt(za,2);
+    document.getElementById("zBout").textContent = fmt(zb,2);
+    const v = document.getElementById("zVerdict");
+    if(Math.abs(za - zb) < 0.005) v.textContent = "Tie 平手";
+    else v.textContent = (za > zb ? "Exam A" : "Exam B") + " relatively better 相對較好";
+  }
+  document.getElementById("zGo").addEventListener("click", runZ);
+  runZ();
+
+  /* ---------- §5 checkpoint ---------- */
+  initCheckpoint("cp5", {
+    en:"Personal income data have a long right tail (a few very high earners). Where does the mean sit relative to the median?",
+    zh:"個人所得資料有長長的右尾（少數超高所得者）。平均數相對中位數的位置？",
+    opts:["Mean < median","Mean = median","Mean > median","Cannot be determined"],
+    ans:2,
+    exp_en:"The right tail drags the mean toward it: mode < median < mean — the classic right-skew ordering.",
+    exp_zh:"右尾把平均拉過去：mode < median < mean——右偏的經典排列。"
+  });
+
+  /* ---------- §6 chart picker game ---------- */
+  const PK = [
+    {scen:"<b>Scenario 1.</b> Compare <b>average snowfall</b> across three mountain sites: Mammoth CA, Mount Baker WA, Alyeska AK (with SD error bars).<span class='zh'>情境 1：比較三個山區測站（Mammoth、Mount Baker、Alyeska）的「平均降雪量」，附標準差誤差棒。</span>",
+     ans:"bar",
+     why:"Categorical IV (site) on x, continuous DV (mean snowfall) on y → clustered bar chart, Figure 3.1 in the text. 類別自變數（地點）對連續依變數（平均雪量）→ 長條圖。"},
+    {scen:"<b>Scenario 2.</b> Show the <b>distribution</b> of patient ages in one clinic sample — where do most values pile up, and is there skew?<span class='zh'>情境 2：呈現一份診所樣本「年齡的分布」——值堆在哪裡？有沒有偏態？</span>",
+     ans:"hist",
+     why:"One continuous variable, binned; bars touch because the bins are continuous. 單一連續變數切 bin；bar 相連因為 bin 連續 → 直方圖。"},
+    {scen:"<b>Scenario 3.</b> Compare <b>median, spread, and outliers</b> of waiting time across four hospital departments in one picture.<span class='zh'>情境 3：一張圖同時比較四個科別候診時間的「中位數、離散度與離群值」。</span>",
+     ans:"box",
+     why:"Median + IQR box + 1.5×IQR whiskers + outlier dots, one panel per group → box plots. 中位數＋IQR 箱＋1.5×IQR 鬚＋離群點 → 盒鬚圖。"},
+    {scen:"<b>Scenario 4.</b> Show how <b>monthly snowfall changes over the season</b> at one site — a continuous progression through time.<span class='zh'>情境 4：呈現單一測站「逐月雪量隨季節的變化」——時間上的連續進程。</span>",
+     ans:"line",
+     why:"Continuous IV (time) with connected points to show the trend → line graph. 連續自變數（時間）、點以線相連看趨勢 → 折線圖。"},
+    {scen:"<b>Scenario 5.</b> Explore the <b>relationship</b> between water temperature and the relative abundance of the mussel <i>M. trossulus</i>, with a best-fit trend line.<span class='zh'>情境 5：探索水溫與貽貝 M. trossulus 相對豐度的「關係」，並加最適趨勢線。</span>",
+     ans:"scatter",
+     why:"Two continuous variables, unconnected points + trend line y = mx + b; the lecture example shows a negative slope (warmer water, fewer M. trossulus). 兩個連續變數、不相連散點＋趨勢線 → 散布圖；講義例為負斜率（水越暖豐度越低）。"},
+    {scen:"<b>Scenario 6.</b> Show the <b>fatty-acid composition</b> of olive oil — each component as a share of the whole, summing to 100%.<span class='zh'>情境 6：呈現橄欖油的「脂肪酸組成」——各成分佔整體的比例，加總 100%。</span>",
+     ans:"pie",
+     why:"Parts of one whole that sum to 100% → pie chart. But check the sum first — if it isn't 100%, the pie is meaningless. 佔整體比例、加總 100% → 圓餅圖。但先驗算加總！"}
+  ];
+  const PK_NAME = {bar:"Bar 長條圖", hist:"Histogram 直方圖", box:"Box plot 盒鬚圖", line:"Line 折線圖", scatter:"Scatter 散布圖", pie:"Pie 圓餅圖"};
+  let pkI = 0, pkRight = 0, pkTried = 0, pkAnswered = false;
+  const pkScen = document.getElementById("pkScen"), pkFb = document.getElementById("pkFb"), pkScore = document.getElementById("pkScore");
+  function pkShow(){
+    pkAnswered = false;
+    pkScen.innerHTML = PK[pkI].scen;
+    pkFb.innerHTML = "Click a chart type. 點一個圖型。";
+    pkScore.textContent = "Score 答對: " + pkRight + " / " + pkTried;
+  }
+  document.querySelectorAll("#pkBtns .btn").forEach(b => {
+    b.addEventListener("click", () => {
+      const item = PK[pkI], pick = b.dataset.c;
+      if(!pkAnswered){ pkTried++; if(pick === item.ans) pkRight++; pkAnswered = true; }
+      pkFb.innerHTML = (pick === item.ans
+        ? "<b style='color:var(--ok)'>✓ Correct 答對！</b> "
+        : "<b style='color:var(--bad)'>✗ Not quite 再想想</b> — the answer is <b>" + PK_NAME[item.ans] + "</b>. ")
+        + item.why;
+      pkScore.textContent = "Score 答對: " + pkRight + " / " + pkTried;
+    });
+  });
+  document.getElementById("pkNext").addEventListener("click", () => {
+    pkI = (pkI + 1) % PK.length;
+    pkShow();
+  });
+  pkShow();
+
+  /* ---------- §7 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"Eight RNA readings include a degraded sample reading 12 ng/μL (mean = 121.1, median = 131). Which value better represents a typical healthy reading?",
+     zh:"8 筆 RNA 讀值含一筆降解樣本 12 ng/μL（mean = 121.1、median = 131）。哪個值更能代表典型的健康讀值？",
+     opts:["Mean, because it uses all the data","Median, because it resists the outlier","Mode, because it is most frequent","Range, because it shows the extremes"],
+     ans:1,
+     exp_en:"The outlier 12 drags the mean below every healthy reading; the median (131) sits where the bulk of the data sit.",
+     exp_zh:"離群值 12 把平均拉到比所有健康讀值都低；中位數 131 落在資料主體所在之處。"},
+    {en:"For the data {1, 1, 2, 1, 10, 3} (lecture example), the median is…",
+     zh:"資料 {1, 1, 2, 1, 10, 3}（講義例）的中位數是……",
+     opts:["1","1.5","2","3"],
+     ans:1,
+     exp_en:"Sorted: 1,1,1,2,3,10. Even n → average the middle two: (1+2)/2 = 1.5. (Mean = 3, mode = 1.)",
+     exp_zh:"排序 1,1,1,2,3,10，偶數筆取中間兩值平均：(1+2)/2 = 1.5。（平均 = 3、眾數 = 1。）"},
+    {en:"Which statistic measures the uncertainty of the SAMPLE MEAN, not the spread of individual observations?",
+     zh:"哪個統計量衡量的是「樣本平均」的不確定性，而非個別觀測值的離散？",
+     opts:["Standard deviation s","Range","Standard error s/√n","IQR"],
+     ans:2,
+     exp_en:"SE = s/√n shrinks as n grows: bigger samples pin down the mean more precisely. SD describes the data themselves.",
+     exp_zh:"SE = s/√n 隨 n 增大而縮小：樣本越大，平均估得越準。SD 描述的是資料本身。"},
+    {en:"In a box plot, an observation is drawn as an outlier dot when it lies…",
+     zh:"盒鬚圖中，觀測值畫成離群值點的條件是……",
+     opts:["More than 2 SD from the mean","Outside the box (beyond Q1 or Q3)","More than 1.5×IQR beyond Q1 or Q3","Above the 90th percentile"],
+     ans:2,
+     exp_en:"Whiskers stop at the most extreme values within Q1 − 1.5×IQR and Q3 + 1.5×IQR; anything beyond is plotted individually.",
+     exp_zh:"鬚只延伸到 Q1 − 1.5×IQR 與 Q3 + 1.5×IQR 內最極端的值；超出者逐點畫出。"},
+    {en:"You scored 88 (class mean 74, SD 12) in statistics and 83 (mean 66, SD 15) in biology (lecture example). The z-scores say…",
+     zh:"統計考 88（班平均 74、SD 12）、生物考 83（平均 66、SD 15）（講義例）。z 分數告訴你……",
+     opts:["Statistics was clearly better because 88 > 83","Biology was better because its SD is larger","Nearly identical: z = 1.17 vs 1.13","z-scores cannot compare different subjects"],
+     ans:2,
+     exp_en:"z = (88−74)/12 = 1.17 and (83−66)/15 = 1.13 — standardizing puts both exams on the same scale, and they nearly tie.",
+     exp_zh:"z = (88−74)/12 = 1.17、(83−66)/15 = 1.13——標準化後兩科同一把尺，幾乎平手。"},
+    {en:"A pie chart of budget shares has slices summing to 90%. What does the lecture say?",
+     zh:"一張預算占比圓餅圖，各片加總只有 90%。講義怎麼說？",
+     opts:["Acceptable if labeled clearly","The pie chart is meaningless — slices must sum to 100%","Fine, the missing 10% is implied","Convert it to a histogram instead"],
+     ans:1,
+     exp_en:"If the slices don't sum to 100%, the pie is meaningless — a common novice error when converting raw data to percentages.",
+     exp_zh:"各片加總不是 100%，圓餅圖就毫無意義——原始資料換算百分比出錯是新手常見錯誤。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U12 · Choosing Tests &amp; Writing Results｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 Map</a>
+      <a href="#s2">2 Chooser</a>
+      <a href="#s3">3 Param vs Nonpar</a>
+      <a href="#s4">4 Writing</a>
+      <a href="#s5">5 Pitfalls</a>
+      <a href="#s6">6 Checklist</a>
+      <a href="#s7">7 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 12 · Module D 整合與研究產出 Synthesis</div>
+    <h1>Choosing Tests &amp; Writing Results</h1>
+    <p class="h1-zh">檢定選擇與結果撰寫</p>
+    <div class="bi">
+      <p class="en lead">Eleven units later you own a toolbox: t tests, chi-square, ANOVA, correlation, and three flavors of regression. The final skill — the one your term paper actually gets graded on — is picking the <em>right</em> tool for a research question and reporting the result in one clean, APA-style sentence. This unit turns the whole semester into a decision map you can walk through in thirty seconds.</p>
+      <p class="zh">十一個單元之後，你的工具箱已經備齊：t 檢定、卡方、ANOVA、相關與三種迴歸。最後一項技能——也是期末報告真正被評分的技能——是替研究問題挑「對」的工具，並用一句乾淨的 APA 式句子報告結果。本單元把整學期濃縮成一張三十秒能走完的決策地圖。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">Interactive test chooser 檢定選擇器</span>
+      <span class="chip">Parametric vs Nonparametric</span>
+      <span class="chip">APA result sentences 結果句型</span>
+      <span class="chip">Common pitfalls 常見誤用</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 16 course overview</b> + Ross &amp; Willson (2017) | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 map ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>The Course in One Table</h2><p class="h2-zh">一張表看完整學期</p></div></div>
+    <div class="ctable-wrap">
+      <table class="ctable">
+        <tr><th>Research question 研究問題</th><th>Outcome Y</th><th>Predictor / groups X</th><th>Test 檢定</th><th>Nonparametric 無母數</th><th>Unit</th></tr>
+        <tr><td>Mean vs a fixed value 平均 vs 固定值</td><td>continuous</td><td>— (1 group)</td><td>One-sample t</td><td>Wilcoxon signed-rank</td><td><a href="u05.html">U5</a></td></tr>
+        <tr><td>Two group means 兩組平均</td><td>continuous</td><td>2 independent groups</td><td>Independent t (Pooled/Welch)</td><td>Mann-Whitney U</td><td><a href="u05.html">U5</a></td></tr>
+        <tr><td>Before vs after 前後測</td><td>continuous</td><td>same units ×2</td><td>Paired t</td><td>Wilcoxon signed-ranks</td><td><a href="u05.html">U5</a></td></tr>
+        <tr><td>3+ group means 三組以上平均</td><td>continuous</td><td>3+ groups</td><td>One-way ANOVA + post hoc</td><td>Kruskal-Wallis</td><td><a href="u07.html">U7</a></td></tr>
+        <tr><td>Two categorical variables 類別×類別</td><td>categorical</td><td>categorical</td><td>Chi-square</td><td>Fisher's exact (expected&lt;5)</td><td><a href="u06.html">U6</a></td></tr>
+        <tr><td>Two continuous variables 連續×連續</td><td>continuous</td><td>continuous</td><td>Pearson r</td><td>Spearman ρ</td><td><a href="u08.html">U8</a></td></tr>
+        <tr><td>Predict a continuous Y 預測連續結果</td><td>continuous</td><td>1+ predictors</td><td>Linear regression</td><td>(transform / rank methods)</td><td><a href="u09.html">U9</a>–<a href="u10.html">U10</a></td></tr>
+        <tr><td>Predict a yes/no Y 預測二元結果</td><td>binary</td><td>1+ predictors</td><td>Logistic regression</td><td>—</td><td><a href="u11.html">U11</a></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 2 chooser ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>The Test Chooser</h2><p class="h2-zh">互動檢定選擇器</p></div></div>
+    <div class="bi">
+      <p class="en">Answer at most three questions about your data and get a recommendation — with hypotheses, an APA-style example sentence, the nonparametric fallback, and a link back to the unit. Try it with your term-paper research question right now.</p>
+      <p class="zh">回答最多三個關於資料的問題，就得到建議檢定——附假說、APA 式範例句、無母數備案、與回看單元連結。現在就拿你期末報告的研究問題來試。</p>
+    </div>
+    <div class="sim">
+      <div class="sim-head">
+        <span class="sim-title">Which test do I need? 我該用哪個檢定？</span>
+        <div class="sim-ctrl"><button class="btn" id="tcRestart">↺ Start over 重來</button></div>
+      </div>
+      <p class="note" id="tcCrumb" style="min-height:20px"></p>
+      <div class="sim-msg" id="tcQ"></div>
+      <div id="tcOpts" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px"></div>
+      <div id="tcResult"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3 param vs nonpar ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>Parametric vs Nonparametric</h2><p class="h2-zh">參數 vs 無母數</p></div></div>
+    <div class="bi">
+      <p class="en">Parametric tests assume a distribution (usually normal) for the population and test its <em>parameters</em>; they have more power when assumptions hold. Nonparametric tests rank the data instead — fewer assumptions, less power, but they work for ordinal data and survive outliers. The practical routine: check assumptions first (normality, equal variances, outliers); if they fail and a transformation (log, √) does not fix them, switch to the rank-based twin.</p>
+      <p class="zh">參數檢定假設母體分布（通常是常態）並檢定其「參數」，假設成立時檢定力較強。無母數檢定改用等級——假設少、檢定力較弱，但適用次序資料、也不怕離群值。實務流程：先檢查假設（常態、變異數同質、離群值）；不符且轉換（log、√）救不回來時，改用對應的等級檢定。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>Parametric 參數檢定</h4>
+        <ul>
+          <li>Assumes population distribution 假設母體分布</li>
+          <li>H<sub>0</sub> about parameters (μ, ρ, β) 假說針對參數</li>
+          <li>Interval/ratio variables 連續變數</li>
+          <li>More statistical power 檢定力較強</li>
+        </ul>
+      </div>
+      <div class="card"><h4>Nonparametric 無母數檢定</h4>
+        <ul>
+          <li>No distributional assumption 不假設分布</li>
+          <li>H<sub>0</sub> about medians/ranks 假說針對中位數/等級</li>
+          <li>Works for ordinal &amp; attributes 次序資料也可用</li>
+          <li>Less power, more robust 檢定力較弱但更穩健</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout info"><span class="mark">Order</span><span>Transform first, switch second: a log or square-root transformation often restores normality and keeps the more powerful parametric test usable (Unit 4).<span class="zh">先轉換、再換武器：log 或開根號轉換常能救回常態性，保住檢定力較強的參數檢定（單元 4）。</span></span></div>
+  </section>
+
+  <!-- ============ 4 writing ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>Writing Results: One Sentence per Test</h2><p class="h2-zh">結果撰寫：每個檢定一句話</p></div></div>
+    <div class="bi">
+      <p class="en">Every result sentence has the same skeleton: <b>what was compared → descriptives → test statistic (df) → p → direction/size</b>. These templates come straight from the course review slides — swap in your own numbers for the term paper.</p>
+      <p class="zh">每句結果都有同一副骨架：比較了什麼 → 描述統計 → 檢定統計量（自由度）→ p 值 → 方向/大小。以下模板直接取自總複習講義——期末報告換上你自己的數字即可。</p>
+    </div>
+    <div id="apaTabs">
+      <div class="tabs">
+        <button class="tab sel" data-pane="apaT">t tests</button>
+        <button class="tab" data-pane="apaX">Chi-square</button>
+        <button class="tab" data-pane="apaA">ANOVA</button>
+        <button class="tab" data-pane="apaC">Correlation</button>
+        <button class="tab" data-pane="apaR">Regression</button>
+        <button class="tab" data-pane="apaL">Logistic</button>
+      </div>
+      <div class="tabpanes">
+        <div class="tabpane sel" id="apaT">
+          <ul class="bl">
+            <li><b>One-sample:</b> “At the 5% significance level, mean court processing time differed from 80 days, <i>t</i>(19) = 2.30, <i>p</i> = .033.”<span class="zh">單樣本：平均審理天數顯著不同於 80 天。</span></li>
+            <li><b>Independent:</b> “Survival time differed significantly between men and women, <i>t</i> = 1.08, <i>p</i> = .024.”<span class="zh">獨立雙樣本：男女存活時間有顯著差異。（記得先報 Levene／Folded F 決定讀哪列）</span></li>
+            <li><b>Paired:</b> “Perceived social support increased from pretest (M = 32.83, SD = 7.91) to posttest (M = 38.07, SD = 7.23), <i>t</i> = −14.07, <i>p</i> &lt; .001.”<span class="zh">成對：社會支持由前測顯著提升至後測。</span></li>
+          </ul>
+        </div>
+        <div class="tabpane" id="apaX">
+          <ul class="bl">
+            <li>“Gender was not significantly associated with smoking behavior, Χ²(2) = 3.171, <i>p</i> = .205.”<span class="zh">卡方：性別與吸菸行為無顯著關聯（p &gt; .05 不拒絕 H₀）。</span></li>
+            <li>Add strength when significant: “…was associated with survival, Χ²(1) = 365.9, <i>p</i> &lt; .001, Cramér's V = .53.”<span class="zh">顯著時補上關聯強度 Cramér's V。</span></li>
+          </ul>
+        </div>
+        <div class="tabpane" id="apaA">
+          <ul class="bl">
+            <li>“A one-way ANOVA showed a significant difference between groups, <i>F</i>(2, 47) = 3.50, <i>p</i> = .038.”<span class="zh">ANOVA：組間有顯著差異。</span></li>
+            <li>“Tukey post-hoc tests revealed the PostGrad group (55.51 ± 9.18) threw significantly farther than the High School group (43.74 ± 14.61), <i>p</i> = .034; no other pairwise differences were significant.”<span class="zh">事後比較：只報顯著的配對，並附各組 M ± SD。</span></li>
+          </ul>
+        </div>
+        <div class="tabpane" id="apaC">
+          <ul class="bl">
+            <li>“There was insufficient evidence of a correlation between age and one-mile run time, <i>p</i> = .442.”<span class="zh">相關：p = .442，無足夠證據顯示年齡與跑步時間相關。</span></li>
+            <li>Significant version: “Parent and offspring beak depth were positively correlated, <i>r</i>(18) = .70, <i>p</i> &lt; .001.”<span class="zh">顯著版本：附 r（df）與 p。</span></li>
+          </ul>
+        </div>
+        <div class="tabpane" id="apaR">
+          <ul class="bl">
+            <li>“Each additional year of age was associated with a 0.414-unit decrease in grip strength; the model explained 88% of the variance (R² = .8766).”<span class="zh">迴歸：報斜率的實質意義＋R²。</span></li>
+            <li>Report each coefficient with SE and <i>p</i>; for multiple regression add “holding other variables constant.”<span class="zh">多元迴歸每個係數都要「其他變數固定下」的判讀。</span></li>
+          </ul>
+        </div>
+        <div class="tabpane" id="apaL">
+          <ul class="bl">
+            <li>“Each additional year of age multiplied the odds of overweight by 1.033 (a 3.3% increase).”<span class="zh">羅吉斯：用 OR 講倍數。</span></li>
+            <li>“Black patients were 2.195 times as likely as White patients to present at stage 2, adjusting for covariates.”<span class="zh">類別預測變數：相對於參照組的倍數，註明已校正其他變數。</span></li>
+            <li>Always give the 95% CI of the OR — significant only if it excludes <b>1</b>.<span class="zh">OR 一定附 95% CI——不含 1 才顯著。</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 pitfalls ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>Five Ways to Get It Wrong</h2><p class="h2-zh">五種翻車方式</p></div></div>
+    <div class="acc">
+      <button class="acc-h"><span class="acc-step">1</span>Correlation as causation <span class="zh">把相關當因果</span></button>
+      <div class="acc-b bi"><p class="en">r = .70 between ice-cream sales and drownings does not mean dessert kills — summer causes both. Only design (randomization, control) supports causal language; observational analyses get “associated with”.</p><p class="zh">冰淇淋銷量與溺水 r = .70，不代表甜點殺人——夏天同時造成兩者。只有研究設計（隨機分派、控制）能撐起因果語言；觀察性分析一律寫「相關/關聯」。</p></div>
+    </div>
+    <div class="acc">
+      <button class="acc-h"><span class="acc-step">2</span>Uncorrected multiple comparisons <span class="zh">多重比較不校正</span></button>
+      <div class="acc-b bi"><p class="en">Twenty tests at α = .05 → 64% chance of at least one false positive (Unit 4). Use ANOVA + post hoc instead of many t tests; report corrections (Bonferroni, Tukey).</p><p class="zh">20 次檢定、α = .05 → 至少一次偽陽性的機率 64%（單元 4）。用 ANOVA＋事後比較取代多次 t 檢定，並報告校正方法。</p></div>
+    </div>
+    <div class="acc">
+      <button class="acc-h"><span class="acc-step">3</span>p-hacking &amp; HARKing <span class="zh">p 值採礦與事後編假說</span></button>
+      <div class="acc-b bi"><p class="en">Trying tests until one is significant, or switching to one-tailed after seeing p = .08, invalidates the p value. Hypotheses, α, and tails are fixed <em>before</em> analysis — your AI-use disclosure and analysis code in the term paper make this auditable.</p><p class="zh">一直換檢定直到顯著、或看到 p = .08 才改單尾，p 值就作廢了。假說、α 與單雙尾都要在分析前定案——期末報告的 AI 使用揭露與分析程式碼正是讓這件事可稽核。</p></div>
+    </div>
+    <div class="acc">
+      <button class="acc-h"><span class="acc-step">4</span>Significant = important <span class="zh">顯著＝重要？</span></button>
+      <div class="acc-b bi"><p class="en">With n = 50,000 a trivial difference is “significant”. Pair every p with an effect size: d, Cramér's V, η², R², or an OR with CI (Units 5–11).</p><p class="zh">n = 50,000 時再小的差異都「顯著」。每個 p 都要配效果量：d、Cramér's V、η²、R² 或含 CI 的 OR（單元 5–11）。</p></div>
+    </div>
+    <div class="acc">
+      <button class="acc-h"><span class="acc-step">5</span>Reading the wrong output row <span class="zh">讀錯報表列</span></button>
+      <div class="acc-b bi"><p class="en">Pooled vs Satterthwaite (U5), chi-square vs Fisher when expected counts &lt; 5 (U6), R² vs adjusted R² (U10), OR CI vs 1 not 0 (U11). The software prints everything; the analyst chooses.</p><p class="zh">Pooled vs Satterthwaite（U5）、期望次數 &lt; 5 時卡方 vs Fisher（U6）、R² vs 調整 R²（U10）、OR 的 CI 看 1 不是 0（U11）。軟體什麼都印，選對的是分析者。</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 6 checklist ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Analysis Quality Checklist</h2><p class="h2-zh">分析品質檢核（自動儲存）</p></div></div>
+    <div class="bi">
+      <p class="en">Run this list before you write the Results section of the term paper. Ticks are saved in your browser.</p>
+      <p class="zh">寫期末報告結果段之前跑一遍。勾選狀態會存在你的瀏覽器裡。</p>
+    </div>
+    <div class="widget" id="chkBox">
+      <div class="widget-row"><span class="bigstat" id="chkStat">0 / 10</span><div class="bar" style="flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden"><div id="chkFill" style="height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s"></div></div></div>
+      <ul class="bl" id="chkList" style="list-style:none;padding-left:0"></ul>
+    </div>
+    <div id="cp6"></div>
+  </section>
+
+  <!-- ============ 7 quiz ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u11.html"><span class="dir">◀ Previous</span>U11 · Logistic Regression 羅吉斯迴歸</a>
+    <a href="paper.html"><span class="dir">Next ▶</span>Term Paper &amp; Homework 期末報告與作業</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- §2 test chooser ---------- */
+  const RESULTS = {
+    t1:{name:"One-sample t test 單樣本 t 檢定", unit:"u05.html", ulab:"U5",
+        h:"H₀: μ = μ₀",
+        apa:"“Mean court processing time differed from 80 days, t(19) = 2.30, p = .033.”",
+        np:"Nonparametric fallback 無母數備案: Wilcoxon signed-rank（vs 中位數）",
+        sw:"R: t.test(x, mu=80) · SAS: proc ttest h0=80"},
+    t2:{name:"Independent-samples t test 獨立雙樣本 t 檢定", unit:"u05.html", ulab:"U5",
+        h:"H₀: μ₁ = μ₂",
+        apa:"“Wait times differed between sites, Welch t(12.5) = 2.61, p = .022, d = 0.93.”",
+        np:"Nonparametric fallback: Mann-Whitney U。變異數不同質→讀 Welch/Satterthwaite 列。",
+        sw:"R: t.test(y~g) · SPSS: Independent-Samples T Test · SAS: proc ttest; class g"},
+    tp:{name:"Paired t test 成對 t 檢定", unit:"u05.html", ulab:"U5",
+        h:"H₀: μ_d = 0",
+        apa:"“Support increased from pretest (M = 32.83) to posttest (M = 38.07), t = −14.07, p < .001.”",
+        np:"Nonparametric fallback: Wilcoxon signed-ranks（檢查「差值」的常態性）",
+        sw:"R: t.test(post, pre, paired=TRUE) · SAS: proc ttest; paired pre*post"},
+    an:{name:"One-way ANOVA 單因子變異數分析", unit:"u07.html", ulab:"U7",
+        h:"H₀: μ₁ = μ₂ = … = μk",
+        apa:"“Groups differed, F(2, 47) = 3.50, p = .038; Tukey tests showed…”",
+        np:"Nonparametric fallback: Kruskal-Wallis。顯著後必接事後比較。",
+        sw:"R: aov + TukeyHSD · SPSS: One-Way ANOVA · SAS: proc glm / means g / tukey"},
+    pr:{name:"Pearson correlation 皮爾森相關", unit:"u08.html", ulab:"U8",
+        h:"H₀: ρ = 0",
+        apa:"“Parent and offspring beak depth were correlated, r(18) = .70, p < .001.”",
+        np:"Nonparametric fallback: Spearman ρ（次序資料或有離群值時）",
+        sw:"R: cor.test(x, y) · SPSS: Bivariate Correlations · SAS: proc corr"},
+    sr:{name:"Spearman rank correlation 斯皮爾曼等級相關", unit:"u08.html", ulab:"U8",
+        h:"H₀: ρ_s = 0",
+        apa:"“Rank order of severity correlated with wait time, ρ = .58, p = .008.”",
+        np:"This IS the nonparametric option. 這就是無母數版本。",
+        sw:"R: cor.test(method='spearman') · SAS: proc corr spearman"},
+    lr:{name:"Linear regression 線性迴歸", unit:"u09.html", ulab:"U9–U10",
+        h:"H₀: β₁ = 0（斜率）；overall F for the model",
+        apa:"“Each year of age was associated with a 0.414-unit decrease in grip strength, R² = .88.”",
+        np:"檢查殘差診斷（U10）；違反時考慮轉換變數。多預測變數→多元迴歸＋調整 R²。",
+        sw:"R: lm(y ~ x1 + x2) · SPSS: Linear Regression · SAS: proc reg"},
+    lg:{name:"Logistic regression 羅吉斯迴歸", unit:"u11.html", ulab:"U11",
+        h:"H₀: β₁ = 0（等價 OR = 1）",
+        apa:"“Each year of age multiplied the odds of CHD by 1.11 (95% CI …).”",
+        np:"OR 的 95% CI 不含 1 才顯著。類別預測變數注意編碼方式（effects vs reference）。",
+        sw:"R: glm(y ~ x, family=binomial) · SPSS: Binary Logistic · SAS: proc logistic"},
+    ch:{name:"Chi-square test of independence 卡方獨立性檢定", unit:"u06.html", ulab:"U6",
+        h:"H₀: 兩變數獨立（無關聯）",
+        apa:"“Gender was associated with survival, Χ²(1) = 365.9, p < .001, V = .53.”",
+        np:"期望次數 < 5 → Fisher's exact test。顯著時報 Cramér's V 或 OR。",
+        sw:"R: chisq.test / fisher.test · SPSS: Crosstabs · SAS: proc freq / chisq"}
+  };
+  const NODES = {
+    q1:{q:"<b>Q1.</b> What type is your outcome (dependent) variable Y?<span class='zh'>你的結果變數（依變數）Y 是什麼型態？</span>",
+        opts:[["Continuous 連續（分數、天數、血壓）","q2"],
+              ["Categorical 類別（是/否、組別）","q5"]]},
+    q2:{q:"<b>Q2.</b> What do you want to do with Y?<span class='zh'>你想對 Y 做什麼？</span>",
+        opts:[["Compare means between groups 比較組平均","q3"],
+              ["Relate Y to another continuous variable 看與另一連續變數的關係","q4"],
+              ["Predict Y from one or more predictors 用預測變數預測 Y","R:lr"]]},
+    q3:{q:"<b>Q3.</b> How many groups — and are they linked?<span class='zh'>幾組？彼此有沒有配對？</span>",
+        opts:[["1 group vs a fixed value 一組 vs 固定值","R:t1"],
+              ["2 independent groups 兩獨立組","R:t2"],
+              ["Same units measured twice 同一組量兩次","R:tp"],
+              ["3 or more groups 三組以上","R:an"]]},
+    q4:{q:"<b>Q3.</b> Are both variables roughly normal with a linear pattern?<span class='zh'>兩變數都近似常態、關係接近直線嗎？</span>",
+        opts:[["Yes 是","R:pr"],
+              ["No — ordinal, skewed, or outliers 否（次序/偏態/離群值）","R:sr"]]},
+    q5:{q:"<b>Q2.</b> What is the research question?<span class='zh'>研究問題是哪一種？</span>",
+        opts:[["Association with another categorical variable 與另一類別變數的關聯","R:ch"],
+              ["Predict a binary outcome from predictors 用預測變數預測二元結果","R:lg"]]}
+  };
+  const crumbs = [];
+  function tcShow(nodeId){
+    const q = document.getElementById("tcQ"), box = document.getElementById("tcOpts"), res = document.getElementById("tcResult");
+    document.getElementById("tcCrumb").textContent = crumbs.join("　▸　");
+    if(nodeId.startsWith("R:")){
+      const r = RESULTS[nodeId.slice(2)];
+      q.innerHTML = "<b>Recommendation 建議：</b>" + r.name;
+      box.innerHTML = "";
+      res.innerHTML =
+        '<div class="card" style="border-left:3px solid var(--accent)">'+
+        "<h4>"+r.name+'　<a href="'+r.unit+'">→ '+r.ulab+"</a></h4>"+
+        "<ul><li><b>Hypotheses:</b> "+r.h+"</li>"+
+        "<li><b>APA sentence:</b> "+r.apa+"</li>"+
+        "<li><b>Notes:</b> "+r.np+"</li>"+
+        "<li><b>Software:</b> <code class='inline'>"+r.sw+"</code></li></ul></div>";
+      return;
+    }
+    const node = NODES[nodeId];
+    q.innerHTML = node.q;
+    document.getElementById("tcResult").innerHTML = "";
+    box.innerHTML = "";
+    node.opts.forEach(([label,next])=>{
+      const b = document.createElement("button");
+      b.className = "btn"; b.textContent = label;
+      b.addEventListener("click", ()=>{ crumbs.push(label.split(" ")[0]+" "+(label.split(" ")[1]||"")); tcShow(next); });
+      box.appendChild(b);
+    });
+  }
+  document.getElementById("tcRestart").addEventListener("click", ()=>{ crumbs.length=0; tcShow("q1"); });
+  tcShow("q1");
+
+  /* ---------- §4 tabs ---------- */
+  initTabs("apaTabs");
+
+  /* ---------- §6 checklist ---------- */
+  const CHK = [
+    "Research question written as H₀/H₁ before analysis 分析前已寫好 H₀/H₁",
+    "Variable types identified (scale of measurement) 變數尺度已確認",
+    "Test chosen from the decision map (§2) 已用決策圖選定檢定",
+    "α fixed in advance (and tails justified) α 與單雙尾事先定案",
+    "Assumptions checked (normality / variances / expected counts) 假設已檢查",
+    "Nonparametric fallback identified if assumptions fail 無母數備案已想好",
+    "Effect size computed alongside p 效果量已與 p 值一起計算",
+    "Post-hoc / multiple-comparison corrections applied 多重比較已校正",
+    "Results written in APA sentences (§4 templates) 結果句已按模板撰寫",
+    "Code + data archived so results reproduce 程式與資料可重現已封存"
+  ];
+  const KEY = "sa-u12-checklist";
+  const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+  const list = document.getElementById("chkList");
+  function refresh(){
+    const n = list.querySelectorAll("input:checked").length;
+    document.getElementById("chkStat").textContent = n + " / " + CHK.length;
+    document.getElementById("chkFill").style.width = (n/CHK.length*100) + "%";
+  }
+  CHK.forEach((txt,i)=>{
+    const li = document.createElement("li");
+    li.innerHTML = '<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" style="margin-top:5px;accent-color:var(--accent)">'+
+                   "<span>"+txt+"</span></label>";
+    const cb = li.querySelector("input");
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", ()=>{
+      const st = Array.from(list.querySelectorAll("input")).map(x=>x.checked);
+      localStorage.setItem(KEY, JSON.stringify(st));
+      refresh();
+    });
+    list.appendChild(li);
+  });
+  refresh();
+
+  initCheckpoint("cp6", {
+    en:"You planned a two-tailed test at α = .05 and got p = .08. A colleague suggests switching to one-tailed to reach p = .04. This is…",
+    zh:"你原本計畫雙尾檢定 α = .05，得到 p = .08。同事建議改成單尾讓 p 變 .04。這是……",
+    opts:["Good statistical practice","p-hacking — the direction must be pre-specified","Fine if you report both","Required by APA style"],
+    ans:1,
+    exp_en:"Changing tails after seeing the data invalidates the error rate — a textbook case of p-hacking (§5).",
+    exp_zh:"看完資料才改單尾會讓錯誤率失真——教科書級的 p-hacking（§5）。"
+  });
+
+  /* ---------- §7 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"Outcome: patient satisfaction score (continuous). Predictor: 4 hospital departments. Which test?",
+     zh:"結果變數：病人滿意度分數（連續）；預測變數：4 個科別。用哪個檢定？",
+     opts:["Independent t","One-way ANOVA","Chi-square","Logistic regression"],
+     ans:1,
+     exp_en:"Continuous outcome, 3+ groups → ANOVA (then post hoc).",
+     exp_zh:"連續結果＋三組以上 → ANOVA（顯著後接事後比較）。"},
+    {en:"Outcome: readmitted within 30 days (yes/no). Predictors: age, LOS, diabetes. Which model?",
+     zh:"結果變數：30 天內再入院（是/否）；預測變數：年齡、住院天數、糖尿病。用哪個模型？",
+     opts:["Multiple linear regression","One-way ANOVA","Logistic regression","Pearson correlation"],
+     ans:2,
+     exp_en:"Binary outcome + multiple predictors → logistic regression; report ORs with CIs.",
+     exp_zh:"二元結果＋多個預測變數 → 羅吉斯迴歸，報 OR 與 CI。"},
+    {en:"Your ordinal 1–5 satisfaction ratings are heavily skewed. The correlation to use is…",
+     zh:"1–5 分的次序型滿意度嚴重偏態，該用的相關是……",
+     opts:["Pearson r","Spearman ρ","Cramér's V","R²"],
+     ans:1,
+     exp_en:"Ordinal or non-normal data → the rank-based Spearman ρ.",
+     exp_zh:"次序或非常態資料 → 等級型的 Spearman ρ。"},
+    {en:"A 2×2 table has an expected count of 3.2 in one cell. Best test?",
+     zh:"2×2 表有一格期望次數只有 3.2。最佳檢定？",
+     opts:["Chi-square as usual","Fisher's exact test","Independent t","ANOVA"],
+     ans:1,
+     exp_en:"Expected counts below 5 break the chi-square approximation — use Fisher's exact.",
+     exp_zh:"期望次數 < 5 卡方近似失效——改用 Fisher 精確檢定。"},
+    {en:"Which sentence correctly reports a nonsignificant correlation?",
+     zh:"哪一句正確報告了不顯著的相關？",
+     opts:["“Age does not affect run time.”","“There was insufficient evidence of a correlation between age and run time, p = .442.”","“Age and run time are independent, p = .442.”","“The correlation was 0.”"],
+     ans:1,
+     exp_en:"Failing to reject H₀ is absence of evidence, not proof of no effect — the wording matters.",
+     exp_zh:"不拒絕 H₀ 是「證據不足」，不是「證明沒有效果」——措辭有差。"},
+    {en:"The parametric test's main advantage over its nonparametric twin, when assumptions hold, is…",
+     zh:"假設成立時，參數檢定相對無母數對應版本的主要優勢是……",
+     opts:["It needs less data entry","Greater statistical power","It has no assumptions","It always gives smaller p"],
+     ans:1,
+     exp_en:"Parametric tests use more information from the data, giving more power when their assumptions are met.",
+     exp_zh:"參數檢定利用更多資料資訊，假設成立時檢定力較強。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

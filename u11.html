@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U11 · Logistic Regression｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 Why</a>
+      <a href="#s2">2 Odds</a>
+      <a href="#s3">3 CHD</a>
+      <a href="#s4">4 OR</a>
+      <a href="#s5">5 Coding</a>
+      <a href="#s6">6 Fit</a>
+      <a href="#s7">7 Software</a>
+      <a href="#s8">8 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 11 · Module C 迴歸模型 Regression Models</div>
+    <h1>Logistic Regression</h1>
+    <p class="h1-zh">羅吉斯迴歸</p>
+    <div class="bi">
+      <p class="en lead">A cardiology team follows 100 adults and records one thing: does each person have coronary heart disease — <b>yes or no</b>? You want to know how that risk climbs with age. Linear regression is helpless here: fit a straight line to 0/1 outcomes and it will happily predict probabilities of 1.1 or −0.4. <b>Logistic regression</b> is the fix — it models the <em>probability</em> of a binary event through the logit transformation, and its coefficients convert into the most reported number in health research: the <b>odds ratio</b>.</p>
+      <p class="zh">心臟科團隊追蹤 100 位成人，只記錄一件事：每個人有沒有冠心病——是或否。你想知道這個風險如何隨年齡上升。線性迴歸在這裡束手無策：對 0/1 結果硬配直線，它會面不改色地預測出 1.1 或 −0.4 的「機率」。羅吉斯迴歸就是解方——透過 logit 轉換為二元事件的「機率」建模，而它的係數換算出來，就是醫療研究裡最常被報告的數字：勝算比（odds ratio）。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">Binary outcome 二元結果</span>
+      <span class="chip">odds · probability · logit</span>
+      <span class="chip">OR = exp(β)</span>
+      <span class="chip">CI 看 1 不看 0</span>
+      <span class="chip">c statistic 鑑別力</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 14 logistic-regression slides</b> · Data: <b>chdage.csv</b> (Hosmer &amp; Lemeshow) | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 why ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>When the Outcome Becomes Yes/No</h2><p class="h2-zh">當結果變成「是／否」</p></div></div>
+    <div class="bi">
+      <p class="en">Ordinary least squares assumes a continuous outcome with normal, constant-variance errors. A binary outcome breaks every part of that: predicted values escape the [0, 1] range, the residuals can only take two values at each x (so they are nowhere near normal), and their variance changes with the probability itself. The S-shaped logistic curve solves the range problem by construction — it is squeezed between 0 and 1 no matter how extreme x gets.</p>
+      <p class="zh">OLS 假設連續的結果變數、常態且變異數固定的誤差。二元結果把這些全打破：預測值會跑出 [0, 1]、每個 x 底下殘差只有兩種取值（根本談不上常態）、變異數還隨機率本身改變。S 形的羅吉斯曲線從構造上就解決了範圍問題——不管 x 多極端，它都被壓在 0 與 1 之間。</p>
+    </div>
+    <svg viewBox="0 0 640 300" style="width:100%;max-width:640px;display:block;margin:10px auto" role="img" aria-label="Straight line vs logistic S curve on binary data">
+      <!-- axes -->
+      <line x1="50" y1="260" x2="610" y2="260" stroke="var(--muted)" stroke-width="1"/>
+      <line x1="50" y1="20"  x2="50"  y2="260" stroke="var(--muted)" stroke-width="1"/>
+      <!-- y = 1 and y = 0 dashed guides -->
+      <line x1="50" y1="60" x2="610" y2="60" stroke="var(--line)" stroke-dasharray="5 4"/>
+      <text x="44" y="64" text-anchor="end" font-size="11" fill="var(--muted)">1</text>
+      <text x="44" y="264" text-anchor="end" font-size="11" fill="var(--muted)">0</text>
+      <text x="330" y="288" text-anchor="middle" font-size="12" fill="var(--muted)">x (e.g. age)</text>
+      <text x="20" y="150" text-anchor="middle" font-size="12" fill="var(--muted)" transform="rotate(-90 20 150)">P(event)</text>
+      <!-- binary data points: y=0 row and y=1 row -->
+      <g fill="var(--muted)" opacity="0.75">
+        <circle cx="80" cy="260" r="4"/><circle cx="120" cy="260" r="4"/><circle cx="160" cy="260" r="4"/><circle cx="210" cy="260" r="4"/><circle cx="260" cy="260" r="4"/><circle cx="330" cy="260" r="4"/><circle cx="400" cy="260" r="4"/>
+        <circle cx="240" cy="60" r="4"/><circle cx="310" cy="60" r="4"/><circle cx="380" cy="60" r="4"/><circle cx="440" cy="60" r="4"/><circle cx="490" cy="60" r="4"/><circle cx="540" cy="60" r="4"/><circle cx="580" cy="60" r="4"/>
+      </g>
+      <!-- straight OLS line escaping [0,1] -->
+      <line x1="60" y1="295" x2="600" y2="35" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="7 4"/>
+      <text x="120" y="240" font-size="12" fill="var(--bad)">OLS line: escapes below 0 直線跑出界</text>
+      <!-- logistic S curve: p = 1/(1+exp(-(x-330)/55)) mapped to y = 260 - p*200 -->
+      <path d="M 60 258 C 200 254, 260 240, 330 160 C 400 80, 460 66, 600 61" fill="none" stroke="var(--accent)" stroke-width="3"/>
+      <text x="420" y="130" font-size="12" fill="var(--accent)">Logistic S curve: trapped in [0,1] S 曲線永遠在界內</text>
+    </svg>
+    <div class="callout info"><span class="mark">Map</span><span>Response continuous → ANOVA / OLS / ANCOVA (Units 7–10). Response <b>categorical</b> → contingency tables (Unit 6) or <b>logistic regression</b> — this unit. Binary is the most common case; multinomial (unordered ≥3 categories) and ordinal (ordered categories) variants exist too.<span class="zh">反應變數連續 → ANOVA／OLS／ANCOVA（單元 7–10）。反應變數是類別 → 列聯表（單元 6）或羅吉斯迴歸——本單元。二元最常見；另有 multinomial（≥3 無序類別）與 ordinal（有序類別）版本。</span></span></div>
+  </section>
+
+  <!-- ============ 2 odds ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>Odds, Probability, and the Logit</h2><p class="h2-zh">odds、機率與 logit</p></div></div>
+    <div class="bi">
+      <p class="en">Three quantities, one event. Suppose you play 10 tennis matches and win 4. Your <b>probability</b> of winning is 4/10 = 0.40 (wins over all matches). Your <b>odds</b> of winning are 4/6 ≈ 0.67 (wins over losses). The <b>logit</b> is the natural log of the odds: ln(4/6) ≈ −0.41. Probability lives in [0, 1]; odds live in [0, ∞); the logit runs over the whole real line — which is exactly why the regression happens on the logit scale.</p>
+      <p class="zh">同一個事件，三種量。假設你打 10 場網球贏 4 場：贏球「機率」= 4/10 = 0.40（贏場數 ÷ 所有場數）；贏球「odds（勝算）」= 4/6 ≈ 0.67（贏場數 ÷ 輸場數）；「logit」則是 odds 的自然對數：ln(4/6) ≈ −0.41。機率被關在 [0, 1]、odds 在 [0, ∞)、logit 則跑遍整條實數線——這正是迴歸選在 logit 尺度上進行的原因。</p>
+    </div>
+    <div class="card" style="max-width:640px">
+      <h4>Model 模型</h4>
+      <p style="font-size:1.15rem;text-align:center;margin:8px 0">logit(p<sub>i</sub>) = ln[ p<sub>i</sub> ⁄ (1 − p<sub>i</sub>) ] = β<sub>0</sub> + β<sub>1</sub>X<sub>1i</sub> + … + β<sub>k</sub>X<sub>ki</sub></p>
+      <ul>
+        <li>p<sub>i</sub> = probability the event occurs for case i 第 i 筆事件發生的機率</li>
+        <li>Left side has <b>no lower and no upper bound</b> (lecture question 6.04) — a straight line fits it safely. logit 無下界也無上界（講義題 6.04），所以可以放心配直線。</li>
+        <li>Invert to get probability 反解回機率: p = 1 ⁄ (1 + e<sup>−logit</sup>)</li>
+      </ul>
+    </div>
+    <div id="cp2"></div>
+  </section>
+
+  <!-- ============ 3 CHD ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>The CHD Classic: Age and Heart Disease</h2><p class="h2-zh">CHD 經典例：年齡與冠心病</p></div></div>
+    <div class="bi">
+      <p class="en">The textbook example of logistic regression (Hosmer &amp; Lemeshow, <em>Applied Logistic Regression</em>): 100 subjects, age recorded, CHD present or absent. Group the subjects by age band and the proportion with CHD climbs from 10% in the twenties to 80% in the sixties — tracing an S shape, not a line.</p>
+      <p class="zh">羅吉斯迴歸的教科書級範例（Hosmer &amp; Lemeshow《Applied Logistic Regression》）：100 位受試者，記錄年齡與有無冠心病（CHD）。依年齡分組後，CHD 比例從 20 幾歲的 10% 一路爬到 60 幾歲的 80%——描出的是 S 形，不是直線。</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable" style="max-width:640px">
+      <tr><th>Age group 年齡組</th><th>n</th><th>CHD absent 無</th><th>CHD present 有</th><th>Proportion 比例</th></tr>
+      <tr><td>20–29</td><td>10</td><td>9</td><td>1</td><td>0.100</td></tr>
+      <tr><td>30–34</td><td>15</td><td>13</td><td>2</td><td>0.133</td></tr>
+      <tr><td>35–39</td><td>12</td><td>9</td><td>3</td><td>0.250</td></tr>
+      <tr><td>40–44</td><td>15</td><td>10</td><td>5</td><td>0.333</td></tr>
+      <tr><td>45–49</td><td>13</td><td>7</td><td>6</td><td>0.462</td></tr>
+      <tr><td>50–54</td><td>8</td><td>3</td><td>5</td><td>0.625</td></tr>
+      <tr><td>55–59</td><td>17</td><td>4</td><td>13</td><td>0.765</td></tr>
+      <tr><td>60–69</td><td>10</td><td>2</td><td>8</td><td>0.800</td></tr>
+      <tr><td><b>Total</b></td><td><b>100</b></td><td><b>57</b></td><td><b>43</b></td><td><b>0.430</b></td></tr>
+    </table></div>
+    <p class="note">Lecture Table 1 (slide 50). 講義 Table 1（Slide 50）。</p>
+
+    <h3 style="margin-top:22px">Logit curve explorer <span class="zh">logit 曲線探索器</span></h3>
+    <div class="bi">
+      <p class="en">The fitted model on the rebuilt 100-subject data is <b>logit = −5.109 + 0.1066 × Age</b>. Drag the age slider: the marker walks along the fitted S curve while the readouts show all three scales at once — linear predictor (logit), odds, and probability. The orange dots are the eight observed group proportions from the table above.</p>
+      <p class="zh">用重建的 100 筆資料配適出的模型是 logit = −5.109 + 0.1066 × Age。拖動年齡滑桿：標記沿著配適的 S 曲線移動，右側同時顯示三種尺度——線性預測值（logit）、odds、機率。橘色點是上表八個年齡組的觀察比例。</p>
+    </div>
+    <div class="widget">
+      <svg id="chdSvg" viewBox="0 0 640 360" style="width:100%;display:block" role="img" aria-label="Fitted logistic curve of CHD probability by age">
+        <!-- gridlines + axes -->
+        <line x1="60" y1="320" x2="610" y2="320" stroke="var(--muted)"/>
+        <line x1="60" y1="20"  x2="60"  y2="320" stroke="var(--muted)"/>
+        <g font-size="11" fill="var(--muted)">
+          <text x="60"  y="336" text-anchor="middle">20</text>
+          <text x="170" y="336" text-anchor="middle">30</text>
+          <text x="280" y="336" text-anchor="middle">40</text>
+          <text x="390" y="336" text-anchor="middle">50</text>
+          <text x="500" y="336" text-anchor="middle">60</text>
+          <text x="610" y="336" text-anchor="middle">70</text>
+          <text x="335" y="354" text-anchor="middle">Age 年齡</text>
+          <text x="52" y="324" text-anchor="end">0</text>
+          <text x="52" y="249" text-anchor="end">.25</text>
+          <text x="52" y="174" text-anchor="end">.50</text>
+          <text x="52" y="99"  text-anchor="end">.75</text>
+          <text x="52" y="26"  text-anchor="end">1</text>
+        </g>
+        <line x1="60" y1="170" x2="610" y2="170" stroke="var(--line)" stroke-dasharray="5 4"/>
+        <line x1="60" y1="20"  x2="610" y2="20"  stroke="var(--line)" stroke-dasharray="5 4"/>
+        <path id="chdCurve" d="" fill="none" stroke="var(--accent)" stroke-width="3"/>
+        <g id="chdDots"></g>
+        <line id="chdGuide" x1="0" y1="20" x2="0" y2="320" stroke="var(--violet)" stroke-dasharray="4 3"/>
+        <circle id="chdMark" cx="0" cy="0" r="7" fill="var(--violet)" stroke="var(--surface)" stroke-width="2"/>
+      </svg>
+      <div class="widget-row" style="margin-top:8px">
+        <label for="ageSlider">Age 年齡</label>
+        <input type="range" id="ageSlider" min="20" max="70" value="50" step="1" style="flex:1;min-width:160px">
+        <span class="stepno" id="ageVal">50</span>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">logit (linear predictor)</span><br><span class="rc-v" id="gOut">—</span></div>
+        <div class="result-cell"><span class="rc-l">odds = e<sup>logit</sup></span><br><span class="rc-v" id="oddsOut">—</span></div>
+        <div class="result-cell"><span class="rc-l">p(CHD) = 1/(1+e<sup>−logit</sup>)</span><br><span class="rc-v" id="pOut">—</span></div>
+      </div>
+      <p class="note" id="ageSent"></p>
+    </div>
+    <div class="callout info"><span class="mark">Note</span><span>The lecture's original fit (Table 2, slide 60) is logit = <b>−5.309 + 0.111 × Age</b> (SE 0.0241, z = 4.61, p &lt; .001, log-likelihood −53.68). Our curve uses the rebuilt data's fit, −5.109 + 0.1066 × Age — same magnitude, same story.<span class="zh">講義原配適（Table 2，Slide 60）為 logit = −5.309 + 0.111×Age（SE 0.0241、z = 4.61、p &lt; .001、對數概似 −53.68）。本頁曲線用重建資料的配適 −5.109 + 0.1066×Age——同一量級、同一結論。</span></span></div>
+  </section>
+
+  <!-- ============ 4 OR ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>From Coefficient to Odds Ratio</h2><p class="h2-zh">從係數到勝算比</p></div></div>
+    <div class="bi">
+      <p class="en">Each one-unit rise in X adds β₁ to the <em>log</em> odds — which means it <em>multiplies</em> the odds by e<sup>β₁</sup>. That multiplier is the <b>odds ratio, OR = exp(β)</b>. In the CHD model, β = 0.111 gives OR = <b>1.117</b>: each extra year of age multiplies the odds of CHD by 1.117 — about an 11.7% increase per year. Compounded over four decades, the lecture reports the 60–69 group's odds at <b>36 times</b> those of the 20–29 group (95% CI 2.72–476).</p>
+      <p class="zh">X 每增一單位，log odds 加 β₁——等於 odds「乘上」e<sup>β₁</sup>。這個乘數就是勝算比 OR = exp(β)。CHD 模型中 β = 0.111，OR = 1.117：每老一歲，得 CHD 的 odds 乘 1.117，約增 11.7%。複利滾四十年，講義報告 60–69 歲組的 odds 是 20–29 歲組的 36 倍（95% CI 2.72–476）。</p>
+    </div>
+    <div class="widget">
+      <div class="widget-row" style="flex-wrap:wrap">
+        <label>β (coefficient)</label><input type="number" id="orBeta" value="0.1066" step="0.01" style="width:110px">
+        <label>SE (optional 可留空)</label><input type="number" id="orSE" value="0.0233" step="0.005" min="0" style="width:110px">
+        <button class="btn primary" id="orGo">OR = exp(β)</button>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">OR = e<sup>β</sup></span><br><span class="rc-v" id="orOut">—</span></div>
+        <div class="result-cell"><span class="rc-l">95% CI = e<sup>β±1.96·SE</sup></span><br><span class="rc-v" id="orCI">—</span></div>
+        <div class="result-cell"><span class="rc-l">verdict 判定</span><br><span class="rc-v" id="orVerdict">—</span></div>
+      </div>
+      <p class="note" id="orMsg"></p>
+    </div>
+    <div class="callout"><span class="mark">1 not 0</span><span>An odds ratio's confidence interval is judged against <b>1</b>, not 0 — OR = 1 means "no association" (β = 0 → e⁰ = 1). Lecture example: OR = <b>3.142</b>, 95% CI <b>(0.881, 11.215)</b>. The point estimate looks impressive, but the interval contains 1 → you cannot reject independence → <b>not significant</b>. Checking whether an OR interval contains 0 is a classic exam-and-manuscript error.<span class="zh">勝算比的信賴區間要看是否包含 <b>1</b>，不是 0——OR = 1 才是「無關聯」（β = 0 → e⁰ = 1）。講義例：OR = 3.142、95% CI (0.881, 11.215)。點估計看起來很威，但區間含 1 → 無法拒絕獨立 → 不顯著。誤看「是否含 0」是考試與投稿的經典翻車點。</span></span></div>
+    <div class="bi">
+      <p class="en">One more lecture reading: the 35–39 group's OR vs 20–29 is about 3 — but p = .2473 and the CI contains 1, so with only 12 subjects in that band the tripling of odds is not statistically distinguishable from no effect.</p>
+      <p class="zh">再讀一個講義數字：35–39 歲組相對 20–29 歲的 OR 約為 3——但 p = .2473、CI 含 1；該組只有 12 人，odds 變三倍在統計上仍分不出與「無效果」的差別。</p>
+    </div>
+  </section>
+
+  <!-- ============ 5 coding ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>Categorical Predictors: Two Coding Styles</h2><p class="h2-zh">類別預測變數：兩種編碼</p></div></div>
+    <div class="bi">
+      <p class="en">A character variable (like ticket class 1st/2nd/3rd) cannot enter the model as-is — it becomes <b>design variables</b>. SAS offers two styles, and the same data yields different-looking (but equivalent) coefficient tables. The lecture fits ticket class against survival both ways:</p>
+      <p class="zh">字元變數（如艙等 1st/2nd/3rd）不能直接入模，要先化成「設計變數」。SAS 提供兩種編碼風格；同一筆資料會得到長相不同（但等價）的係數表。講義用艙等對存活各示範一次：</p>
+    </div>
+    <div id="codeTabs">
+      <div class="tabs">
+        <button class="tab sel" data-pane="codeEff">Effects coding 效應編碼</button>
+        <button class="tab" data-pane="codeRef">Reference coding 參照編碼</button>
+      </div>
+      <div class="tabpanes">
+        <div class="tabpane sel" id="codeEff">
+          <div class="tbl-wrap"><table class="dtable" style="max-width:420px">
+            <tr><th>Class</th><th>d₁</th><th>d₂</th></tr>
+            <tr><td>1st</td><td>1</td><td>0</td></tr>
+            <tr><td>2nd</td><td>0</td><td>1</td></tr>
+            <tr><td>3rd</td><td>−1</td><td>−1</td></tr>
+          </table></div>
+          <div class="tbl-wrap" style="margin-top:10px"><table class="dtable" style="max-width:640px">
+            <tr><th>Parameter</th><th>Estimate</th><th>SE</th><th>Wald χ²</th><th>p</th></tr>
+            <tr><td>Intercept</td><td>−0.2893</td><td>0.0626</td><td>21.3517</td><td>&lt;.0001</td></tr>
+            <tr><td>Class 1st</td><td>0.7754</td><td>0.0911</td><td>72.4752</td><td>&lt;.0001</td></tr>
+            <tr><td>Class 2nd</td><td>0.00584</td><td>0.0940</td><td>0.0039</td><td>0.9504</td></tr>
+          </table></div>
+          <ul style="margin-top:10px">
+            <li>β₀ = the <b>average</b> of the three class logits 三個艙等 logit 的平均</li>
+            <li>β₁ = 1st class's difference from that average 1st 與平均之差；β₂ = 2nd 與平均之差</li>
+            <li>Estimated logit for 1st class 1st 的估計 logit = β₀ + β₁ = −0.2893 + 0.7754 = <b>0.4861</b></li>
+          </ul>
+        </div>
+        <div class="tabpane" id="codeRef">
+          <div class="tbl-wrap"><table class="dtable" style="max-width:420px">
+            <tr><th>Class</th><th>d₁</th><th>d₂</th></tr>
+            <tr><td>1st</td><td>1</td><td>0</td></tr>
+            <tr><td>2nd</td><td>0</td><td>1</td></tr>
+            <tr><td>3rd (reference 參照)</td><td>0</td><td>0</td></tr>
+          </table></div>
+          <div class="tbl-wrap" style="margin-top:10px"><table class="dtable" style="max-width:640px">
+            <tr><th>Parameter</th><th>Estimate</th><th>SE</th><th>Wald χ²</th><th>p</th></tr>
+            <tr><td>Intercept</td><td>−1.0706</td><td>0.0861</td><td>154.4970</td><td>&lt;.0001</td></tr>
+            <tr><td>Class 1st</td><td>1.5567</td><td>0.1433</td><td>117.9342</td><td>&lt;.0001</td></tr>
+            <tr><td>Class 2nd</td><td>0.7871</td><td>0.1488</td><td>27.9699</td><td>&lt;.0001</td></tr>
+          </table></div>
+          <ul style="margin-top:10px">
+            <li>β₀ = the logit of the <b>reference</b> group (3rd class) 參照組（3rd）的 logit</li>
+            <li>β₁ = 1st vs 3rd 之差；β₂ = 2nd vs 3rd 之差 — exp(β) here is directly an OR vs the reference 這裡的 exp(β) 直接就是相對參照組的 OR</li>
+            <li>Same 1st-class logit 同樣算出 1st 的 logit: −1.0706 + 1.5567 = 0.4861 ✔ — the two codings tell one story 兩種編碼說的是同一個故事</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div id="cp5"></div>
+  </section>
+
+  <!-- ============ 6 fit ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Is the Model Any Good? Concordance &amp; Friends</h2><p class="h2-zh">模型好不好？配對評估與 c 統計量</p></div></div>
+    <div class="bi">
+      <p class="en">To grade a logistic model, pair up every subject who had the event with every subject who did not, and ask: does the model give the event-subject the higher predicted probability? If yes, the pair is <b>concordant</b>; if reversed, <b>discordant</b>; if equal, <b>tied</b>. In the lecture's Titanic-style survival model: 51.3% concordant, 46.4% discordant, 2.3% tied — summarized by <b>c = 0.525</b>.</p>
+      <p class="zh">要評分羅吉斯模型，把每位「有事件」的人與每位「無事件」的人兩兩配對，問：模型是否給有事件的人較高的預測機率？是 → concordant（一致）；反了 → discordant（不一致）；相同 → tied（平手）。講義的鐵達尼式存活模型：concordant 51.3%、discordant 46.4%、tied 2.3%——總結成 c = 0.525。</p>
+    </div>
+    <div class="cards2" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+      <div class="card"><h4>Concordant 一致</h4>
+        <ul><li>20-year-old survivor: P(survive) = .4272 vs 30-year-old who died: P = .4077 — model ranks them correctly. <span class="zh">20 歲存活者的預測機率高於 30 歲罹難者，排序正確。</span></li></ul>
+      </div>
+      <div class="card"><h4>Discordant 不一致</h4>
+        <ul><li>45-year-old survivor: P = .3791 vs 35-year-old who died: P = .3981 — model ranks them backwards. <span class="zh">存活者的預測機率反而較低，排序顛倒。</span></li></ul>
+      </div>
+      <div class="card"><h4>Tied 平手</h4>
+        <ul><li>Two 50-year-olds, one survived one did not: both P = .3697 — the model cannot separate them. <span class="zh">兩位 50 歲者預測機率相同，模型分不出來。</span></li></ul>
+      </div>
+    </div>
+    <div class="callout"><span class="mark">c = .525</span><span>The c statistic is the probability the model ranks a random event/non-event pair correctly: c = 0.5 is a coin flip, 1.0 is perfect. Here c = <b>0.525</b> — barely better than guessing, so age alone <em>discriminates survival poorly</em> even if its coefficient is significant. Significance ≠ predictive power.<span class="zh">c 統計量＝模型把隨機一組「有事件/無事件」配對排對的機率：0.5 等於丟硬幣、1.0 完美。此例 c = 0.525——只比亂猜好一點點，就算係數顯著，單靠年齡對存活的「鑑別力」仍然很弱。顯著 ≠ 會預測。</span></span></div>
+    <div class="bi">
+      <p class="en">Two housekeeping notes. (1) The Hosmer–Lemeshow test checks <em>calibration</em> — whether predicted and observed proportions agree across risk groups (a large p is good news). (2) Logistic regression's own assumptions: a binary outcome, little or no multicollinearity among predictors, linearity between predictors and the <em>log odds</em>, and a <b>reasonably large sample</b> — maximum likelihood is unreliable in small samples and overfits easily.</p>
+      <p class="zh">兩點補充。（1）Hosmer–Lemeshow 檢定看「校準」——各風險組的預測與觀察比例是否吻合（p 大反而是好消息）。（2）羅吉斯迴歸自己的假設：結果二元、預測變數間無或極少共線性、預測變數與 log odds 呈線性，以及「樣本要夠大」——最大概似法在小樣本下不可靠、容易過度配適。</p>
+    </div>
+  </section>
+
+  <!-- ============ 7 software ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Run It: R · SPSS · SAS</h2><p class="h2-zh">三工具實作對照</p></div></div>
+    <div class="bi">
+      <p class="en">Fit the CHD model in all three tools; the key output everywhere is the coefficient table plus exp(β) with its CI.</p>
+      <p class="zh">三種工具配適 CHD 模型；每套軟體的關鍵輸出都是係數表加上 exp(β) 與其信賴區間。</p>
+    </div>
+    <div id="swTabs">
+      <div class="tabs">
+        <button class="tab sel" data-pane="swR">R</button>
+        <button class="tab" data-pane="swSPSS">SPSS</button>
+        <button class="tab" data-pane="swSAS">SAS</button>
+      </div>
+      <div class="tabpanes">
+        <div class="tabpane sel" id="swR">
+<pre class="code"><span class="c"># binary logistic regression: CHD ~ age</span>
+chd <span class="k">&lt;-</span> read.csv(<span class="s">"chdage.csv"</span>)
+fit <span class="k">&lt;-</span> glm(chd ~ age, data = chd, family = binomial)
+summary(fit)             <span class="c"># coefficients on the logit scale</span>
+
+exp(coef(fit))           <span class="c"># odds ratios</span>
+exp(confint(fit))        <span class="c"># 95% CI for the OR — check against 1, not 0</span>
+
+<span class="c"># predicted probability for a 50-year-old</span>
+predict(fit, newdata = data.frame(age = <span class="n">50</span>), type = <span class="s">"response"</span>)</pre>
+          <p class="note"><code class="inline">family = binomial</code> is what makes <code class="inline">glm()</code> logistic; forgetting it silently runs OLS. 忘了寫 family = binomial，glm() 會默默改跑 OLS。</p>
+        </div>
+        <div class="tabpane" id="swSPSS">
+          <ol class="clickpath">
+            <li><span class="no">1</span><span><span class="menupath">Analyze ▸ Regression ▸ Binary Logistic</span> ▸ Dependent = chd ▸ Covariates = age.<span class="zh">分析 ▸ 迴歸 ▸ 二元 Logistic：依變數 chd、共變量 age。</span></span></li>
+            <li><span class="no">2</span><span>Categorical predictors: click <span class="menupath">Categorical…</span> and set the reference category (Indicator = reference coding).<span class="zh">類別預測變數：按「類別…」設定參照組（Indicator 即參照編碼）。</span></span></li>
+            <li><span class="no">3</span><span><span class="menupath">Options…</span> ▸ tick <b>CI for exp(B) 95%</b> and Hosmer-Lemeshow goodness-of-fit.<span class="zh">選項…勾 exp(B) 的 95% 信賴區間與 Hosmer-Lemeshow 適合度。</span></span></li>
+            <li><span class="no">4</span><span>Read the output: <b>Exp(B)</b> is the odds ratio; its CI is judged against 1.<span class="zh">判讀：Exp(B) 就是勝算比，CI 看是否含 1。</span></span></li>
+          </ol>
+        </div>
+        <div class="tabpane" id="swSAS">
+<pre class="code"><span class="c">* binary logistic: model P(chd=1), not P(chd=0);</span>
+<span class="k">proc logistic</span> data=chdage descending;
+  <span class="k">model</span> chd = age / clodds=wald;
+<span class="k">run</span>;
+
+<span class="c">* categorical predictor with reference coding (3rd class as reference);</span>
+<span class="k">proc logistic</span> data=titanic descending;
+  <span class="k">class</span> pclass (param=ref ref=<span class="s">'3rd'</span>);
+  <span class="k">model</span> survived = pclass age;
+<span class="k">run</span>;</pre>
+          <p class="note"><code class="inline">descending</code> makes SAS model P(Y=1); the output includes the concordant/discordant/tied table and the c statistic automatically. descending 讓 SAS 對 P(Y=1) 建模；輸出自動附 concordant/discordant/tied 表與 c 統計量。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 quiz ============ -->
+  <section class="unit" id="s8">
+    <div class="sec-label"><span class="sec-num">§8</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u10.html"><span class="dir">◀ Previous</span>U10 · Multiple Regression, Diagnostics &amp; Model Selection 多元迴歸、診斷與模型選擇</a>
+    <a href="u12.html"><span class="dir">Next ▶</span>U12 · Choosing Tests &amp; Writing Results 檢定選擇與結果撰寫</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- §2 checkpoint: tennis odds ---------- */
+  initCheckpoint("cp2", {
+    en:"You play 10 tennis matches and win 4. What are your odds of winning?",
+    zh:"打 10 場網球贏 4 場。你贏球的 odds（勝算）是多少？",
+    opts:["4/10 = 0.40","4/6 ≈ 0.67","6/4 = 1.50","0.40 × 100 = 40%"],
+    ans:1,
+    exp_en:"Odds = wins ÷ losses = 4/6. Probability = wins ÷ all matches = 4/10. Mixing these two up scrambles every odds-ratio interpretation downstream.",
+    exp_zh:"odds = 贏 ÷ 輸 = 4/6；機率 = 贏 ÷ 全部 = 4/10。這兩個一混淆，後面所有勝算比的解讀都會跟著錯。"
+  });
+
+  /* ---------- §3 logit curve explorer ---------- */
+  const B0 = -5.109, B1 = 0.1066;
+  const X = age => 60 + (age - 20) / 50 * 550;
+  const Y = p => 320 - p * 300;
+  const pOf = age => 1 / (1 + Math.exp(-(B0 + B1 * age)));
+  (function(){
+    // fitted curve
+    let d = "";
+    for(let a = 20; a <= 70.001; a += 0.5){
+      d += (d ? " L " : "M ") + X(a).toFixed(1) + " " + Y(pOf(a)).toFixed(1);
+    }
+    document.getElementById("chdCurve").setAttribute("d", d);
+    // observed group proportions (Table 1, plotted at band midpoints)
+    const OBS = [[24.5,0.100],[32,0.133],[37,0.250],[42,0.333],[47,0.462],[52,0.625],[57,0.765],[64.5,0.800]];
+    const g = document.getElementById("chdDots");
+    g.innerHTML = OBS.map(o =>
+      '<circle cx="' + X(o[0]).toFixed(1) + '" cy="' + Y(o[1]).toFixed(1) +
+      '" r="5" fill="var(--warn)" stroke="var(--surface)" stroke-width="1.5"><title>Age ' +
+      o[0] + ' group: observed proportion ' + o[1].toFixed(3) + '</title></circle>'
+    ).join("");
+  })();
+  function chdUpdate(){
+    const age = +document.getElementById("ageSlider").value;
+    const g = B0 + B1 * age, odds = Math.exp(g), p = pOf(age);
+    document.getElementById("ageVal").textContent = age;
+    document.getElementById("gOut").textContent   = fmt(g, 3);
+    document.getElementById("oddsOut").textContent= fmt(odds, 3);
+    document.getElementById("pOut").textContent   = fmt(p, 3);
+    const mark = document.getElementById("chdMark"), guide = document.getElementById("chdGuide");
+    const x = X(age), y = Y(p);
+    mark.setAttribute("cx", x); mark.setAttribute("cy", y);
+    guide.setAttribute("x1", x); guide.setAttribute("x2", x);
+    document.getElementById("ageSent").innerHTML =
+      "A " + age + "-year-old's predicted logit is " + fmt(g,3) + " → odds " + fmt(odds,3) +
+      " → p(CHD) = <b>" + fmt(p,3) + "</b>. " +
+      age + " 歲者的線性預測值為 " + fmt(g,3) + "，odds 為 " + fmt(odds,3) + "，預測罹病機率 " + fmt(p,3) + "。";
+  }
+  document.getElementById("ageSlider").addEventListener("input", chdUpdate);
+  chdUpdate();
+
+  /* ---------- §4 OR calculator ---------- */
+  function runOR(){
+    const b  = +document.getElementById("orBeta").value;
+    const seRaw = document.getElementById("orSE").value.trim();
+    const se = seRaw === "" ? null : +seRaw;
+    const or = Math.exp(b);
+    document.getElementById("orOut").textContent = fmt(or, 3);
+    const ciEl = document.getElementById("orCI"), vEl = document.getElementById("orVerdict"), msg = document.getElementById("orMsg");
+    if(se !== null && se > 0){
+      const lo = Math.exp(b - 1.96 * se), hi = Math.exp(b + 1.96 * se);
+      ciEl.textContent = "(" + fmt(lo,3) + ", " + fmt(hi,3) + ")";
+      const sig = lo > 1 || hi < 1;
+      vEl.textContent = sig ? "CI excludes 1 → significant 顯著" : "CI contains 1 → not significant 不顯著";
+      msg.innerHTML = "Each 1-unit rise in X multiplies the odds by " + fmt(or,3) +
+        " (" + (or >= 1 ? "+" + fmt((or-1)*100,1) : "−" + fmt((1-or)*100,1)) + "% per unit). X 每增一單位，odds 乘 " + fmt(or,3) + "。" +
+        (sig ? "" : " Interval straddles 1 — like the lecture's OR = 3.142, CI (0.881, 11.215). 區間跨過 1——如同講義 OR = 3.142 之例。");
+    } else {
+      ciEl.textContent = "—";
+      vEl.textContent = "enter SE for a CI 輸入 SE 才有 CI";
+      msg.innerHTML = "Each 1-unit rise in X multiplies the odds by " + fmt(or,3) + ". X 每增一單位，odds 乘 " + fmt(or,3) + "。";
+    }
+  }
+  document.getElementById("orGo").addEventListener("click", runOR);
+  runOR();
+
+  /* ---------- §5 tabs + checkpoint 6.05 ---------- */
+  initTabs("codeTabs");
+  initCheckpoint("cp5", {
+    en:"Under EFFECTS coding, the MLE table gives Intercept = −0.2893 and Class 1st = 0.7754. What is the estimated logit for 1st class? (lecture question 6.05)",
+    zh:"效應編碼下，MLE 表給出 Intercept = −0.2893、Class 1st = 0.7754。1st 艙等的估計 logit 是多少？（講義題 6.05）",
+    opts:["−0.2893","0.7754","−0.7754","0.4861"],
+    ans:3,
+    exp_en:"With effects coding the class-1 logit is Intercept + (1st effect) = −0.2893 + 0.7754 = 0.4861 — the intercept is the average logit, and 0.7754 is 1st class's lift above that average.",
+    exp_zh:"效應編碼下 1st 的 logit = 截距 + 1st 效應 = −0.2893 + 0.7754 = 0.4861——截距是三艙等 logit 的平均，0.7754 是 1st 高於平均的量。"
+  });
+
+  /* ---------- §7 tabs ---------- */
+  initTabs("swTabs");
+
+  /* ---------- §8 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"The logit — ln[p/(1−p)] — has which bounds? (lecture question 6.04)",
+     zh:"logit，即 ln[p/(1−p)]，的上下界為何？（講義題 6.04）",
+     opts:["Bounded between 0 and 1","No lower bound, upper bound = 1","No lower bound and no upper bound","Bounded between −1 and 1"],
+     ans:2,
+     exp_en:"Probability is trapped in [0,1], odds in [0,∞), but the log of the odds sweeps the entire real line — which is why a linear model can be fitted on the logit scale.",
+     exp_zh:"機率被限制在 [0,1]、odds 在 [0,∞)，但 odds 取對數後跑遍整條實數線——這正是能在 logit 尺度上配線性模型的原因。"},
+    {en:"Under effects coding, Intercept = −0.2893 and Class 1st = 0.7754. The estimated logit for 1st class is… (lecture question 6.05)",
+     zh:"效應編碼下 Intercept = −0.2893、Class 1st = 0.7754，1st 艙等的估計 logit 是……（講義題 6.05）",
+     opts:["−0.2893","0.7754","0.4861","Cannot be determined"],
+     ans:2,
+     exp_en:"Add the intercept (the average logit) and the 1st-class effect: −0.2893 + 0.7754 = 0.4861. Reference coding reaches the same number: −1.0706 + 1.5567.",
+     exp_zh:"截距（平均 logit）加 1st 效應：−0.2893 + 0.7754 = 0.4861。參照編碼算出同一個數：−1.0706 + 1.5567。"},
+    {en:"A study reports OR = 3.142 with 95% CI (0.881, 11.215). Correct conclusion?",
+     zh:"某研究報告 OR = 3.142、95% CI (0.881, 11.215)。正確結論是？",
+     opts:["Significant — the CI excludes 0","Significant — the OR is above 3","Not significant — the CI contains 1","Not significant — the CI contains 0.881"],
+     ans:2,
+     exp_en:"OR = 1 is the no-association value (β = 0 → e⁰ = 1). Since the interval spans 1, the data are compatible with no effect — regardless of how large the point estimate looks.",
+     exp_zh:"OR = 1 才代表無關聯（β = 0 → e⁰ = 1）。區間跨過 1，資料仍與「無效果」相容——點估計再大也一樣。"},
+    {en:"A screening program catches the disease in 8 of every 10 true cases, so p = 0.8. The odds are…",
+     zh:"某篩檢在 10 個真病例中抓到 8 個，p = 0.8。odds 是……",
+     opts:["0.8","8/10","0.8/0.2 = 4","ln(0.8)"],
+     ans:2,
+     exp_en:"Odds = p/(1−p) = 0.8/0.2 = 4 — the event is four times as likely to occur as not.",
+     exp_zh:"odds = p/(1−p) = 0.8/0.2 = 4——發生的可能性是不發生的四倍。"},
+    {en:"Why is OLS unsuitable when the outcome is binary (0/1)?",
+     zh:"結果變數是二元（0/1）時，為什麼不能用 OLS？",
+     opts:["OLS only accepts categorical predictors","Predicted values can fall outside [0,1] and residuals cannot be normal with constant variance","OLS cannot handle more than one predictor","Binary outcomes have no variance"],
+     ans:1,
+     exp_en:"A straight line is unbounded, so predictions like 1.1 or −0.4 are meaningless probabilities; and with only two possible residual values at each x, normality and homoscedasticity both fail.",
+     exp_zh:"直線無界，會預測出 1.1、−0.4 這種無意義的「機率」；且每個 x 下殘差只有兩種取值，常態與變異數同質假設全數陣亡。"},
+    {en:"A survival model reports 51.3% concordant, 46.4% discordant, 2.3% tied, c = 0.525. Best reading?",
+     zh:"某存活模型報告 concordant 51.3%、discordant 46.4%、tied 2.3%、c = 0.525。最佳判讀是？",
+     opts:["Excellent discrimination — over half the pairs are concordant","Discrimination barely better than a coin flip (c = 0.5); the predictor separates outcomes poorly","The model is invalid and must be discarded","c > 0.5 proves the predictor is causal"],
+     ans:1,
+     exp_en:"c is the probability of correctly ranking a random event/non-event pair; 0.5 is pure chance. c = 0.525 means age alone barely discriminates survival — even though its coefficient may be statistically significant.",
+     exp_zh:"c 是把隨機配對排對的機率，0.5 等於亂猜。c = 0.525 代表單靠年齡幾乎分不出誰存活——即使係數在統計上顯著。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

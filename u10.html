@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U10 · Multiple Regression, Diagnostics &amp; Model Selection｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 MLR</a>
+      <a href="#s2">2 Playground</a>
+      <a href="#s3">3 R² vs adj R²</a>
+      <a href="#s4">4 Diagnostics</a>
+      <a href="#s5">5 Selection</a>
+      <a href="#s6">6 Software</a>
+      <a href="#s7">7 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 10 · Module C 迴歸模型 Regression Models</div>
+    <h1>Multiple Regression, Diagnostics &amp; Model Selection</h1>
+    <p class="h1-zh">多元迴歸、診斷與模型選擇</p>
+    <div class="bi">
+      <p class="en lead">In Unit 9 you predicted a patient's weight from height alone. But real outcomes rarely have a single cause: weight also depends on age and sex; a hospital's length of stay depends on diagnosis, age, and comorbidities all at once. <b>Multiple linear regression</b> puts several predictors into one model — and immediately raises two new questions this unit answers: <em>how do I know the model is trustworthy?</em> (diagnostics) and <em>which predictors deserve to stay?</em> (model selection). You will also meet the most seductive trap in regression: R² that only ever goes up.</p>
+      <p class="zh">單元 9 我們只用身高預測體重。但真實世界的結果很少只有單一原因：體重同時受年齡與性別影響；住院天數同時取決於診斷、年齡與共病。多元線性迴歸把多個預測變數放進同一個模型——也立刻帶出本單元要回答的兩個新問題：「我怎麼知道模型可信？」（迴歸診斷）與「哪些變數值得留下？」（模型選擇）。你還會遇到迴歸裡最誘人的陷阱：只會上升、永不下降的 R²。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">MLR：Y = β₀ + β₁X₁ + … + βₖXₖ + ε</span>
+      <span class="chip">R² vs Adjusted R²</span>
+      <span class="chip">殘差診斷 Residual diagnostics</span>
+      <span class="chip">VIF 共線性</span>
+      <span class="chip">Mallows' Cp · Stepwise</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 10 linear-regression slides 48–119</b> · Data: <b>measurement.csv · Oxygen_Consumption</b> | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 MLR ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>One Predictor Is Not Enough</h2><p class="h2-zh">一個預測變數不夠用</p></div></div>
+    <div class="bi">
+      <p class="en">Multiple linear regression extends simple regression by adding predictors. Each coefficient now answers a more careful question: <b>how much does Y change when this X rises one unit, holding all other predictors fixed?</b> That last clause is the whole point of MLR — every effect is adjusted for the others.</p>
+      <p class="zh">多元線性迴歸是簡單迴歸的擴充：多放幾個預測變數。每個係數回答的問題也更精確了——「其他變數固定不動時，這個 X 每增加一單位，Y 改變多少？」最後那句「其他變數固定」正是 MLR 的核心：每個效果都已互相調整。</p>
+    </div>
+    <div class="card" style="max-width:640px">
+      <h4>Model 模型</h4>
+      <p style="font-size:1.2rem;text-align:center;margin:8px 0"><i>Y</i> = β<sub>0</sub> + β<sub>1</sub>X<sub>1</sub> + β<sub>2</sub>X<sub>2</sub> + … + β<sub>k</sub>X<sub>k</sub> + ε</p>
+      <ul>
+        <li>β<sub>0</sub> = intercept 截距 · β<sub>j</sub> = effect of X<sub>j</sub> <em>holding the other X's fixed</em> 其他變數固定下 X<sub>j</sub> 的效果</li>
+        <li>Overall test 整體檢定: H<sub>0</sub>: β<sub>1</sub> = β<sub>2</sub> = … = β<sub>k</sub> = 0 — tested by the ANOVA <b>F</b> statistic 由 ANOVA 表的 F 值檢定</li>
+        <li>Assumptions 假設: linearity 線性 · predictors not highly correlated 自變數間不高度相關 · independent observations 觀測獨立 · normal residuals 殘差常態</li>
+      </ul>
+    </div>
+    <div class="bi">
+      <p class="en">A lecture example from finance: regress ExxonMobil's stock price on the S&amp;P 500, oil price, interest rates, and oil-futures prices. The fitted model says: holding the other factors constant, a 1% rise in oil price predicts a <b>7.8%</b> rise in XOM; a 1% rise in interest rates predicts a <b>1.5%</b> fall. Together the four factors explain <b>R² = 86.5%</b> of the variability in XOM's price.</p>
+      <p class="zh">講義的財經例子：用 S&amp;P 500、油價、利率、油品期貨價迴歸 ExxonMobil（XOM）股價。配適結果：其他因子固定下，油價每漲 1%，預測 XOM 漲 7.8%；利率每升 1%，預測 XOM 跌 1.5%。四個因子合計解釋 XOM 股價變異的 R² = 86.5%。</p>
+    </div>
+    <div class="callout info"><span class="mark">Read</span><span>"Holding other variables fixed" is not decoration — without it the interpretation is wrong. A coefficient in MLR is <em>not</em> the same number you would get from a simple regression on that variable alone (you will see this live in §2).<span class="zh">「其他變數固定下」不是裝飾語——少了它，解讀就是錯的。MLR 的係數「不等於」單獨拿那個變數跑簡單迴歸得到的係數（§2 你會親眼看到）。</span></span></div>
+  </section>
+
+  <!-- ============ 2 playground ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>The MLR Playground: Build Your Own Model</h2><p class="h2-zh">MLR 遊樂場：自己組模型</p></div></div>
+    <div class="bi">
+      <p class="en">The measurement data from Unit 9 (7 health-check patients: height, age, sex, weight) has three candidate predictors — which gives <b>2³ = 8</b> possible models. All eight are pre-fitted below. Tick predictors on and off and watch three things: the equation, R², and adjusted R². Then try this experiment: select <b>height</b> alone, note both values, then add <b>age</b>.</p>
+      <p class="zh">單元 9 的健檢資料（7 位受檢者：身高、年齡、性別、體重）有三個候選預測變數——共 2³ = 8 種模型組合，下面已全部預先配適好。勾選、取消預測變數，同時觀察三件事：迴歸式、R²、adjusted R²。接著做個實驗：先只勾「height」記下兩個值，再加勾「age」。</p>
+    </div>
+    <div class="widget">
+      <div class="widget-row" style="flex-wrap:wrap;gap:14px">
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="cbH" checked> height 身高</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="cbA"> age 年齡</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="cbS"> sex 性別 (M=1, F=0)</label>
+      </div>
+      <p id="mlrEq" style="font-family:var(--font-mono);font-size:15px;margin:12px 0;padding:10px 12px;background:var(--code-bg);color:var(--code-ink);border-radius:8px;overflow-x:auto"></p>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">predictors k</span><br><span class="rc-v" id="mlrK">—</span></div>
+        <div class="result-cell"><span class="rc-l">R²</span><br><span class="rc-v" id="mlrR2">—</span></div>
+        <div class="result-cell"><span class="rc-l">adjusted R²</span><br><span class="rc-v" id="mlrAR2">—</span></div>
+      </div>
+      <div style="margin-top:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:12px;color:var(--muted);width:90px">R²</span><div style="flex:1;background:var(--line);border-radius:6px;height:10px"><div id="barR2" style="height:10px;border-radius:6px;background:var(--accent);width:0%;transition:width .4s"></div></div></div>
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:var(--muted);width:90px">adj R²</span><div style="flex:1;background:var(--line);border-radius:6px;height:10px"><div id="barAR2" style="height:10px;border-radius:6px;background:var(--violet);width:0%;transition:width .4s"></div></div></div>
+      </div>
+      <p class="note" id="mlrNote"></p>
+    </div>
+    <div class="callout"><span class="mark">Watch</span><span>height alone: R² = .9723, adj R² = <b>.9668</b>. Add age: R² <em>rises</em> to .9744 — but adj R² <em>falls</em> to <b>.9617</b>. R² rewards every added variable; adjusted R² charges rent for it. When adj R² drops, the new variable did not earn its place.<span class="zh">只有 height：R² = .9723、adj R² = .9668。加入 age：R² 升到 .9744——但 adj R² 反而跌到 .9617。R² 對每個新變數照單全收；adjusted R² 則會「收租」。adj R² 下跌，代表新變數沒賺回自己的位置。</span></span></div>
+    <div class="acc">
+      <button class="acc-h">All 8 pre-fitted subsets (from the rebuilt measurement.csv) 全部 8 組子集實算結果</button>
+      <div class="acc-b">
+        <div class="tbl-wrap"><table class="dtable">
+          <tr><th>Predictors 變數組合</th><th>Equation 迴歸式</th><th>R²</th><th>adj R²</th></tr>
+          <tr><td>(intercept only)</td><td>Weight = 158.714</td><td>.0000</td><td>.0000</td></tr>
+          <tr><td>height</td><td>Weight = −461.257 + 9.214×height</td><td>.9723</td><td>.9668</td></tr>
+          <tr><td>age</td><td>Weight = 39.214 + 3.230×age</td><td>.7224</td><td>.6668</td></tr>
+          <tr><td>sex</td><td>Weight = 127.667 + 54.333×sex</td><td>.7893</td><td>.7472</td></tr>
+          <tr><td>height, age</td><td>Weight = −428.841 + 8.556×height + 0.320×age</td><td>.9744</td><td>.9617</td></tr>
+          <tr><td>height, sex</td><td>Weight = −411.080 + 8.418×height + 5.930×sex</td><td>.9745</td><td>.9617</td></tr>
+          <tr><td>age, sex</td><td>Weight = 66.984 + 1.916×age + 36.448×sex</td><td>.9581</td><td>.9372</td></tr>
+          <tr><td>height, age, sex</td><td>Weight = −259.339 + 5.659×height + 0.783×age + 14.482×sex</td><td>.9828</td><td>.9655</td></tr>
+        </table></div>
+        <p class="note">Fitted on the 7-row rebuilt measurement.csv (numbers.md). The lecture's own 3-predictor fit was Weight = −160.72 + 3.63×height + 1.91×age + 23.15×sex — same idea, slightly different data. 以重建的 7 筆 measurement.csv 實算（numbers.md）；講義原版三變數模型為 Weight = −160.72 + 3.63×height + 1.91×age + 23.15×sex，概念相同、資料略異。</p>
+      </div>
+    </div>
+    <div id="cp2"></div>
+  </section>
+
+  <!-- ============ 3 R2 vs adjusted ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>R² vs Adjusted R²: Why R² Can't Pick Models</h2><p class="h2-zh">R² vs Adjusted R²：為何不能用 R² 挑模型</p></div></div>
+    <div class="bi">
+      <p class="en">R² is the share of Y's variability explained by the model. It has one mathematical guarantee that makes it useless for comparing models of different sizes: <b>adding any variable — even random noise — can never decrease R²</b>. Adjusted R² fixes this by penalizing each parameter you spend.</p>
+      <p class="zh">R² 是模型解釋的 Y 變異比例。它有一個數學保證，卻正因此不能拿來比較不同大小的模型：「加入任何變數——就算是隨機雜訊——R² 都不會下降」。Adjusted R² 的修正方式，就是對你花掉的每個參數收取代價。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>R² 決定係數</h4>
+        <p style="text-align:center;font-size:1.1rem;margin:8px 0">R² = SS<sub>Model</sub> ⁄ SS<sub>Total</sub></p>
+        <ul>
+          <li>Range 0–1; closer to 1 = more variability explained 越接近 1 解釋越多</li>
+          <li><b>Never decreases</b> when a predictor is added 加變數只增不減</li>
+          <li>Fine for describing <em>one</em> model; unfair for comparing models 描述單一模型可以，比較模型不公平</li>
+        </ul>
+      </div>
+      <div class="card"><h4>Adjusted R² 校正決定係數</h4>
+        <p style="text-align:center;font-size:1.1rem;margin:8px 0">adj R² = 1 − [(n − i) ⁄ (n − p)] × (1 − R²)</p>
+        <ul>
+          <li>n = sample size 樣本數 · p = number of parameters 參數個數 · i = 1 if the model has an intercept 有截距時 i = 1</li>
+          <li>Charges a penalty per parameter — <b>can fall</b> when a weak variable joins 每個參數都要付出代價——弱變數加入時會下跌</li>
+          <li>Use it (with Cp) when comparing models of different sizes 比較不同大小的模型時用它（搭配 Cp）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout good"><span class="mark">Q&amp;A</span><span>Classroom question from the lecture: <em>"Why can't we use R² to compare models with different numbers of variables?"</em> Because R² automatically improves with every added variable, R²-based selection can only tell you the best model <b>among models of the same size</b> — never across sizes.<span class="zh">講義課堂問答：「為什麼不能用 R² 比較變數個數不同的模型？」因為 R² 加變數就自動變好，用 R² 挑選只能找出「同樣變數個數之下」的最佳模型，跨大小比較就失效。</span></span></div>
+  </section>
+
+  <!-- ============ 4 diagnostics ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>Regression Diagnostics: Interrogate the Residuals</h2><p class="h2-zh">迴歸診斷：拷問殘差</p></div></div>
+    <div class="bi">
+      <p class="en">A regression can print beautiful p values and still be a bad model. The evidence is in the <b>residual plot</b> (residuals vs predicted values): a healthy model leaves nothing but structureless noise. Click each pattern below to get the diagnosis and the prescription.</p>
+      <p class="zh">迴歸可以印出漂亮的 p 值，卻仍是個爛模型。證據藏在「殘差圖」（殘差 vs 預測值）裡：健康的模型只會留下毫無結構的雜訊。點下面四種型態，看診斷與處方。</p>
+    </div>
+    <div class="filemap" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <button class="filebox" data-note="<b>Diagnosis: healthy.</b> Residuals scatter randomly in a constant band around zero — no trend, no funnel, no curve. Assumptions of linearity and equal variance look fine; proceed to inference.<span class='zh'>診斷：健康。殘差在 0 附近呈等寬的隨機散布——沒有趨勢、沒有漏斗、沒有彎曲。線性與變異同質假設看起來成立，可以放心做推論。</span>">
+        <svg viewBox="0 0 160 90" width="100%" height="80" aria-hidden="true"><line x1="8" y1="45" x2="152" y2="45" stroke="var(--muted)" stroke-dasharray="4 3"/><g fill="var(--accent)"><circle cx="15" cy="38" r="3"/><circle cx="30" cy="52" r="3"/><circle cx="45" cy="41" r="3"/><circle cx="60" cy="55" r="3"/><circle cx="75" cy="35" r="3"/><circle cx="90" cy="50" r="3"/><circle cx="105" cy="44" r="3"/><circle cx="120" cy="57" r="3"/><circle cx="135" cy="39" r="3"/><circle cx="150" cy="48" r="3"/></g></svg>
+        <span class="fb-name">Random band</span><span class="fb-en">隨機散布 = OK</span>
+      </button>
+      <button class="filebox" data-note="<b>Diagnosis: heteroscedasticity (unequal variance).</b> The funnel shape means residual spread grows with the predicted value — SEs and p values are untrustworthy. Prescription: transform Y (often log), or use weighted/robust methods.<span class='zh'>診斷：異質變異（heteroscedasticity）。漏斗形代表殘差的散布隨預測值變大——標準誤與 p 值都不可信。處方：轉換 Y（常用取對數），或改用加權／穩健方法。</span>">
+        <svg viewBox="0 0 160 90" width="100%" height="80" aria-hidden="true"><line x1="8" y1="45" x2="152" y2="45" stroke="var(--muted)" stroke-dasharray="4 3"/><g fill="var(--accent)"><circle cx="15" cy="44" r="3"/><circle cx="30" cy="47" r="3"/><circle cx="45" cy="41" r="3"/><circle cx="60" cy="51" r="3"/><circle cx="75" cy="37" r="3"/><circle cx="90" cy="56" r="3"/><circle cx="105" cy="29" r="3"/><circle cx="120" cy="63" r="3"/><circle cx="135" cy="21" r="3"/><circle cx="150" cy="71" r="3"/></g></svg>
+        <span class="fb-name">Funnel</span><span class="fb-en">漏斗 = 異質變異</span>
+      </button>
+      <button class="filebox" data-note="<b>Diagnosis: non-linearity.</b> A curved residual pattern means the straight-line model missed a bend in the X–Y relationship. Prescription: add a quadratic term (X²), transform X, or use a non-linear model.<span class='zh'>診斷：非線性。殘差呈弧形，代表直線模型漏掉了 X–Y 關係的彎曲。處方：加二次項（X²）、轉換 X，或改用非線性模型。</span>">
+        <svg viewBox="0 0 160 90" width="100%" height="80" aria-hidden="true"><line x1="8" y1="45" x2="152" y2="45" stroke="var(--muted)" stroke-dasharray="4 3"/><g fill="var(--accent)"><circle cx="15" cy="20" r="3"/><circle cx="30" cy="31" r="3"/><circle cx="45" cy="43" r="3"/><circle cx="60" cy="53" r="3"/><circle cx="75" cy="58" r="3"/><circle cx="90" cy="58" r="3"/><circle cx="105" cy="52" r="3"/><circle cx="120" cy="43" r="3"/><circle cx="135" cy="31" r="3"/><circle cx="150" cy="20" r="3"/></g></svg>
+        <span class="fb-name">Curve</span><span class="fb-en">彎曲 = 非線性</span>
+      </button>
+      <button class="filebox" data-note="<b>Diagnosis: influential outlier / high leverage point.</b> One extreme observation far from the rest can drag the whole fitted line toward itself and distort every coefficient. Prescription: verify it is not a data-entry error, refit with and without it, and report both.<span class='zh'>診斷：具影響力的離群值／高槓桿點。一筆遠離其他人的極端觀測值會把整條迴歸線拉向自己、扭曲所有係數。處方：先確認不是輸入錯誤，然後「有它、沒它」各配適一次，兩個結果都報告。</span>">
+        <svg viewBox="0 0 160 90" width="100%" height="80" aria-hidden="true"><line x1="8" y1="45" x2="152" y2="45" stroke="var(--muted)" stroke-dasharray="4 3"/><g fill="var(--accent)"><circle cx="15" cy="42" r="3"/><circle cx="25" cy="48" r="3"/><circle cx="35" cy="44" r="3"/><circle cx="45" cy="50" r="3"/><circle cx="55" cy="41" r="3"/><circle cx="65" cy="47" r="3"/><circle cx="75" cy="45" r="3"/><circle cx="85" cy="49" r="3"/></g><circle cx="145" cy="12" r="5" fill="var(--bad)"/></svg>
+        <span class="fb-name">Lone extreme point</span><span class="fb-en">單點高槓桿 = 離群</span>
+      </button>
+    </div>
+    <div class="filedetail" id="resNote">Click a residual pattern above. 點上方任一種殘差型態。</div>
+
+    <h3 style="margin-top:26px">Multicollinearity 多元共線性</h3>
+    <div class="bi">
+      <p class="en">When predictors are highly correlated with <em>each other</em>, the model cannot tell their effects apart: coefficients become unstable and standard errors balloon. Check the <b>VIF</b> (variance inflation factor) for each predictor — the common rule of thumb is <b>VIF &gt; 10 signals serious collinearity</b>. Fix: drop or combine redundant predictors.</p>
+      <p class="zh">當預測變數「彼此之間」高度相關，模型分不清各自的效果：係數變得不穩定、標準誤暴增。檢查每個變數的 VIF（變異數膨脹因子）——常用經驗法則是 <b>VIF &gt; 10 代表嚴重共線性</b>。解法：刪掉或合併重複的變數。</p>
+    </div>
+
+    <h3 style="margin-top:26px">Dummy variables 虛擬變數</h3>
+    <div class="bi">
+      <p class="en">Categorical predictors enter a regression as 0/1 dummy variables. A variable with m categories needs <b>m − 1</b> dummies; the left-out category is the <b>reference</b> every coefficient is compared against. Lecture example — age in three groups, with Age &lt; 18 as reference:</p>
+      <p class="zh">類別預測變數要先化成 0/1 虛擬變數才能進迴歸。m 個類別需要 m − 1 個虛擬變數；被留下不編碼的那類是「參照組」，所有係數都是與它相比。講義例——年齡三分類，以 Age &lt; 18 為參照：</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable" style="max-width:480px">
+      <tr><th>Category 類別</th><th>d₁</th><th>d₂</th></tr>
+      <tr><td>Age &lt; 18 (reference 參照組)</td><td>0</td><td>0</td></tr>
+      <tr><td>Age 18–64</td><td>1</td><td>0</td></tr>
+      <tr><td>Age ≥ 65</td><td>0</td><td>1</td></tr>
+    </table></div>
+
+    <h3 style="margin-top:26px">Log-transformed coefficients 對數轉換後的係數怎麼讀</h3>
+    <div class="bi">
+      <p class="en">After a log transformation the same coefficient means different things depending on <em>which side</em> was logged. Lecture example with b = 0.198:</p>
+      <p class="zh">取過對數之後，同一個係數的解讀取決於「哪一邊」取了 log。講義以 b = 0.198 為例：</p>
+    </div>
+    <div class="cards2" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+      <div class="card"><h4>log(Y) only 只有 Y 取 log</h4>
+        <ul><li>X +1 unit → Y changes (e<sup>0.198</sup> − 1) × 100 = <b>+21.9%</b></li>
+        <li><span class="zh">X 每增 1 單位 → Y 增約 21.9%</span></li></ul>
+      </div>
+      <div class="card"><h4>log(X) only 只有 X 取 log</h4>
+        <ul><li>X +1% → Y changes ≈ 0.198 ⁄ 100 = <b>+0.002 units</b></li>
+        <li>X +10% → Y changes 0.198 × log(1.10) ≈ <b>+0.02 units</b></li>
+        <li><span class="zh">X 增 1% → Y 增約 0.002 單位；增 10% → 約 0.02 單位</span></li></ul>
+      </div>
+      <div class="card"><h4>Both logged 兩邊都取 log</h4>
+        <ul><li>X +1% → Y changes ≈ <b>+0.20%</b></li>
+        <li>X +20% → Y changes (1.20<sup>0.198</sup> − 1) × 100 = <b>+3.7%</b></li>
+        <li><span class="zh">X 增 1% → Y 增約 0.20%；增 20% → 約 3.7%（彈性解讀）</span></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 selection ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>Model Selection: Which Predictors Stay?</h2><p class="h2-zh">模型選擇：哪些變數留下？</p></div></div>
+    <div class="bi">
+      <p class="en">With k candidate predictors there are <b>2<sup>k</sup></b> possible models. Two families of strategies: <b>all-possible regressions</b> (fit every subset, rank by adj R² / Mallows' Cp) and <b>stepwise methods</b> (let an algorithm add/remove one variable at a time). The lecture demonstrates both on the <b>Oxygen_Consumption</b> fitness data (7 candidate predictors → 128 subsets).</p>
+      <p class="zh">k 個候選變數就有 2<sup>k</sup> 種模型。兩大策略：「all-possible 全子集迴歸」（每個子集都配適，用 adj R²／Mallows' Cp 排名）與「逐步法 stepwise」（讓演算法一次加減一個變數）。講義用 Oxygen_Consumption 體適能資料示範（7 個候選變數 → 128 個子集）。</p>
+    </div>
+    <div class="card">
+      <h4>Mallows' Cp — how to read it 怎麼讀</h4>
+      <ul>
+        <li>Large Cp → the model is biased (missing something important) Cp 大 → 模型有偏誤（漏了重要變數）</li>
+        <li><b>For prediction 預測用</b> (Mallows): pick the smallest model with <b>Cp ≈ p</b> (p = number of parameters incl. intercept) 選 Cp 接近 p 的最小模型（p 含截距）</li>
+        <li><b>For parameter estimation 參數估計用</b> (Hocking 1976): pick the smallest model with <b>Cp ≤ 2p − p<sub>full</sub> + 1</b></li>
+      </ul>
+    </div>
+    <div class="bi">
+      <p class="en">Best subsets from the lecture's all-possible run on Oxygen_Consumption:</p>
+      <p class="zh">講義 all-possible 執行結果的最佳子集：</p>
+    </div>
+    <div class="tbl-wrap"><table class="dtable">
+      <tr><th>Purpose 目的</th><th>p</th><th>Cp</th><th>R²</th><th>adj R²</th><th>Variables 變數</th></tr>
+      <tr class="flash"><td>Prediction 預測 (Cp ≈ p)</td><td>5</td><td><b>4.0004</b></td><td>.8355</td><td>.8102</td><td>RunTime, Age, Run_Pulse, Maximum_Pulse</td></tr>
+      <tr><td>Prediction 預測（次佳）</td><td>5</td><td>4.9567</td><td>.8292</td><td>.8029</td><td>Performance, RunTime, Run_Pulse, Maximum_Pulse</td></tr>
+      <tr><td>Estimation 參數估計 (Hocking)</td><td>6</td><td>4.2598</td><td>.8469</td><td>—</td><td>RunTime, Age, Weight, Run_Pulse, Maximum_Pulse</td></tr>
+      <tr><td>Estimation 參數估計</td><td>6</td><td>4.7158</td><td>.8439</td><td>—</td><td>(alternative 6-parameter subset 另一 p=6 子集)</td></tr>
+      <tr><td>Estimation 參數估計</td><td>6</td><td>4.7168</td><td>.8439</td><td>—</td><td>(alternative 6-parameter subset 另一 p=6 子集)</td></tr>
+    </table></div>
+    <p class="note">The highlighted model (Cp = 4.0004 ≈ p = 5) is the lecture's choice for prediction. 反白列（Cp = 4.0004 ≈ p = 5）是講義選定的預測用模型。</p>
+
+    <h3 style="margin-top:26px">Stepwise methods 逐步法三兄弟</h3>
+    <div class="cards2" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+      <div class="card"><h4>Forward Selection 前向選擇</h4>
+        <ul>
+          <li>Start empty; add the most significant variable one at a time; stop when nothing qualifies. 從空模型開始，每次加入最顯著的變數，直到沒人夠格。</li>
+          <li>Once in, a variable <b>never leaves</b>. 變數一旦進來就不再退出。</li>
+          <li>Lecture result at α = 0.05: keeps <b>RunTime only</b>. 講義 0.05 水準結果：只留 RunTime。</li>
+        </ul>
+      </div>
+      <div class="card"><h4>Backward Elimination 後向淘汰</h4>
+        <ul>
+          <li>Start with all variables; remove the least significant one at a time. 從全模型開始，每次剔除最不顯著的變數。</li>
+          <li>Once out, a variable <b>never returns</b>. 變數一旦離開就不再回來。</li>
+          <li>Lecture result at α = 0.05: <b>RunTime, Run_Pulse, Maximum_Pulse</b>. 講義 0.05 水準結果：RunTime、Run_Pulse、Maximum_Pulse。</li>
+        </ul>
+      </div>
+      <div class="card"><h4>Stepwise Selection 逐步選擇</h4>
+        <ul>
+          <li>Forward steps, but after each addition it re-checks and may drop earlier variables. 前向加入，但每步後回頭重新檢查、可能剔除先前的變數。</li>
+          <li>Cheapest on computation of the three-plus-all-possible menu. 運算最省。</li>
+          <li>Lecture result at α = 0.05: <b>RunTime only</b>. 講義 0.05 水準結果：只留 RunTime。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bi">
+      <p class="en">Same data, same α = 0.05, three different answers (RunTime · RunTime+Run_Pulse+Maximum_Pulse · RunTime). At SAS's default entry/stay levels the three methods disagree too. Moral: stepwise output is a <em>suggestion</em>, not the truth.</p>
+      <p class="zh">同一筆資料、同樣 α = 0.05，三種方法給出三種答案（RunTime／RunTime+Run_Pulse+Maximum_Pulse／RunTime）。用 SAS 預設進入/停留水準跑，三法也不一致。教訓：stepwise 的輸出是「建議」，不是真理。</p>
+    </div>
+    <div class="callout"><span class="mark">Bias</span><span>Automatic selection procedures bias parameter estimates, predictions, and standard errors; the degrees of freedom are wrong; and the printed <b>p values are too small</b> — they overstate significance because the machine already peeked at the data many times (inflated Type I error). Confirm any auto-selected model on new data or theory before believing it.<span class="zh">自動選擇程序會使參數估計、預測與標準誤產生偏誤；自由度算錯；印出的 p 值偏小——因為機器已經「偷看」資料很多次，顯著性被高估（型一誤差膨脹）。自動選出的模型要用新資料或理論驗證後才能相信。</span></span></div>
+    <div id="cp5"></div>
+  </section>
+
+  <!-- ============ 6 software ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Run It: R · SPSS · SAS</h2><p class="h2-zh">三工具實作對照</p></div></div>
+    <div class="bi">
+      <p class="en">MLR, collinearity check, and stepwise selection in all three tools. The slides use SAS's <code class="inline">PROC REG</code>.</p>
+      <p class="zh">三種工具的 MLR、共線性檢查與逐步選擇。講義以 SAS 的 PROC REG 為主。</p>
+    </div>
+    <div id="swTabs">
+      <div class="tabs">
+        <button class="tab sel" data-pane="swR">R</button>
+        <button class="tab" data-pane="swSPSS">SPSS</button>
+        <button class="tab" data-pane="swSAS">SAS</button>
+      </div>
+      <div class="tabpanes">
+        <div class="tabpane sel" id="swR">
+<pre class="code"><span class="c"># multiple regression</span>
+fit <span class="k">&lt;-</span> lm(Oxygen_Consumption ~ RunTime + Age + Run_Pulse + Maximum_Pulse,
+          data = fitness)
+summary(fit)          <span class="c"># coefficients, R-squared, adjusted R-squared, overall F</span>
+
+<span class="c"># diagnostics</span>
+plot(fit, which = <span class="n">1</span>)  <span class="c"># residuals vs fitted — look for funnel / curve</span>
+car::vif(fit)         <span class="c"># collinearity: VIF &gt; 10 = trouble (install.packages("car"))</span>
+
+<span class="c"># stepwise selection (AIC-based, both directions)</span>
+full <span class="k">&lt;-</span> lm(Oxygen_Consumption ~ ., data = fitness)
+step(full, direction = <span class="s">"both"</span>)</pre>
+          <p class="note">R's <code class="inline">step()</code> selects by AIC rather than p-value entry/stay levels — expect results to differ from SAS's stepwise. R 的 step() 用 AIC 而非 p 值進出水準，結果可能與 SAS 不同。</p>
+        </div>
+        <div class="tabpane" id="swSPSS">
+          <ol class="clickpath">
+            <li><span class="no">1</span><span><span class="menupath">Analyze ▸ Regression ▸ Linear</span> ▸ Dependent = Oxygen_Consumption ▸ Independents = RunTime, Age, Run_Pulse, Maximum_Pulse.<span class="zh">分析 ▸ 迴歸 ▸ 線性：依變數放 Oxygen_Consumption，自變數放候選變數。</span></span></li>
+            <li><span class="no">2</span><span>Method = <b>Stepwise</b> (or Enter for a fixed model).<span class="zh">方法選「逐步迴歸法 Stepwise」；要固定模型就用 Enter。</span></span></li>
+            <li><span class="no">3</span><span><span class="menupath">Statistics…</span> ▸ tick <b>Collinearity diagnostics</b> (prints VIF) and Confidence intervals.<span class="zh">統計量…勾「共線性診斷」（會印 VIF）與信賴區間。</span></span></li>
+            <li><span class="no">4</span><span><span class="menupath">Plots…</span> ▸ Y = *ZRESID, X = *ZPRED for the residual plot.<span class="zh">圖形…以 *ZRESID 對 *ZPRED 畫殘差圖。</span></span></li>
+          </ol>
+        </div>
+        <div class="tabpane" id="swSAS">
+<pre class="code"><span class="c">* stepwise selection with VIF, 0.05 entry/stay levels;</span>
+<span class="k">proc reg</span> data=fitness;
+  <span class="k">model</span> oxygen_consumption = runtime age weight run_pulse
+        rest_pulse maximum_pulse performance
+        / selection=stepwise slentry=<span class="n">0.05</span> slstay=<span class="n">0.05</span> vif;
+<span class="k">run</span>;
+
+<span class="c">* all-possible regressions ranked by Mallows Cp;</span>
+<span class="k">proc reg</span> data=fitness;
+  <span class="k">model</span> oxygen_consumption = runtime age weight run_pulse
+        rest_pulse maximum_pulse performance
+        / selection=cp best=<span class="n">5</span>;
+<span class="k">run</span>;</pre>
+          <p class="note">selection=forward / backward / stepwise / cp / adjrsq are all available on the MODEL statement. MODEL 敘述可用 forward／backward／stepwise／cp／adjrsq 等選項。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 quiz ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u09.html"><span class="dir">◀ Previous</span>U9 · Simple Linear Regression 簡單線性迴歸</a>
+    <a href="u11.html"><span class="dir">Next ▶</span>U11 · Logistic Regression 羅吉斯迴歸</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- §2 MLR playground ---------- */
+  const MLR = {
+    "000":{eq:"Weight = 158.714", r2:0.0000, ar2:0.0000},
+    "100":{eq:"Weight = −461.257 + 9.214 × height", r2:0.9723, ar2:0.9668},
+    "010":{eq:"Weight = 39.214 + 3.230 × age", r2:0.7224, ar2:0.6668},
+    "001":{eq:"Weight = 127.667 + 54.333 × sex", r2:0.7893, ar2:0.7472},
+    "110":{eq:"Weight = −428.841 + 8.556 × height + 0.320 × age", r2:0.9744, ar2:0.9617},
+    "101":{eq:"Weight = −411.080 + 8.418 × height + 5.930 × sex", r2:0.9745, ar2:0.9617},
+    "011":{eq:"Weight = 66.984 + 1.916 × age + 36.448 × sex", r2:0.9581, ar2:0.9372},
+    "111":{eq:"Weight = −259.339 + 5.659 × height + 0.783 × age + 14.482 × sex", r2:0.9828, ar2:0.9655}
+  };
+  const cbH = document.getElementById("cbH"),
+        cbA = document.getElementById("cbA"),
+        cbS = document.getElementById("cbS");
+  let lastKey = null;
+  function mlrUpdate(){
+    const key = (cbH.checked?"1":"0") + (cbA.checked?"1":"0") + (cbS.checked?"1":"0");
+    const m = MLR[key];
+    const k = key.split("").filter(c=>c==="1").length;
+    document.getElementById("mlrEq").textContent = m.eq + (key==="000" ? "   (intercept-only baseline 只剩截距的基準模型)" : "");
+    document.getElementById("mlrK").textContent  = k;
+    document.getElementById("mlrR2").textContent = m.r2.toFixed(4);
+    document.getElementById("mlrAR2").textContent= m.ar2.toFixed(4);
+    document.getElementById("barR2").style.width  = (m.r2*100) + "%";
+    document.getElementById("barAR2").style.width = (m.ar2*100) + "%";
+    const note = document.getElementById("mlrNote");
+    let msg = "";
+    if(lastKey !== null && lastKey !== key){
+      const prev = MLR[lastKey];
+      const dR2 = m.r2 - prev.r2, dAR2 = m.ar2 - prev.ar2;
+      const arr = v => (v > 0 ? "▲ +" : v < 0 ? "▼ " : "— ") + v.toFixed(4);
+      msg = "vs previous model 與上一個模型相比: R² " + arr(dR2) + " · adj R² " + arr(dAR2) + ". ";
+      if(dR2 >= 0 && dAR2 < 0) msg += "R² rose but adjusted R² fell — the added variable(s) did not pay their way. R² 升、adj R² 跌——新變數沒賺回代價。";
+    }
+    if(key === "110") msg += " Compare with height alone: adj R² .9668 → .9617. 對照只有 height 的模型：adj R² 從 .9668 跌到 .9617。";
+    note.innerHTML = msg || "Tick and untick predictors — R² can only rise as you add, but adj R² can fall. 勾選看看：加變數 R² 只會升，adj R² 卻可能跌。";
+    lastKey = key;
+  }
+  [cbH, cbA, cbS].forEach(cb => cb.addEventListener("change", mlrUpdate));
+  mlrUpdate();
+
+  /* ---------- §2 checkpoint ---------- */
+  initCheckpoint("cp2", {
+    en:"Adding age to the height-only model raises R² (.9723 → .9744) but lowers adjusted R² (.9668 → .9617). For a parsimonious model, should age stay?",
+    zh:"在只有 height 的模型加入 age，R² 上升（.9723 → .9744）但 adjusted R² 下降（.9668 → .9617）。就精簡模型而言，age 該留嗎？",
+    opts:["Yes — R² increased, so the model improved","No — adjusted R² fell, so age did not earn its parameter","Yes — more variables are always safer","Cannot tell without a larger R²"],
+    ans:1,
+    exp_en:"R² rises mechanically with every added variable; the penalized adjusted R² fell, which says age adds less explanatory power than the parameter it costs.",
+    exp_zh:"R² 加變數必升，沒有鑑別力；有懲罰的 adjusted R² 反而下降，代表 age 提供的解釋力抵不過它花掉的參數。"
+  });
+
+  /* ---------- §4 residual picker ---------- */
+  initPicker("#s4 .filebox", "resNote",
+    "Click a residual pattern above to see the diagnosis and the fix. 點上方殘差型態，看診斷與處方。");
+
+  /* ---------- §5 checkpoint ---------- */
+  initCheckpoint("cp5", {
+    en:"For prediction, the lecture's all-possible run offers: p=5 with Cp=4.0004 vs p=6 with Cp=4.2598. Using Mallows' criterion (Cp ≈ p, smallest model), which do you pick?",
+    zh:"預測用途下，講義 all-possible 給出：p=5、Cp=4.0004 與 p=6、Cp=4.2598 兩個候選。依 Mallows 準則（Cp ≈ p 的最小模型），你選哪個？",
+    opts:["p=5, Cp=4.0004 — Cp is closest to p with fewer parameters","p=6, Cp=4.2598 — bigger models predict better","Neither; always use the full model","Whichever has the larger R²"],
+    ans:0,
+    exp_en:"Mallows: choose the fewest-variable model with Cp ≈ p. Here Cp=4.0004 sits nearly on the Cp=p line with only 5 parameters — the lecture's chosen model (R²=.8355).",
+    exp_zh:"Mallows 準則選 Cp 接近 p 的最少變數模型。Cp=4.0004 幾乎落在 Cp=p 線上且只有 5 個參數，正是講義選定的預測模型（R²=.8355）。"
+  });
+
+  /* ---------- §6 tabs ---------- */
+  initTabs("swTabs");
+
+  /* ---------- §7 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"Which statistic in the ANOVA table tests the overall model hypothesis H₀: β₁ = β₂ = … = βₖ = 0? (lecture question 4.04)",
+     zh:"ANOVA 表中哪個統計量檢定整體模型假設 H₀: β₁ = β₂ = … = βₖ = 0？（講義題 4.04）",
+     opts:["F","t","Chi-square","R²"],
+     ans:0,
+     exp_en:"The overall F test asks whether the model as a whole beats the intercept-only baseline; individual t tests then examine each slope.",
+     exp_zh:"整體 F 檢定問的是模型是否勝過只有截距的基準模型；之後才由各斜率的 t 檢定看個別變數。"},
+    {en:"Oxygen_Consumption is regressed on RunTime, Age, Run_Pulse and Maximum_Pulse. The parameter estimate for Age is −2.78. This means… (lecture question 4.05)",
+     zh:"以 RunTime、Age、Run_Pulse、Maximum_Pulse 迴歸 Oxygen_Consumption，Age 的參數估計為 −2.78。意思是……（講義題 4.05）",
+     opts:["Older subjects always consume exactly 2.78 less oxygen","Predicted oxygen consumption falls by 2.78 for each additional year of age, holding the other variables constant","Age explains 2.78% of the variance","Age is not a significant predictor"],
+     ans:1,
+     exp_en:"An MLR coefficient is the predicted change in Y per one-unit rise in that X with all other predictors held fixed.",
+     exp_zh:"MLR 係數＝其他變數固定下，該 X 每增一單位時 Y 的預測改變量：每老一歲，預測氧耗量少 2.78。"},
+    {en:"When a predictor is added to a regression model, which quantity can NEVER decrease? (lecture question 4.06)",
+     zh:"在迴歸模型中加入一個變數時，哪個量「絕不會」下降？（講義題 4.06）",
+     opts:["R²","Adjusted R²","Mallows' Cp","The overall F statistic"],
+     ans:0,
+     exp_en:"R² is guaranteed non-decreasing as variables are added — which is exactly why it cannot be used to compare models of different sizes.",
+     exp_zh:"R² 加變數只增不減——這正是它不能用來比較不同大小模型的原因。"},
+    {en:"True or False: running Forward, Backward, and Stepwise selection with the SAME significance level guarantees the SAME final model. (lecture question 4.07)",
+     zh:"是非題：Forward、Backward、Stepwise 用「相同」顯著水準執行，保證得到「相同」的最終模型。（講義題 4.07）",
+     opts:["True","False"],
+     ans:1,
+     exp_en:"False — at α = 0.05 on the fitness data, Forward kept RunTime only while Backward kept RunTime, Run_Pulse and Maximum_Pulse. The methods take different paths through model space.",
+     exp_zh:"False——體適能資料在 α = 0.05 下，Forward 只留 RunTime，Backward 卻留 RunTime、Run_Pulse、Maximum_Pulse。三種方法走的路徑不同。"},
+    {en:"A predictor's VIF comes back at 14.2. Standard interpretation?",
+     zh:"某變數的 VIF 算出來是 14.2。標準判讀是？",
+     opts:["Excellent — high VIF means high explanatory power","Serious multicollinearity: VIF > 10 — consider dropping or combining predictors","Heteroscedasticity — transform Y","The residuals are non-normal"],
+     ans:1,
+     exp_en:"VIF measures how much a coefficient's variance is inflated by correlation among predictors; the common rule of thumb flags VIF > 10.",
+     exp_zh:"VIF 衡量係數變異數因自變數間相關而膨脹的倍數；經驗法則 VIF > 10 即嚴重共線性，考慮刪除或合併變數。"},
+    {en:"You want to put a 3-category age variable (Age&lt;18 / 18–64 / ≥65) into a regression, with Age&lt;18 as reference. How many dummy variables do you create?",
+     zh:"要把三分類年齡變數（Age&lt;18／18–64／≥65）放進迴歸，以 Age&lt;18 為參照組。需要建立幾個虛擬變數？",
+     opts:["1","2","3","0 — categorical variables enter directly"],
+     ans:1,
+     exp_en:"m categories need m − 1 dummies: d₁ marks 18–64 and d₂ marks ≥65; the reference (Age&lt;18) is the all-zero row that every coefficient is compared against.",
+     exp_zh:"m 類需要 m − 1 個虛擬變數：d₁ 代表 18–64、d₂ 代表 ≥65；參照組 Age&lt;18 是全 0 那列，所有係數都與它相比。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

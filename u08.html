@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U8 · Correlation｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 Finches</a>
+      <a href="#s2">2 Pearson r</a>
+      <a href="#s3">3 Strength</a>
+      <a href="#s4">4 Spearman</a>
+      <a href="#s5">5 Anscombe</a>
+      <a href="#s6">6 Causation</a>
+      <a href="#s7">7 Software</a>
+      <a href="#s8">8 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 8 · Module B 雙變數分析 Bivariate Analysis</div>
+    <h1>Correlation: Measuring Relationships</h1>
+    <p class="h1-zh">相關分析：量化兩變數的關係</p>
+    <div class="bi">
+      <p class="en lead">On a Galápagos island, ornithologist Dr. Jackson measures the beak depth of 20 parent medium ground finches and, years later, of their grown offspring. Do parents with deeper beaks tend to raise offspring with deeper beaks — is beak size <em>inherited</em>? A t test compares means; it can't answer this. You need a number that captures whether two continuous variables <b>move together</b>, in what direction, and how strongly. That number is the <b>correlation coefficient</b>.</p>
+      <p class="zh">在加拉巴哥群島，鳥類學家 Jackson 博士量了 20 對達爾文中地雀親代的喙深，多年後又量了牠們長成的子代。喙深較深的親代，是否傾向養出喙深較深的子代——喙的尺寸會「遺傳」嗎？t 檢定比較的是平均數，回答不了這個問題。你需要一個數字，來描述兩個連續變數是否「一起變動」、往哪個方向、以及有多強。這個數字就是「相關係數」。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">Pearson r 皮爾森相關</span>
+      <span class="chip">Spearman ρ 等級相關</span>
+      <span class="chip">Strength grading 強度分級</span>
+      <span class="chip">Anscombe's Quartet</span>
+      <span class="chip">Correlation ≠ Causation</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 10 Correlation slides (Ch.10)</b> · Data: <b>finch.csv (n=20)</b> | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 finches ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>Darwin's Finches: Is Beak Size Inherited?</h2><p class="h2-zh">達爾文地雀：喙深會遺傳嗎？</p></div></div>
+    <div class="bi">
+      <p class="en">The research question fixes two continuous variables: <b>parent beak depth</b> (X) and <b>offspring beak depth</b> (Y), both in millimetres, for the same 20 families. The hypotheses are about the <em>population</em> correlation ρ (rho): H<sub>0</sub>: ρ = 0 (no linear relationship) vs H<sub>1</sub>: ρ ≠ 0. Before computing anything, <b>always plot the data first</b> — the scatter plot shows the shape a single number can hide.</p>
+      <p class="zh">研究問題鎖定兩個連續變數：親代喙深（X）與子代喙深（Y），單位皆為毫米，同樣的 20 個家庭。假設是關於「母體」相關 ρ：H₀: ρ = 0（無線性關係）對 H₁: ρ ≠ 0（有關係）。在算任何數字之前，一定要先畫散布圖——圖能顯示單一數字藏起來的形狀。</p>
+    </div>
+    <div class="widget">
+      <div class="sim-head"><span class="sim-title">finch.csv — parent × offspring beak depth (mm), n = 20 講義重建資料</span></div>
+      <div id="finchPlot" style="display:flex;justify-content:center;padding:8px 0"></div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">Pearson r</span><br><span class="rc-v" id="fr">—</span></div>
+        <div class="result-cell"><span class="rc-l">t (df=18)</span><br><span class="rc-v" id="ft">—</span></div>
+        <div class="result-cell"><span class="rc-l">p (two-tail)</span><br><span class="rc-v" id="fp">—</span></div>
+        <div class="result-cell"><span class="rc-l">direction 方向</span><br><span class="rc-v" id="fd">—</span></div>
+      </div>
+      <p class="note">The cloud slopes upward: deeper-beaked parents tend to have deeper-beaked offspring. r = 0.70, t(18) = 4.17, p &lt; .001 — reject H<sub>0</sub>, a real positive relationship. 點雲往右上斜：喙深的親代傾向有喙深的子代。r = 0.70、t(18) = 4.17、p &lt; .001，拒絕 H₀，確有正向關係。</p>
+    </div>
+    <div class="callout info"><span class="mark">Rule</span><span>Correlation quantifies a relationship but <b>cannot predict an actual value</b> and <b>cannot prove causation</b>. To predict offspring beak size in millimetres from the parent's, you need <a href="u09.html">linear regression (Unit 9)</a>.<span class="zh">相關量化關係，但「不能預測實際數值」，也「不能證明因果」。若要從親代喙深預測子代的實際毫米數，需要<a href="u09.html">線性迴歸（單元 9）</a>。</span></span></div>
+  </section>
+
+  <!-- ============ 2 pearson ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>Pearson's r: The Coefficient Itself</h2><p class="h2-zh">皮爾森 r：係數本身</p></div></div>
+    <div class="bi">
+      <p class="en">Pearson's <em>product-moment</em> correlation r is the covariance of X and Y divided by the product of their standard deviations — a standardized covariance that always lands in <b>[−1, +1]</b>. The <em>sign</em> is the direction; the <em>magnitude</em> is the strength. These are two independent properties.</p>
+      <p class="zh">皮爾森「積差」相關 r，是 X 與 Y 的共變異數除以兩者標準差的乘積——一個被標準化的共變異數，永遠落在 <b>[−1, +1]</b>。「正負號」是方向、「絕對值大小」是強度。這是兩個獨立的性質。</p>
+    </div>
+    <div class="card" style="max-width:600px">
+      <h4>Formula 公式</h4>
+      <p style="font-size:1.2rem;text-align:center;margin:8px 0"><i>r</i> = cov(X, Y) ⁄ ( s<sub>X</sub> · s<sub>Y</sub> ) = Σ(xᵢ−x̄)(yᵢ−ȳ) ⁄ √[ Σ(xᵢ−x̄)² · Σ(yᵢ−ȳ)² ]</p>
+      <ul>
+        <li>r = +1 perfect positive 完全正相關　·　r = −1 perfect negative 完全負相關</li>
+        <li>r = 0 no <em>linear</em> relationship 無「線性」關係（可能仍有非線性關係！）</li>
+        <li>Significance test: t = r·√(n−2) ⁄ √(1−r²), df = n − 2　顯著性檢定</li>
+      </ul>
+    </div>
+
+    <h3>Flagship: Guess the r <span class="zh">旗艦互動：猜猜看 r 是多少</span></h3>
+    <div class="bi">
+      <p class="en">Training your eye is the whole point of §1's "plot first" rule. Press <b>New plot</b> for a fresh scatter, then pick the r that generated it. Answer revealed instantly; a correct streak builds up.</p>
+      <p class="zh">§1 說「先畫圖」，練的就是這雙眼睛。按「新圖」產生一張新散布圖，然後從四個選項猜出是哪個 r 畫出來的。答案立刻揭曉，連對會累積連勝數。</p>
+    </div>
+    <div class="widget">
+      <div class="widget-row">
+        <button class="btn primary" id="grNew">New plot 新圖</button>
+        <span class="rc-l">Streak 連勝：</span><span class="rc-v" id="grStreak" style="font-size:1.1rem">0</span>
+        <span class="rc-l" style="margin-left:auto">Best 最佳：</span><span class="rc-v" id="grBest" style="font-size:1.1rem">0</span>
+      </div>
+      <div id="grPlot" style="display:flex;justify-content:center;padding:8px 0"></div>
+      <div class="widget-row" id="grOpts" style="justify-content:center;gap:12px"></div>
+      <div id="grMsg" class="sim-msg" style="margin-top:10px;min-height:24px"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3 strength ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>How Strong Is "Strong"? Two Conventions</h2><p class="h2-zh">多強才算「強」？兩套慣例</p></div></div>
+    <div class="bi">
+      <p class="en">There is no universal cutoff — different fields grade |r| differently. The slides give two common tables. Pick the one your discipline uses and state it explicitly in your write-up.</p>
+      <p class="zh">沒有放諸四海的分界——不同領域對 |r| 的分級不同。講義給了兩套常見標準。選你領域慣用的那套，並在報告中明講你用的是哪一套。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>Convention A（Cohen 式）</h4>
+        <div class="tbl-wrap"><table class="dtable">
+          <tr><th>|r|</th><th>strength 強度</th></tr>
+          <tr><td>0.1 – 0.3</td><td>Small 小</td></tr>
+          <tr><td>0.3 – 0.5</td><td>Medium 中</td></tr>
+          <tr><td>0.5 – 1.0</td><td>Large 大</td></tr>
+        </table></div>
+      </div>
+      <div class="card"><h4>Convention B（五級式）</h4>
+        <div class="tbl-wrap"><table class="dtable">
+          <tr><th>|r|</th><th>strength 強度</th></tr>
+          <tr><td>0.00 – 0.19</td><td>Very weak 非常弱</td></tr>
+          <tr><td>0.20 – 0.39</td><td>Weak 弱</td></tr>
+          <tr><td>0.40 – 0.59</td><td>Moderate 中等</td></tr>
+          <tr><td>0.60 – 0.79</td><td>Strong 強</td></tr>
+          <tr><td>0.80 – 1.00</td><td>Very strong 非常強</td></tr>
+        </table></div>
+      </div>
+    </div>
+    <div class="callout"><span class="mark">Watch</span><span>Keep the two jobs separate: <b>p decides whether a relationship exists</b> (is ρ ≠ 0?); <b>r decides how strong it is</b>. A tiny p with a large n can accompany a trivially small r — p is <em>not</em> a strength measure, and sample size inflates it. Report both.<span class="zh">兩件事別混：<b>p 判「有沒有」關係</b>（ρ 是不是 ≠ 0？）；<b>r 判「有多強」</b>。大樣本時 p 可以很小卻搭配一個小到沒意義的 r——p「不是」強度指標，而且樣本數會膨脹它。兩個都要報告。</span></span></div>
+    <div id="cp3"></div>
+  </section>
+
+  <!-- ============ 4 spearman ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>Spearman's ρ: The Robust Rank Version</h2><p class="h2-zh">斯皮爾曼 ρ：穩健的等級版本</p></div></div>
+    <div class="bi">
+      <p class="en">Pearson assumes both variables are continuous, roughly normal, linear, and outlier-free. When those break — ordinal data, non-normality, a wild outlier, or a curved-but-monotonic relationship — use <b>Spearman's ρ</b>: convert each column to <em>ranks</em>, then run Pearson on the ranks. It measures whether the relationship is <em>monotonic</em> (consistently increasing or decreasing), and it is far more robust to outliers.</p>
+      <p class="zh">Pearson 假設兩變數皆連續、近似常態、線性、無離群值。當這些不成立時——次序資料、非常態、一顆脫序的離群值、或彎曲但單調的關係——改用「斯皮爾曼 ρ」：把每一欄換成「等級（rank）」，再對等級跑 Pearson。它衡量關係是否「單調」（一路增或一路減），而且對離群值穩健得多。</p>
+    </div>
+    <div class="widget">
+      <div class="sim-head">
+        <span class="sim-title">Robustness demo — add one outlier 穩健性示範：加一顆離群值</span>
+        <div class="sim-ctrl">
+          <button class="btn primary" id="olAdd">Add outlier (14, 6.5) 加入離群值</button>
+          <button class="btn" id="olReset">↺ Reset</button>
+        </div>
+      </div>
+      <div id="olPlot" style="display:flex;justify-content:center;padding:8px 0"></div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">n</span><br><span class="rc-v" id="olN">20</span></div>
+        <div class="result-cell"><span class="rc-l">Pearson r</span><br><span class="rc-v" id="olPear">—</span></div>
+        <div class="result-cell"><span class="rc-l">Spearman ρ</span><br><span class="rc-v" id="olSpear">—</span></div>
+      </div>
+      <p class="note" id="olNote">Clean data: Pearson and Spearman roughly agree (both ≈ 0.7). Press the button to inject one point far off the trend. 乾淨資料時兩者接近（皆約 0.7）。按按鈕注入一顆遠離趨勢的點。</p>
+    </div>
+    <div class="callout info"><span class="mark">Table 10.1</span><span><b>Pearson</b> = parametric, needs linear + bivariate normal + continuous data. <b>Spearman</b> = nonparametric, needs only a monotonic relationship, works on ordinal / interval / ratio data, no distribution assumption. Non-monotonic (e.g. U-shaped)? Neither rank nor Pearson r is meaningful.<span class="zh"><b>Pearson</b>＝參數式，需線性＋雙變數常態＋連續資料。<b>Spearman</b>＝無母數，只需單調關係，可用於次序／等距／等比資料，不需分布假設。若非單調（如 U 形）？等級與 Pearson r 都失去意義。</span></span></div>
+  </section>
+
+  <!-- ============ 5 anscombe ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>Anscombe's Quartet: Why You Plot First</h2><p class="h2-zh">安斯庫姆四重奏：為何一定先畫圖</p></div></div>
+    <div class="bi">
+      <p class="en">In 1973 statistician Francis Anscombe built four datasets that share <em>almost identical</em> summary statistics — same means, same variances, same correlation r ≈ 0.816, same regression line — yet look completely different. Click through them. Only the picture tells you which one you can trust a correlation on.</p>
+      <p class="zh">1973 年統計學家 Anscombe 造了四組資料，它們的摘要統計「幾乎完全一樣」——相同平均數、相同變異數、相同相關 r ≈ 0.816、相同迴歸線——但長相天差地遠。點過四組看看。只有圖能告訴你，哪一組的相關係數才可信。</p>
+    </div>
+    <div class="widget">
+      <div class="widget-row" id="ansTabs" style="gap:8px">
+        <button class="btn primary" data-set="0">Set I</button>
+        <button class="btn" data-set="1">Set II</button>
+        <button class="btn" data-set="2">Set III</button>
+        <button class="btn" data-set="3">Set IV</button>
+      </div>
+      <div id="ansPlot" style="display:flex;justify-content:center;padding:8px 0"></div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">mean x̄</span><br><span class="rc-v" id="ansMx">—</span></div>
+        <div class="result-cell"><span class="rc-l">mean ȳ</span><br><span class="rc-v" id="ansMy">—</span></div>
+        <div class="result-cell"><span class="rc-l">Pearson r</span><br><span class="rc-v" id="ansR">—</span></div>
+      </div>
+      <p class="note" id="ansNote"></p>
+    </div>
+    <div class="callout"><span class="mark">Lesson</span><span>Set I is an honest linear cloud. Set II is a clean <em>curve</em> (r is meaningless). Set III is a perfect line ruined by <em>one outlier</em>. Set IV is a vertical stack whose r is created entirely by <em>a single high-leverage point</em>. Same r = 0.816, four different stories. See the picture before you trust the number.<span class="zh">第 I 組是誠實的線性點雲；第 II 組是漂亮的「曲線」（r 沒意義）；第 III 組本是完美直線卻被「一顆離群值」毀掉；第 IV 組是垂直堆疊，r 完全由「單一高槓桿點」造出來。同樣 r = 0.816，四個完全不同的故事。信數字前，先看圖。</span></span></div>
+  </section>
+
+  <!-- ============ 6 causation ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Correlation ≠ Causation</h2><p class="h2-zh">相關不等於因果</p></div></div>
+    <div class="bi">
+      <p class="en">Across summer months, ice-cream sales and drowning deaths rise and fall together — a strong positive correlation. Does buying ice cream drown people? No. A hidden <b>confounding variable</b> — hot weather — drives both: heat boosts ice-cream sales <em>and</em> sends more people swimming. Correlation only says two things move together; it never tells you <em>why</em>.</p>
+      <p class="zh">整個夏天，冰淇淋銷量與溺水死亡數一起漲落——強烈正相關。難道吃冰淇淋會淹死人？當然不是。一個隱藏的「混淆變數」——炎熱天氣——同時推動兩者：高溫既催高冰淇淋銷量，「也」讓更多人去游泳。相關只說兩件事一起動，從不告訴你「為什麼」。</p>
+    </div>
+    <div class="callout"><span class="mark">Trap</span><span>A significant r is <em>necessary but not sufficient</em> for causation. Before claiming X causes Y, rule out: (1) reverse causation (Y → X), (2) a confounder driving both, (3) coincidence. Only a controlled experiment or careful causal design earns the word "causes."<span class="zh">顯著的 r 對因果是「必要但不充分」。宣稱 X 導致 Y 之前，先排除：(1) 反向因果（Y → X）、(2) 同時驅動兩者的混淆變數、(3) 純屬巧合。只有對照實驗或嚴謹的因果設計，才配得上「導致」二字。</span></span></div>
+    <div class="callout good"><span class="mark">Finches</span><span>Even the finch result (r = 0.70, p &lt; .001) does not by itself prove <em>genetic</em> inheritance — shared environment (both generations on the same island, same food supply) is a confounder. Establishing heritability needs controlled breeding designs, not correlation alone.<span class="zh">連地雀的結果（r = 0.70, p &lt; .001）本身也不能證明是「基因」遺傳——共享環境（兩代同島、同食物來源）就是混淆變數。要確立遺傳率，需要對照育種設計，不能只靠相關。</span></span></div>
+  </section>
+
+  <!-- ============ 7 software ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Run It: R · SPSS · SAS</h2><p class="h2-zh">三工具實作對照</p></div></div>
+    <div class="bi">
+      <p class="en">Same correlation, three tools. All three print the coefficient and its p-value for both Pearson and Spearman. The slides use SAS; here is the full Rosetta stone.</p>
+      <p class="zh">同樣的相關分析、三種工具。三者都會印出 Pearson 與 Spearman 的係數及其 p 值。講義以 SAS 為主，這裡給你完整的三語對照。</p>
+    </div>
+    <div id="swTabs">
+      <div class="tabs">
+        <button class="tab sel" data-pane="swR">R</button>
+        <button class="tab" data-pane="swSPSS">SPSS</button>
+        <button class="tab" data-pane="swSAS">SAS</button>
+      </div>
+      <div class="tabpanes">
+        <div class="tabpane sel" id="swR">
+<pre class="code"><span class="c"># finch: parent vs offspring beak depth</span>
+f <span class="k">&lt;-</span> read.csv(<span class="s">"finch.csv"</span>)
+
+<span class="c"># Pearson: coefficient + t test + p-value</span>
+cor(f$parent, f$offspring, method = <span class="s">"pearson"</span>)
+cor.test(f$parent, f$offspring, method = <span class="s">"pearson"</span>)
+
+<span class="c"># Spearman: rank-based, robust to outliers</span>
+cor.test(f$parent, f$offspring, method = <span class="s">"spearman"</span>)
+
+<span class="c"># always plot first!</span>
+plot(f$parent, f$offspring)</pre>
+          <p class="note">Default method is <code class="inline">"pearson"</code>; switch to <code class="inline">"spearman"</code> for the rank version. 預設是 Pearson，改成 spearman 就是等級版。</p>
+        </div>
+        <div class="tabpane" id="swSPSS">
+          <ol class="clickpath">
+            <li><span class="no">1</span><span><span class="menupath">Analyze ▸ Correlate ▸ Bivariate</span>. Move <b>parent</b> and <b>offspring</b> into the Variables box.<span class="zh">分析 ▸ 相關 ▸ 雙變數，把 parent、offspring 放入變數框。</span></span></li>
+            <li><span class="no">2</span><span>Correlation Coefficients: tick <b>Pearson</b> and/or <b>Spearman</b>. Keep <b>Two-tailed</b> and <b>Flag significant correlations</b>.<span class="zh">相關係數：勾選 Pearson 及／或 Spearman，維持雙尾、標記顯著相關。</span></span></li>
+            <li><span class="no">3</span><span>Read the matrix: each cell gives the coefficient and Sig. (2-tailed) p-value. <b>Plot a scatter first</b> via Graphs ▸ Chart Builder.<span class="zh">讀矩陣：每格給係數與雙尾 p 值。先用 圖形 ▸ 圖表建立器 畫散布圖。</span></span></li>
+          </ol>
+        </div>
+        <div class="tabpane" id="swSAS">
+<pre class="code"><span class="c">* PROC CORR prints Pearson + Spearman + scatter;</span>
+<span class="k">proc corr</span> data=finch <span class="k">pearson spearman</span>
+     plots=scatter(nvar=all);
+  <span class="k">var</span> parent offspring;
+<span class="k">run</span>;</pre>
+          <p class="note">One <code class="inline">PROC CORR</code> call requests both coefficients and the scatter plot. 一次 PROC CORR 同時要兩種係數與散布圖。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 quiz ============ -->
+  <section class="unit" id="s8">
+    <div class="sec-label"><span class="sec-num">§8</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 6</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u07.html"><span class="dir">◀ Previous</span>U7 · ANOVA 變異數分析</a>
+    <a href="u09.html"><span class="dir">Next ▶</span>U9 · Simple Linear Regression 簡單線性迴歸</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- shared scatter-plot helper ---------- */
+  function scatterSVG(xs, ys, opt){
+    opt = opt || {};
+    const W = opt.w || 380, H = opt.h || 300, pad = 40;
+    let xmin = opt.xmin, xmax = opt.xmax, ymin = opt.ymin, ymax = opt.ymax;
+    if(xmin===undefined){ xmin = Math.min(...xs); xmax = Math.max(...xs); }
+    if(ymin===undefined){ ymin = Math.min(...ys); ymax = Math.max(...ys); }
+    const px = xmin===xmax?1:(xmax-xmin), py = ymin===ymax?1:(ymax-ymin);
+    xmin -= px*0.08; xmax += px*0.08; ymin -= py*0.08; ymax += py*0.08;
+    const SX = v => pad + (v-xmin)/(xmax-xmin)*(W-pad-14);
+    const SY = v => (H-pad) - (v-ymin)/(ymax-ymin)*(H-pad-14);
+    let s = '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">';
+    // axes
+    s += '<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-8)+'" y2="'+(H-pad)+'" stroke="var(--line)" stroke-width="1.5"/>';
+    s += '<line x1="'+pad+'" y1="14" x2="'+pad+'" y2="'+(H-pad)+'" stroke="var(--line)" stroke-width="1.5"/>';
+    // optional regression line
+    if(opt.line){
+      const b1 = opt.line.b1, b0 = opt.line.b0;
+      const x0 = xmin, x1 = xmax;
+      s += '<line x1="'+SX(x0)+'" y1="'+SY(b0+b1*x0)+'" x2="'+SX(x1)+'" y2="'+SY(b0+b1*x1)+'" stroke="var(--accent)" stroke-width="2" opacity="0.7"/>';
+    }
+    // points
+    for(let i=0;i<xs.length;i++){
+      const hot = opt.hotIdx!==undefined && i===opt.hotIdx;
+      s += '<circle cx="'+SX(xs[i])+'" cy="'+SY(ys[i])+'" r="'+(hot?6:4.5)+'" fill="'+(hot?'var(--warn)':'var(--accent)')+'" opacity="'+(hot?1:0.72)+'"'+(hot?' stroke="var(--warn)" stroke-width="2"':'')+'/>';
+    }
+    // labels
+    if(opt.xlab) s += '<text x="'+((pad+W-8)/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+opt.xlab+'</text>';
+    if(opt.ylab) s += '<text x="14" y="'+((14+H-pad)/2)+'" text-anchor="middle" font-size="12" fill="var(--muted)" transform="rotate(-90 14 '+((14+H-pad)/2)+')">'+opt.ylab+'</text>';
+    s += '</svg>';
+    return s;
+  }
+
+  /* ---------- rank helper for Spearman ---------- */
+  function ranks(a){
+    const idx = a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]);
+    const r = new Array(a.length);
+    let i=0;
+    while(i<idx.length){
+      let j=i;
+      while(j+1<idx.length && idx[j+1][0]===idx[i][0]) j++;
+      const avg = (i+j)/2 + 1; // average rank (1-based)
+      for(let k=i;k<=j;k++) r[idx[k][1]] = avg;
+      i = j+1;
+    }
+    return r;
+  }
+  function spearman(x,y){ return pearsonR(ranks(x), ranks(y)); }
+
+  /* ---------- finch data ---------- */
+  const FINCH = [[9.91,9.68],[8.77,8.18],[9.41,9.52],[8.61,8.6],[9.45,9.45],[8.69,9.15],[9.75,10.06],[9.18,9.43],[8.45,8.79],[9.63,10.3],[9.79,8.83],[8.4,8.91],[9.9,10.56],[9.81,9.61],[8.2,9.1],[8.29,8.67],[9.81,9.72],[9.14,9.09],[8.75,9.67],[11.14,10.16]];
+  const FpX = FINCH.map(d=>d[0]), FpY = FINCH.map(d=>d[1]);
+
+  /* ---------- §1 finch scatter ---------- */
+  (function(){
+    const r = pearsonR(FpX, FpY);
+    const n = FpX.length, t = r*Math.sqrt(n-2)/Math.sqrt(1-r*r), p = pFromT(t, n-2);
+    document.getElementById("finchPlot").innerHTML = scatterSVG(FpX, FpY,
+      {xmin:8, xmax:11.4, ymin:8, ymax:11, xlab:"parent beak depth (mm) 親代喙深", ylab:"offspring 子代", line:{b1:0.5878,b0:3.935}});
+    document.getElementById("fr").textContent = fmt(r,3);
+    document.getElementById("ft").textContent = fmt(t,3);
+    document.getElementById("fp").innerHTML   = fmtP(p);
+    document.getElementById("fd").textContent = "positive 正向";
+  })();
+
+  /* ---------- §2 guess-r game ---------- */
+  (function(){
+    let streak = 0, best = 0, answer = null, locked = false;
+    const plot = document.getElementById("grPlot");
+    const optsBox = document.getElementById("grOpts");
+    const msg = document.getElementById("grMsg");
+    // standard-normal-ish generator via sum of uniforms
+    function rnd(){ let s=0; for(let k=0;k<6;k++) s+=Math.random(); return (s-3)/Math.sqrt(0.5); }
+    function makeXY(r, n){
+      const x = [], y = [];
+      for(let i=0;i<n;i++){ const xi = rnd(); x.push(xi); y.push(r*xi + Math.sqrt(1-r*r)*rnd()); }
+      return {x,y};
+    }
+    function newPlot(){
+      locked = false; msg.innerHTML = "";
+      // pick target r from a spread of values, keep |r| away from 0 sometimes negative
+      const pool = [-0.9,-0.7,-0.5,-0.3,0.1,0.3,0.5,0.7,0.85,0.95];
+      answer = pool[Math.floor(Math.random()*pool.length)];
+      const d = makeXY(answer, 40);
+      plot.innerHTML = scatterSVG(d.x, d.y, {w:360,h:280,xlab:"X",ylab:"Y"});
+      // build 4 options incl. the answer
+      const set = new Set([answer]);
+      while(set.size<4){ set.add(pool[Math.floor(Math.random()*pool.length)]); }
+      const opts = [...set].sort((a,b)=>a-b);
+      optsBox.innerHTML = "";
+      opts.forEach(v=>{
+        const b = document.createElement("button");
+        b.className = "btn"; b.textContent = "r = "+fmt(v,2);
+        b.addEventListener("click", ()=>{
+          if(locked) return; locked = true;
+          if(Math.abs(v-answer)<1e-9){
+            streak++; best = Math.max(best,streak);
+            b.classList.add("primary");
+            msg.innerHTML = "<b>Correct!</b> That plot really was r = "+fmt(answer,2)+". 答對了！這張圖就是 r = "+fmt(answer,2)+"。";
+          } else {
+            streak = 0;
+            b.style.borderColor = "var(--warn)";
+            msg.innerHTML = "<b>Not quite.</b> The true value was <b>r = "+fmt(answer,2)+"</b>. 差一點，正確答案是 r = "+fmt(answer,2)+"。";
+          }
+          document.getElementById("grStreak").textContent = streak;
+          document.getElementById("grBest").textContent = best;
+          [...optsBox.children].forEach(c=>{ if(Math.abs((+c.textContent.split("=")[1])-answer)<1e-9) c.classList.add("primary"); c.disabled = true; });
+        });
+        optsBox.appendChild(b);
+      });
+    }
+    document.getElementById("grNew").addEventListener("click", newPlot);
+    newPlot();
+  })();
+
+  /* ---------- §3 checkpoint ---------- */
+  initCheckpoint("cp3", {
+    en:"Study 1: r = 0.62, n = 15, p = .014. Study 2: r = 0.11, n = 9000, p < .001. Which relationship is STRONGER?",
+    zh:"研究一：r = 0.62、n = 15、p = .014。研究二：r = 0.11、n = 9000、p < .001。哪一個關係「較強」？",
+    opts:["Study 1 — larger r","Study 2 — smaller p","They are equally strong","Cannot compare"],
+    ans:0,
+    exp_en:"Strength is read from r, not p. Study 1's r = 0.62 is far stronger; Study 2's tiny p only reflects its huge sample size, while r = 0.11 is trivially weak.",
+    exp_zh:"強度看 r 不看 p。研究一 r = 0.62 強得多；研究二超小的 p 只是反映巨大樣本數，r = 0.11 弱到沒意義。"
+  });
+
+  /* ---------- §4 outlier robustness demo ---------- */
+  (function(){
+    function render(withOutlier){
+      const x = FpX.slice(), y = FpY.slice();
+      let hot;
+      if(withOutlier){ x.push(14); y.push(6.5); hot = x.length-1; }
+      const pear = pearsonR(x,y), spear = spearman(x,y);
+      document.getElementById("olPlot").innerHTML = scatterSVG(x, y,
+        {xmin:8, xmax:14.5, ymin:6, ymax:11, xlab:"parent 親代", ylab:"offspring 子代", hotIdx:hot});
+      document.getElementById("olN").textContent = x.length;
+      document.getElementById("olPear").textContent = fmt(pear,3);
+      document.getElementById("olSpear").textContent = fmt(spear,3);
+      document.getElementById("olNote").innerHTML = withOutlier
+        ? "One outlier crashes Pearson r from 0.70 to "+fmt(pear,2)+", but Spearman ρ barely moves ("+fmt(spear,2)+") — ranks don't care how far the point is, only its order. 一顆離群值把 Pearson r 從 0.70 拉垮到 "+fmt(pear,2)+"，但 Spearman ρ 幾乎不動（"+fmt(spear,2)+"）——等級只看順序、不管距離多遠。"
+        : "Clean data: Pearson and Spearman roughly agree (both ≈ 0.7). Press the button to inject one point far off the trend. 乾淨資料時兩者接近（皆約 0.7）。按按鈕注入一顆遠離趨勢的點。";
+    }
+    document.getElementById("olAdd").addEventListener("click", ()=>render(true));
+    document.getElementById("olReset").addEventListener("click", ()=>render(false));
+    render(false);
+  })();
+
+  /* ---------- §5 Anscombe's quartet ---------- */
+  (function(){
+    const x123 = [10,8,13,9,11,14,6,4,12,7,5];
+    const SETS = [
+      {x:x123, y:[8.04,6.95,7.58,8.81,8.33,9.96,7.24,4.26,10.84,4.82,5.68], note:"Set I — an honest, roughly linear cloud. Here r = 0.816 is trustworthy. 第 I 組：誠實的近似線性點雲，這裡 r = 0.816 可信。"},
+      {x:x123, y:[9.14,8.14,8.74,8.77,9.26,8.10,6.13,3.10,9.13,7.26,4.74], note:"Set II — a smooth CURVE. The relationship is real but NOT linear, so Pearson r is misleading. 第 II 組：平滑曲線。關係真實但非線性，Pearson r 會誤導。"},
+      {x:x123, y:[7.46,6.77,12.74,7.11,7.81,8.84,6.08,5.39,8.15,6.42,5.73], note:"Set III — a perfect line ruined by ONE outlier that drags r down and tilts the fit. 第 III 組：完美直線被「一顆離群值」拉低 r 並歪掉迴歸線。"},
+      {x:[8,8,8,8,8,8,8,19,8,8,8], y:[6.58,5.76,7.71,8.84,8.47,7.04,5.25,12.50,5.56,7.91,6.89], note:"Set IV — a vertical stack; the correlation is manufactured entirely by ONE high-leverage point. 第 IV 組：垂直堆疊，相關完全由「單一高槓桿點」製造。"}
+    ];
+    const tabs = document.getElementById("ansTabs");
+    function show(k){
+      const S = SETS[k];
+      // regression line
+      const mx = mean(S.x), my = mean(S.y);
+      let sxy=0,sxx=0; for(let i=0;i<S.x.length;i++){ sxy+=(S.x[i]-mx)*(S.y[i]-my); sxx+=(S.x[i]-mx)**2; }
+      const b1 = sxy/sxx, b0 = my - b1*mx;
+      document.getElementById("ansPlot").innerHTML = scatterSVG(S.x, S.y,
+        {w:400,h:300,xmin:2,xmax:20,ymin:2,ymax:14,xlab:"X",ylab:"Y",line:{b1,b0}});
+      document.getElementById("ansMx").textContent = fmt(mx,2);
+      document.getElementById("ansMy").textContent = fmt(my,2);
+      document.getElementById("ansR").textContent = fmt(pearsonR(S.x,S.y),3);
+      document.getElementById("ansNote").textContent = S.note;
+      [...tabs.children].forEach((b,i)=>b.classList.toggle("primary", i===k));
+    }
+    [...tabs.children].forEach((b,i)=>b.addEventListener("click", ()=>show(i)));
+    show(0);
+  })();
+
+  /* ---------- §7 tabs ---------- */
+  initTabs("swTabs");
+
+  /* ---------- §8 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"A study finds a correlation of r = 0.55 between a US university's tuition and its graduation rate. What does this mean? (lecture question 4.01)",
+     zh:"研究發現美國大學「學費」與「畢業率」的相關為 r = 0.55。這代表什麼？（講義題 4.01）",
+     opts:["Raising tuition will raise graduation rates","High graduation is expensive, pushing tuition up","Wealthier students, who pay more, graduate more often","None of the above"],
+     ans:3,
+     exp_en:"Correlation cannot establish causation. Each of (a)–(c) asserts a specific causal story the correlation alone cannot support — the answer is 'none of the above'.",
+     exp_zh:"相關無法確立因果。(a)–(c) 各自主張一個相關本身無法支持的因果故事，正解是「以上皆非」。"},
+    {en:"Pearson's r = 0. Which statement is guaranteed?",
+     zh:"Pearson r = 0，下列何者一定成立？",
+     opts:["X and Y are independent","There is no LINEAR relationship between X and Y","There is no relationship of any kind","The scatter plot is a flat horizontal line"],
+     ans:1,
+     exp_en:"r = 0 rules out only a linear trend. A strong curved (e.g. U-shaped) relationship can give r = 0 — Anscombe Set II is the warning.",
+     exp_zh:"r = 0 只排除線性趨勢。強烈的曲線關係（如 U 形）也可能 r = 0——Anscombe 第 II 組就是警示。"},
+    {en:"Your data have one extreme outlier and are ordinal. Which coefficient is the safer choice?",
+     zh:"你的資料有一顆極端離群值且屬次序尺度。哪個係數較安全？",
+     opts:["Pearson r","Spearman ρ","Neither can be used","Both give identical results"],
+     ans:1,
+     exp_en:"Spearman works on ranks, so it handles ordinal data and is robust to outliers — exactly the situation Pearson struggles with.",
+     exp_zh:"Spearman 以等級運算，能處理次序資料且對離群值穩健——正是 Pearson 吃鱉的情境。"},
+    {en:"For the finch data n = 20, r = 0.70, p < .001. What is the correct conclusion?",
+     zh:"地雀資料 n = 20、r = 0.70、p < .001。正確結論是？",
+     opts:["Deep-beaked parents CAUSE deep-beaked offspring","There is a significant, strong positive relationship","We can now predict offspring beak size in mm","The relationship is weak because n is small"],
+     ans:1,
+     exp_en:"p < .001 means the relationship is significant (reject ρ = 0); r = 0.70 makes it strong and positive. It does NOT prove causation, and correlation cannot predict actual values — that needs regression.",
+     exp_zh:"p < .001 代表顯著（拒絕 ρ = 0）；r = 0.70 表示強正相關。但不能證明因果，相關也無法預測實際數值——那要靠迴歸。"},
+    {en:"Two studies: A (r = 0.30, n = 12, p = .34) and B (r = 0.30, n = 500, p < .001). What differs?",
+     zh:"兩研究：A（r = 0.30, n = 12, p = .34）與 B（r = 0.30, n = 500, p < .001）。差別在哪？",
+     opts:["B has a stronger relationship","Same strength; only B is statistically significant","A is significant, B is not","They are the same in every way"],
+     ans:1,
+     exp_en:"r = 0.30 is the same strength in both. Sample size drives the p-value: large n makes the same r significant. p answers 'does it exist?', not 'how strong?'.",
+     exp_zh:"兩者 r = 0.30 強度相同。樣本數決定 p 值：大 n 讓同樣的 r 變顯著。p 回答「有沒有」，不是「多強」。"},
+    {en:"Before computing any correlation coefficient, the single most important step is to…",
+     zh:"在計算任何相關係數之前，最重要的一步是……",
+     opts:["Check the sample size","Plot a scatter diagram","Choose α","Rank the data"],
+     ans:1,
+     exp_en:"Anscombe's Quartet proves it: identical r values hide curves, outliers, and leverage points. The scatter plot reveals what a single number cannot.",
+     exp_zh:"Anscombe 四重奏證明了：相同的 r 藏著曲線、離群值與高槓桿點。散布圖能揭露單一數字看不到的東西。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>

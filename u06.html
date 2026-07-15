@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U6 · Chi-square &amp; Categorical Data｜統計分析應用研究</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">Statistical Analysis · 統計分析應用研究</a>
+    <nav>
+      <a href="index.html">Home 首頁</a>
+      <a href="#s1">1 Association</a>
+      <a href="#s2">2 Calculator</a>
+      <a href="#s3">3 N inflates</a>
+      <a href="#s4">4 Strength</a>
+      <a href="#s5">5 Odds</a>
+      <a href="#s6">6 McNemar</a>
+      <a href="#s7">7 Simpson</a>
+      <a href="#s8">8 Software</a>
+      <a href="#s9">9 Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Unit 6 · Module B 雙變數分析 Bivariate Analysis</div>
+    <h1>Chi-square &amp; Categorical Data</h1>
+    <p class="h1-zh">卡方檢定與類別資料</p>
+    <div class="bi">
+      <p class="en lead">On the night the Titanic sank, 72% of the women on board survived — but only 19% of the men. Is that gap real evidence that gender and survival were <b>associated</b>, or could a table like this arise by chance? Health research asks the same shape of question every day: smoker vs non-smoker × heart disease, treatment vs control × readmission. When both variables are <b>categories</b>, the tool is the <b>chi-square test of independence</b> — plus, crucially, the effect-size measures that tell you how <em>strong</em> the association actually is.</p>
+      <p class="zh">鐵達尼號沉沒那一夜，船上女性有 72% 生還，男性卻只有 19%。這個落差是「性別與存活有關聯」的真實證據，還是隨機也可能出現的表格？醫療研究天天都在問同型的問題：吸菸與否 × 心臟病、治療組別 × 再入院。當兩個變數都是「類別」時，工具就是卡方獨立性檢定——而且更關鍵的是，還要搭配能告訴你關聯「多強」的效果量指標。</p>
+    </div>
+    <div class="chips">
+      <span class="chip">Contingency table 列聯表</span>
+      <span class="chip">Expected counts 期望次數</span>
+      <span class="chip">Χ² &amp; df=(R−1)(C−1)</span>
+      <span class="chip">Cramér's V</span>
+      <span class="chip">Odds Ratio ＋ 95% CI</span>
+    </div>
+    <p class="meta">Materials: <b>SA Week 6 Chi-square slides (Chapter 9)</b> · Examples: <b>Titanic Gender×Survival · smoking×heart disease</b> | Time: <b>3 hours</b></p>
+  </section>
+
+  <!-- ============ 1 association ============ -->
+  <section class="unit" id="s1">
+    <div class="sec-label"><span class="sec-num">§1</span><div><h2>Two Categorical Variables: Observed vs Expected</h2><p class="h2-zh">兩個類別變數的關聯：觀察次數 vs 期望次數</p></div></div>
+    <div class="bi">
+      <p class="en">Cross-tabulate the two variables into a <b>contingency table</b>: one variable in the rows, one in the columns, each cell counting cases. The chi-square test then compares what you <b>observed</b> against what you would <b>expect if the variables were independent</b>. H<sub>0</sub>: the two variables are independent (no association); H<sub>1</sub>: they are not.</p>
+      <p class="zh">先把兩個變數交叉成「列聯表」：一個變數放列、一個放欄，每格是個案數。卡方檢定接著比較你「觀察到的次數」與「若兩變數獨立時應該出現的次數」。H₀：兩變數獨立（無關聯）；H₁：不獨立（有關聯）。</p>
+    </div>
+    <div class="card" style="max-width:560px">
+      <h4>Expected count 期望次數公式</h4>
+      <p style="font-size:1.2rem;text-align:center;margin:8px 0"><i>e</i><sub>ij</sub> = ( row total × column total ) ⁄ N</p>
+      <p style="font-size:1.15rem;text-align:center;margin:8px 0">Χ² = Σ ( o<sub>ij</sub> − e<sub>ij</sub> )² ⁄ e<sub>ij</sub>　,　df = (R−1)(C−1)</p>
+      <ul>
+        <li>o = observed 觀察次數 · e = expected 期望次數 · r = o − e 殘差</li>
+        <li>No association → observed ≈ expected → small Χ² 無關聯時觀察 ≈ 期望，Χ² 小</li>
+        <li>Big gaps between o and e → large Χ² → reject H₀ 落差大 → Χ² 大 → 拒絕 H₀</li>
+      </ul>
+    </div>
+    <div class="bi">
+      <p class="en">The Titanic table (lecture example, N = 1309). If gender and survival were independent, each row would split 500 : 809 just like the overall total — the expected table. Look how far the observed counts drift from it:</p>
+      <p class="zh">鐵達尼列聯表（講義例，N = 1309）。若性別與存活獨立，每一列都應該像整體一樣以 500 : 809 的比例分配——這就是期望次數表。看看觀察值偏離它多遠：</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>Observed 觀察次數</h4>
+        <div class="tbl-wrap"><table class="dtable">
+          <tr><th></th><th>Survived 存活</th><th>Died 死亡</th><th>Total</th></tr>
+          <tr><th>Female 女</th><td class="hl-cell">339</td><td>127</td><td>466</td></tr>
+          <tr><th>Male 男</th><td>161</td><td class="hl-cell">682</td><td>843</td></tr>
+          <tr><th>Total</th><td>500</td><td>809</td><td>1309</td></tr>
+        </table></div>
+        <p class="note">Row %: Female 72.7% survived; Male 19.1%. 女性存活 72.7%、男性 19.1%。</p>
+      </div>
+      <div class="card"><h4>Expected if independent 獨立時的期望次數</h4>
+        <div class="tbl-wrap"><table class="dtable">
+          <tr><th></th><th>Survived</th><th>Died</th><th>Total</th></tr>
+          <tr><th>Female</th><td>178.0</td><td>288.0</td><td>466</td></tr>
+          <tr><th>Male</th><td>322.0</td><td>521.0</td><td>843</td></tr>
+          <tr><th>Total</th><td>500</td><td>809</td><td>1309</td></tr>
+        </table></div>
+        <p class="note">e.g. 466 × 500 ⁄ 1309 = 178.0 — but 339 women actually survived. 例：466×500⁄1309=178，實際卻有 339 位女性生還。</p>
+      </div>
+    </div>
+    <div class="callout info"><span class="mark">Scope</span><span>Chi-square compares <b>category vs category</b> only, and finding an association is <b>not</b> proof of causation. Paired before/after binary data violate independence — use <b>McNemar's test</b> instead. Sample-size rule: every expected count ≥ 1, and at least 80% of cells ≥ 5.<span class="zh">卡方只能比「類別 × 類別」，而且有關聯不等於有因果。前後測配對的二元資料違反獨立性，要改用 McNemar 檢定。樣本規模準則：每格期望次數 ≥ 1，且至少 80% 的格 ≥ 5。</span></span></div>
+    <div class="callout"><span class="mark">df</span><span>Two df formulas in the slides, two different tests: <b>independence</b> (this unit) uses df = (R−1)(C−1) — a 2×2 table has df = 1; a one-variable <b>goodness-of-fit</b> test uses df = (number of groups) − 1. Don't mix them up.<span class="zh">講義出現兩個 df 公式，對應兩種檢定：獨立性檢定（本單元）用 df=(R−1)(C−1)——2×2 表 df=1；單變數的適合度檢定才用 df=組數−1。別混用。</span></span></div>
+    <div id="cp1"></div>
+  </section>
+
+  <!-- ============ 2 calculator ============ -->
+  <section class="unit" id="s2">
+    <div class="sec-label"><span class="sec-num">§2</span><div><h2>The 2×2 Chi-square Calculator</h2><p class="h2-zh">旗艦互動：2×2 卡方計算器</p></div></div>
+    <div class="bi">
+      <p class="en">Type any four cell counts and get the full analysis: expected table, Χ², p, Cramér's V, and the odds ratio with its 95% confidence interval. Preloaded: the Titanic table. Try your own 2×2 from a paper you are reading.</p>
+      <p class="zh">輸入任何四格次數，就得到完整分析：期望次數表、Χ²、p 值、Cramér's V，以及勝算比與 95% 信賴區間。預載鐵達尼資料，也可以拿你正在讀的論文裡的 2×2 表來試。</p>
+    </div>
+    <div class="widget">
+      <div class="tbl-wrap"><table class="dtable" style="max-width:460px">
+        <tr><th></th><th>Survived 存活 (Yes)</th><th>Died 死亡 (No)</th></tr>
+        <tr><th>Female 女 (Group 1)</th>
+          <td><input type="number" id="cA" value="339" min="0" style="width:90px"></td>
+          <td><input type="number" id="cB" value="127" min="0" style="width:90px"></td></tr>
+        <tr><th>Male 男 (Group 2)</th>
+          <td><input type="number" id="cC" value="161" min="0" style="width:90px"></td>
+          <td><input type="number" id="cD" value="682" min="0" style="width:90px"></td></tr>
+      </table></div>
+      <div class="widget-row">
+        <button class="btn primary" id="chiGo">Compute 計算</button>
+      </div>
+      <div id="chiOut"></div>
+    </div>
+    <div class="callout good"><span class="mark">APA</span><span>Write-up template: “Survival was associated with gender, Χ²(1, N = 1309) = 365.89, p &lt; .001, Cramér's V = .53; women's odds of survival were 11.31 times men's (95% CI 8.66–14.76).”<span class="zh">寫作模板：「存活與性別有關聯，Χ²(1, N = 1309) = 365.89，p &lt; .001，Cramér's V = .53；女性存活勝算是男性的 11.31 倍（95% CI 8.66–14.76）。」</span></span></div>
+    <div id="cp2"></div>
+  </section>
+
+  <!-- ============ 3 N inflates ============ -->
+  <section class="unit" id="s3">
+    <div class="sec-label"><span class="sec-num">§3</span><div><h2>Significant ≠ Strong: Χ² Grows with N</h2><p class="h2-zh">顯著 ≠ 關聯強：卡方隨樣本數膨脹</p></div></div>
+    <div class="bi">
+      <p class="en">The slides repeat this three times because people get it wrong constantly: <b>Χ² and its p-value only answer “is there an association?” — they do not measure how strong it is, and they are inflated by sample size.</b> Watch it happen: below is a smoking × heart-disease survey (a=7, b=100, c=1, d=100). Multiply every cell by 10 — the proportions are identical, yet Χ² grows tenfold while Cramér's V does not move.</p>
+      <p class="zh">講義把這件事重複講了三次，因為它是最常見的誤讀：<b>Χ² 與 p 值只回答「有沒有關聯」，不衡量關聯多強，而且會被樣本數放大。</b>親眼看它發生：下面是吸菸 × 心臟病調查（a=7、b=100、c=1、d=100）。把每一格都乘以 10——比例完全不變，Χ² 卻放大十倍，而 Cramér's V 動也不動。</p>
+    </div>
+    <div class="widget">
+      <div class="sim-head"><span class="sim-title">Smoking × heart disease — every cell × 10 吸菸×心臟病：全部乘十實驗</span></div>
+      <div class="tbl-wrap"><table class="dtable" id="nfTbl"></table></div>
+      <div class="widget-row">
+        <button class="btn primary" id="nfX10">All cells ×10 全部 ×10</button>
+        <button class="btn" id="nfReset">↺ Reset ×1</button>
+        <span class="bigstat" id="nfMult">×1</span>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">N</span><br><span class="rc-v" id="nfN">—</span></div>
+        <div class="result-cell"><span class="rc-l">Χ² (df=1)</span><br><span class="rc-v" id="nfX2">—</span></div>
+        <div class="result-cell"><span class="rc-l">p</span><br><span class="rc-v" id="nfP">—</span></div>
+        <div class="result-cell"><span class="rc-l">Cramér's V</span><br><span class="rc-v" id="nfV">—</span></div>
+      </div>
+      <p class="note" id="nfNote"></p>
+    </div>
+    <div class="callout"><span class="mark">Read</span><span>With a big enough N, even a trivially weak association becomes “significant”. Always report an effect size (V or OR) next to the p-value — that pairing is required in your term paper.<span class="zh">只要 N 夠大，再微弱的關聯都會「顯著」。p 值旁邊一定要附效果量（V 或 OR）——期末報告必須兩者並列。</span></span></div>
+  </section>
+
+  <!-- ============ 4 strength ============ -->
+  <section class="unit" id="s4">
+    <div class="sec-label"><span class="sec-num">§4</span><div><h2>How Strong, Which Direction? V · OR · Ordinal Measures</h2><p class="h2-zh">關聯強度與方向：Cramér's V、勝算比與次序變數</p></div></div>
+    <div class="bi">
+      <p class="en"><b>Cramér's V</b> = √( Χ² ⁄ (N · min(R−1, C−1)) ) rescales chi-square onto a 0-to-1 strength scale that no longer depends on N. Rough guide for a 2×2 table: ~.1 weak, ~.3 moderate, ≥.5 strong. It is always non-negative, so it tells you strength but not direction.</p>
+      <p class="zh"><b>Cramér's V</b> = √( Χ² ⁄ (N·min(R−1, C−1)) ) 把卡方重新換算到 0～1 的強度量尺，不再受 N 影響。2×2 表的粗略判準：約 .1 弱、.3 中等、≥.5 強。V 恆為非負值，所以它只講強度、不講方向。</p>
+    </div>
+    <svg viewBox="0 0 700 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cramér's V scale from 0 to 1" style="max-width:700px;width:100%">
+      <line x1="50" y1="46" x2="650" y2="46" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
+      <line x1="50" y1="46" x2="650" y2="46" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" opacity="0.35"/>
+      <g font-size="12" fill="var(--muted)" text-anchor="middle" font-family="monospace">
+        <text x="50" y="72">0</text><text x="200" y="72">.25</text><text x="350" y="72">.5</text><text x="500" y="72">.75</text><text x="650" y="72">1</text>
+      </g>
+      <g font-size="12.5" text-anchor="middle" fill="var(--ink)">
+        <text x="80" y="20">weak 弱</text><text x="350" y="20">moderate 中</text><text x="620" y="20">STRONG 強</text>
+      </g>
+      <circle cx="136.4" cy="46" r="7" fill="var(--warn)"/>
+      <text x="136.4" y="92" font-size="12" text-anchor="middle" fill="var(--warn)">smoking .144</text>
+      <circle cx="367.4" cy="46" r="7" fill="var(--accent-deep)"/>
+      <text x="367.4" y="92" font-size="12" text-anchor="middle" fill="var(--accent-deep)">Titanic .529</text>
+    </svg>
+    <div class="cards2">
+      <div class="card"><h4>Odds Ratio 勝算比（方向感）</h4>
+        <ul>
+          <li>Range 0 to ∞; <b>OR = 1</b> → no association 無關聯</li>
+          <li><b>OR &gt; 1</b> → event more likely in group 1 第一組較可能發生</li>
+          <li><b>OR &lt; 1</b> → event more likely in group 2 第二組較可能發生</li>
+          <li>95% CI containing 1 → not significant 信賴區間含 1 → 不顯著</li>
+        </ul>
+      </div>
+      <div class="card"><h4>Ordinal variables 次序變數一句話</h4>
+        <ul>
+          <li>Is Survival related to passenger <b>Class</b> (1st/2nd/3rd — ordered)? 存活與艙等（次序）有關嗎？</li>
+          <li>Existence of ordinal association → <b>Mantel-Haenszel Χ²</b> 次序關聯是否存在</li>
+          <li>Strength &amp; direction (−1 to +1) → <b>Spearman correlation</b>, computed on <b>ranks</b> (Pearson uses raw values — Unit 8) 強度與方向用 Spearman（用等級算；Pearson 用原始數值——單元 8）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout info"><span class="mark">Pair</span><span>Division of labour: Χ² / Mantel-Haenszel answer “is there an association?”; Cramér's V / OR / Spearman answer “how strong, which way?”. A complete Results paragraph needs one from each family.<span class="zh">分工：Χ²／Mantel-Haenszel 回答「有沒有關聯」；Cramér's V／OR／Spearman 回答「多強、往哪個方向」。完整的結果段落，兩邊各要一個。</span></span></div>
+  </section>
+
+  <!-- ============ 5 odds ============ -->
+  <section class="unit" id="s5">
+    <div class="sec-label"><span class="sec-num">§5</span><div><h2>Probability vs Odds: The Group A/B Walkthrough</h2><p class="h2-zh">機率 vs 勝算：Group A/B 例題完整走一遍</p></div></div>
+    <div class="bi">
+      <p class="en">Odds are <b>not</b> probabilities, and mixing them up wrecks the interpretation of every OR you will ever report. The lecture example (N = 180): two groups, success (Yes) or failure (No).</p>
+      <p class="zh">勝算「不是」機率——搞混這兩者，你以後報告的每個 OR 都會判讀錯。講義例題（N = 180）：兩組人，結果為成功（Yes）或失敗（No）。</p>
+    </div>
+    <div class="cards2">
+      <div class="card"><h4>Data 資料（lecture）</h4>
+        <div class="tbl-wrap"><table class="dtable">
+          <tr><th></th><th>No</th><th>Yes</th><th>Total</th></tr>
+          <tr><th>Group A</th><td>20</td><td class="hl-cell">60</td><td>80</td></tr>
+          <tr><th>Group B</th><td>10</td><td class="hl-cell">90</td><td>100</td></tr>
+          <tr><th>Total</th><td>30</td><td>150</td><td>180</td></tr>
+        </table></div>
+      </div>
+      <div class="card"><h4>Step by step 逐步計算</h4>
+        <ul>
+          <li><b>Probability</b> 機率：P(Yes | B) = 90⁄100 = <b>0.90</b>；P(No | B) = 0.10</li>
+          <li><b>Odds</b> 勝算：Odds(Yes, B) = 0.90⁄0.10 = <b>9</b> — 9 successes per failure 每 1 次失敗對 9 次成功</li>
+          <li>Odds(Yes, A) = 60⁄20 = <b>3</b></li>
+          <li><b>Odds Ratio</b> (B vs A) = 9⁄3 = <b>3</b> — B's odds of success are 3× A's B 組成功勝算是 A 組的 3 倍</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bi">
+      <p class="en">Note the trap: the <em>probabilities</em> are 0.90 vs 0.75 (ratio 1.2), but the <em>odds</em> are 9 vs 3 (ratio 3). “OR = 3” does <b>not</b> mean “B is 3 times as likely to succeed” — it means B's <em>odds</em> are 3 times A's. When the event is common, OR and probability ratio diverge sharply.</p>
+      <p class="zh">注意陷阱：兩組的「機率」是 0.90 vs 0.75（比值 1.2），「勝算」卻是 9 vs 3（比值 3）。「OR = 3」不代表「B 組成功的機率是 3 倍」，而是 B 組的「勝算」是 A 組的 3 倍。事件越常見，OR 與機率比的落差越大。</p>
+    </div>
+    <div id="cp5"></div>
+  </section>
+
+  <!-- ============ 6 McNemar ============ -->
+  <section class="unit" id="s6">
+    <div class="sec-label"><span class="sec-num">§6</span><div><h2>Paired Categories: McNemar's Test</h2><p class="h2-zh">配對的類別資料：McNemar 檢定</p></div></div>
+    <div class="bi">
+      <p class="en">Everything so far assumed the rows and columns came from <b>independent</b> groups. But what if the same subjects are measured <b>twice</b> — a diagnostic test before and after training, or two raters judging the same cases? Running an ordinary chi-square on paired data is the same mistake as using an independent t test on before/after scores (Unit 5). The fix is <b>McNemar's test</b>.</p>
+      <p class="zh">到目前為止都假設行與列來自「獨立」的兩組人。但如果是「同一批對象量兩次」呢——例如同一批病例在訓練前後各判讀一次，或兩位評分者評同一批案例？對這種配對資料跑普通卡方，等同於對前後測分數用獨立 t 檢定（單元 5）的錯誤。正確工具是 McNemar 檢定。</p>
+    </div>
+    <div class="card" style="max-width:560px">
+      <h4>Formula 公式</h4>
+      <p style="font-size:1.15rem;text-align:center;margin:8px 0">Χ² = (b − c)² ⁄ (b + c)　,　df = 1</p>
+      <p class="note">Only the two <b>discordant</b> cells (b and c — the cases that <em>changed</em>) carry information about change. The agreement cells a and d are ignored. 只有兩個「不一致」格（b、c，也就是「有改變」的案例）帶著改變的資訊；一致的 a、d 兩格被忽略。</p>
+    </div>
+
+    <div class="widget">
+      <div class="sim-head"><span class="sim-title">McNemar calculator — a screening test before vs after training 訓練前後的篩檢判讀</span></div>
+      <div class="bi" style="margin:6px 0 12px">
+        <p class="en">80 cases were each read twice. Edit the four counts; the discordant cells (b, c) are highlighted.</p>
+        <p class="zh">80 個案例各判讀兩次。可編輯四格，「有改變」的兩格（b、c）已標示。</p>
+      </div>
+      <div class="two-inputs" style="max-width:520px">
+        <div>
+          <p class="panel-label">Before ↓ / After →</p>
+          <div class="tbl-wrap"><table class="dtable">
+            <tr><th></th><th>After: Pass 通過</th><th>After: Fail 未過</th></tr>
+            <tr><th>Before: Pass 通過</th>
+              <td><input type="number" id="mnA" value="30" min="0" style="width:64px"></td>
+              <td class="hl-cell"><input type="number" id="mnB" value="6" min="0" style="width:64px"> <span class="note">(b)</span></td></tr>
+            <tr><th>Before: Fail 未過</th>
+              <td class="hl-cell"><input type="number" id="mnC" value="18" min="0" style="width:64px"> <span class="note">(c)</span></td>
+              <td><input type="number" id="mnD" value="26" min="0" style="width:64px"></td></tr>
+          </table></div>
+        </div>
+      </div>
+      <div class="result-strip">
+        <div class="result-cell"><span class="rc-l">discordant b, c</span><br><span class="rc-v" id="mnBC">—</span></div>
+        <div class="result-cell"><span class="rc-l">McNemar Χ² (df=1)</span><br><span class="rc-v" id="mnX2">—</span></div>
+        <div class="result-cell"><span class="rc-l">p</span><br><span class="rc-v" id="mnP">—</span></div>
+        <div class="result-cell"><span class="rc-l">net change 淨改變</span><br><span class="rc-v" id="mnNet">—</span></div>
+      </div>
+      <p class="note" id="mnNote"></p>
+    </div>
+    <div class="callout info"><span class="mark">Why</span><span>A plain chi-square would compare Before totals to After totals as if they were independent samples, ignoring that each case appears in both — it understates the evidence for change. McNemar looks only at who switched, in which direction.<span class="zh">普通卡方會把「前測合計」與「後測合計」當成獨立樣本相比，忽略每個案例同時出現在兩邊——低估了改變的證據。McNemar 只看誰改變了、往哪個方向。</span></span></div>
+    <div id="cp6"></div>
+  </section>
+
+  <!-- ============ 7 Simpson ============ -->
+  <section class="unit" id="s7">
+    <div class="sec-label"><span class="sec-num">§7</span><div><h2>Simpson's Paradox: When the Total Lies</h2><p class="h2-zh">辛普森悖論：當總表說謊</p></div></div>
+    <div class="bi">
+      <p class="en">Here is the most unsettling fact about categorical data: an association can point one way in <b>every subgroup</b> and the <b>opposite</b> way when you pool the groups together. It is not a trick or a rounding error — it is real, it is common, and it has overturned published findings and lawsuits. Toggle the view below and watch the winner flip.</p>
+      <p class="zh">關於類別資料，最令人不安的事實是：一個關聯可以在「每一個子群」都指向同一方向，卻在「把子群合併」後指向「相反」方向。這不是把戲、也不是四捨五入誤差——它是真實的、常見的，曾推翻已發表的研究與訴訟。切換下面的檢視，看著贏家翻面。</p>
+    </div>
+    <div class="widget">
+      <div class="sim-head">
+        <span class="sim-title">University admissions: men vs women 大學錄取率：男 vs 女</span>
+        <div class="sim-ctrl">
+          <button class="btn sel" id="spSplit">By department 分系看</button>
+          <button class="btn" id="spTotal">Combined total 只看合計</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table class="dtable" id="spTbl"></table></div>
+      <div class="sim-msg" id="spMsg" style="margin-top:14px"></div>
+    </div>
+    <div class="bi">
+      <p class="en">Women applied mostly to Department B, which is hard for <em>everyone</em>; men applied mostly to the easy Department A. The department is a <b>lurking (confounding) variable</b> driving both the choice and the admission rate. Pooling washes the two departments together and lets the different application patterns masquerade as gender bias.</p>
+      <p class="zh">女性大多申請「對所有人都難」的 B 系；男性大多申請容易的 A 系。「科系」是同時影響「申請選擇」與「錄取率」的潛藏（混淆）變數。合併時把兩系攪在一起，讓不同的申請型態偽裝成性別歧視。</p>
+    </div>
+    <div class="callout"><span class="mark">Habit</span><span>Before trusting any pooled 2×2, ask: “Is there a third variable that differs across the groups?” If yes, analyze <b>within strata</b> first (this is exactly what the Mantel-Haenszel method in §4 does). A significant pooled chi-square can be an artifact of confounding.<span class="zh">相信任何合併 2×2 之前先問：「有沒有一個在兩組間分布不同的第三變數？」有的話，先「分層」分析（§4 的 Mantel-Haenszel 正是在做這件事）。顯著的合併卡方，可能只是混淆造成的假象。</span></span></div>
+    <div id="cp7"></div>
+  </section>
+
+  <!-- ============ 8 software ============ -->
+  <section class="unit" id="s8">
+    <div class="sec-label"><span class="sec-num">§8</span><div><h2>Run It: R · SPSS · SAS</h2><p class="h2-zh">三工具實作對照</p></div></div>
+    <div class="bi">
+      <p class="en">The slides only show SAS <code class="inline">PROC FREQ</code>; here is the full three-tool Rosetta stone.</p>
+      <p class="zh">講義只示範 SAS PROC FREQ；這裡補齊三種工具的對照。</p>
+    </div>
+    <div id="swTabs">
+      <div class="tabs">
+        <button class="tab sel" data-pane="swR">R</button>
+        <button class="tab" data-pane="swSPSS">SPSS</button>
+        <button class="tab" data-pane="swSAS">SAS</button>
+      </div>
+      <div class="tabpanes">
+        <div class="tabpane sel" id="swR">
+<pre class="code"><span class="c"># build the Titanic 2x2 and test</span>
+tab <span class="k">&lt;-</span> matrix(c(<span class="n">339</span>, <span class="n">127</span>, <span class="n">161</span>, <span class="n">682</span>), nrow = <span class="n">2</span>, byrow = TRUE,
+              dimnames = list(Gender  = c(<span class="s">"Female"</span>, <span class="s">"Male"</span>),
+                              Outcome = c(<span class="s">"Survived"</span>, <span class="s">"Died"</span>)))
+chisq.test(tab, correct = FALSE)   <span class="c"># Pearson chi-square</span>
+chisq.test(tab)$expected           <span class="c"># expected counts</span>
+
+<span class="c"># small expected counts (&lt;5)? use Fisher's exact test</span>
+fisher.test(tab)                   <span class="c"># also returns the OR and its CI</span>
+
+<span class="c"># PAIRED design (same subjects twice)? McNemar, not chi-square</span>
+paired <span class="k">&lt;-</span> matrix(c(<span class="n">30</span>, <span class="n">6</span>, <span class="n">18</span>, <span class="n">26</span>), nrow = <span class="n">2</span>, byrow = TRUE)
+mcnemar.test(paired, correct = FALSE)</pre>
+          <p class="note"><code class="inline">correct = FALSE</code> matches the textbook Pearson Χ²; the default applies Yates' continuity correction on 2×2 tables. correct=FALSE 對應課本的 Pearson Χ²；預設會做 Yates 連續性校正。</p>
+        </div>
+        <div class="tabpane" id="swSPSS">
+          <ol class="clickpath">
+            <li><span class="no">1</span><span><span class="menupath">Analyze ▸ Descriptive Statistics ▸ Crosstabs</span> ▸ Row = gender, Column = survival.<span class="zh">分析 ▸ 敘述統計 ▸ 交叉資料表：列放 gender、欄放 survival。</span></span></li>
+            <li><span class="no">2</span><span>Click <b>Statistics…</b> ▸ tick <b>Chi-square</b> and <b>Phi and Cramér's V</b> (add <b>Risk</b> for the OR).<span class="zh">按「統計量」勾 Chi-square 與 Phi and Cramér's V（要 OR 再勾 Risk）。</span></span></li>
+            <li><span class="no">3</span><span>Click <b>Cells…</b> ▸ tick <b>Expected</b> counts to see the expected table.<span class="zh">按「儲存格」勾 Expected 顯示期望次數。</span></span></li>
+            <li><span class="no">4</span><span>Output footnote reports how many cells have expected &lt; 5 — if &gt; 20%, read <b>Fisher's Exact Test</b> instead.<span class="zh">輸出註腳會標示期望次數 &lt;5 的格數——超過 20% 就改讀 Fisher 精確檢定。</span></span></li>
+            <li><span class="no">5</span><span>Paired data? In the same <b>Statistics…</b> box tick <b>McNemar</b> instead.<span class="zh">配對資料？在同一個「統計量」對話框改勾 McNemar。</span></span></li>
+          </ol>
+        </div>
+        <div class="tabpane" id="swSAS">
+<pre class="code"><span class="c">* chi-square + expected counts + deviations;</span>
+<span class="k">proc freq</span> data=titanic;
+  <span class="k">tables</span> gender*survival / chisq expected deviation;
+<span class="k">run</span>;
+
+<span class="c">* ordinal association (e.g. class * survival): CHISQ also prints;</span>
+<span class="c">* the Mantel-Haenszel chi-square; MEASURES adds Spearman;</span>
+<span class="k">proc freq</span> data=titanic;
+  <span class="k">tables</span> class*survival / chisq measures;
+<span class="k">run</span>;
+
+<span class="c">* paired 2x2 -&gt; McNemar via the AGREE option;</span>
+<span class="k">proc freq</span> data=screening;
+  <span class="k">tables</span> before*after / agree;
+<span class="k">run</span>;</pre>
+          <p class="note">Options: <b>CHISQ</b> = tests (incl. Mantel-Haenszel &amp; Fisher for 2×2), <b>EXPECTED</b> = expected counts, <b>DEVIATION</b> = o − e, <b>AGREE</b> = McNemar + kappa for paired tables. 選項：CHISQ 檢定（2×2 附 Fisher）、EXPECTED 期望次數、DEVIATION 殘差、AGREE 配對表的 McNemar 與 kappa。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9 quiz ============ -->
+  <section class="unit" id="s9">
+    <div class="sec-label"><span class="sec-num">§9</span><div><h2>Check Yourself</h2><p class="h2-zh">自我測驗（不計分）</p></div></div>
+    <div class="quiz-list" id="quizBox"></div>
+    <div class="scorebar"><span class="stat" id="qStat">Answered 0 / 8</span><div class="bar"><div class="fill" id="qFill"></div></div><span class="score-msg" id="qMsg"></span></div>
+  </section>
+
+  <nav class="weeknav">
+    <a href="u05.html"><span class="dir">◀ Previous</span>U5 · t Tests 比較平均數</a>
+    <a href="u07.html"><span class="dir">Next ▶</span>U7 · ANOVA 變異數分析</a>
+  </nav>
+</main>
+
+<footer><div class="wrap">Study on Applications of Statistical Analysis · 統計分析應用研究 — Interactive course site. Instructor: 林育秀 Yu-Hsiu Lin, Ph.D.</div></footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- shared 2x2 engine ---------- */
+  function chi2x2(a,b,c,d){
+    const N=a+b+c+d, r1=a+b, r2=c+d, k1=a+c, k2=b+d;
+    const e=[r1*k1/N, r1*k2/N, r2*k1/N, r2*k2/N];
+    const o=[a,b,c,d];
+    let x2=0;
+    o.forEach((v,i)=>{ x2 += (v-e[i])*(v-e[i])/e[i]; });
+    return {N,e,x2, p:pFromChisq(x2,1), V:Math.sqrt(x2/N)};
+  }
+
+  /* ---------- §1 checkpoint ---------- */
+  initCheckpoint("cp1", {
+    en:"A 3×4 contingency table (3 rows, 4 columns). What are the degrees of freedom for the independence test?",
+    zh:"一張 3×4 列聯表（3 列 4 欄），獨立性檢定的自由度是多少？",
+    opts:["12","11","6","7"],
+    ans:2,
+    exp_en:"df = (R−1)(C−1) = 2 × 3 = 6.",
+    exp_zh:"df = (R−1)(C−1) = 2 × 3 = 6。"
+  });
+
+  /* ---------- §2 calculator ---------- */
+  function runChi(){
+    const a=+document.getElementById("cA").value, b=+document.getElementById("cB").value,
+          c=+document.getElementById("cC").value, d=+document.getElementById("cD").value;
+    const out=document.getElementById("chiOut");
+    if([a,b,c,d].some(v=>!(v>=0)) || a+b+c+d===0){
+      out.innerHTML="<p class='note'>Enter four non-negative counts. 請輸入四個非負的次數。</p>"; return;
+    }
+    const r=chi2x2(a,b,c,d);
+    const minE=Math.min(...r.e);
+    let h='<div class="tbl-wrap" style="margin-top:12px"><table class="dtable">'
+      +"<tr><th>Expected 期望次數</th><th>Yes</th><th>No</th><th>Total</th></tr>"
+      +"<tr><th>Group 1</th><td>"+fmt(r.e[0],1)+"</td><td>"+fmt(r.e[1],1)+"</td><td>"+(a+b)+"</td></tr>"
+      +"<tr><th>Group 2</th><td>"+fmt(r.e[2],1)+"</td><td>"+fmt(r.e[3],1)+"</td><td>"+(c+d)+"</td></tr>"
+      +"<tr><th>Total</th><td>"+(a+c)+"</td><td>"+(b+d)+"</td><td>"+r.N+"</td></tr></table></div>";
+    h+='<div class="result-strip">'
+      +'<div class="result-cell"><span class="rc-l">Χ² (df=1)</span><br><span class="rc-v">'+fmt(r.x2,2)+'</span></div>'
+      +'<div class="result-cell"><span class="rc-l">p</span><br><span class="rc-v">'+fmtP(r.p)+'</span></div>'
+      +'<div class="result-cell"><span class="rc-l">Cramér’s V</span><br><span class="rc-v">'+fmt(r.V,3)+'</span></div>';
+    if(a>0&&b>0&&c>0&&d>0){
+      const OR=(a*d)/(b*c), se=Math.sqrt(1/a+1/b+1/c+1/d);
+      const lo=Math.exp(Math.log(OR)-1.96*se), hi=Math.exp(Math.log(OR)+1.96*se);
+      h+='<div class="result-cell"><span class="rc-l">OR (row1 vs row2)</span><br><span class="rc-v">'+fmt(OR,2)+'</span></div>'
+        +'<div class="result-cell"><span class="rc-l">95% CI</span><br><span class="rc-v">'+fmt(lo,2)+' – '+fmt(hi,2)+'</span></div>';
+    }
+    h+='</div>';
+    if(a>0&&b>0&&c>0&&d>0){
+      const OR=(a*d)/(b*c), se=Math.sqrt(1/a+1/b+1/c+1/d);
+      const lo=Math.exp(Math.log(OR)-1.96*se), hi=Math.exp(Math.log(OR)+1.96*se);
+      h+="<p class='note'>OR = (a×d)⁄(b×c)；95% CI = exp( ln OR ± 1.96·√(1/a+1/b+1/c+1/d) )"
+        +"　→ CI "+(lo>1||hi<1 ? "excludes 1 → significant association 不含 1 → 關聯顯著" : "contains 1 → association not significant 含 1 → 關聯不顯著")+"</p>";
+    } else {
+      h+="<p class='note'>A cell is 0 — the OR and its CI are undefined here. 有格子為 0，OR 與信賴區間無法計算。</p>";
+    }
+    if(minE<5){
+      h+='<div class="callout" style="margin-top:10px"><span class="mark">Warning</span><span>Smallest expected count = '+fmt(minE,1)
+        +' &lt; 5 — the asymptotic chi-square is unreliable. Use <b>Fisher’s exact test</b> instead.'
+        +'<span class="zh">最小期望次數 '+fmt(minE,1)+' 小於 5——漸近卡方不可靠，請改用 Fisher 精確檢定。</span></span></div>';
+    }
+    out.innerHTML=h;
+  }
+  document.getElementById("chiGo").addEventListener("click", runChi);
+  runChi();
+
+  /* ---------- §2 checkpoint ---------- */
+  initCheckpoint("cp2", {
+    en:"In the Titanic table, the expected count for Female × Survived is 178, but 339 were observed. What does this large positive residual mean?",
+    zh:"鐵達尼表中，女性×存活的期望次數是 178，觀察卻有 339。這個大的正殘差代表什麼？",
+    opts:["A data-entry error","Far more women survived than independence predicts","The expected formula does not apply to 2×2 tables","Chi-square will be close to 0"],
+    ans:1,
+    exp_en:"o − e = +161: survival among women hugely exceeds the no-association benchmark. Big residuals in every cell are exactly what drives Χ² to 365.89.",
+    exp_zh:"o − e = +161：女性存活數遠超過「無關聯」的基準。每格的大殘差正是把 Χ² 推到 365.89 的原因。"
+  });
+
+  /* ---------- §3 ×10 demo ---------- */
+  const SMOKE=[7,100,1,100];   // smoker-CHD, smoker-no, nonsmoker-CHD, nonsmoker-no
+  let mult=1;
+  function renderNF(){
+    const [a,b,c,d]=SMOKE.map(v=>v*mult);
+    document.getElementById("nfTbl").innerHTML=
+      "<tr><th></th><th>Heart disease 心臟病</th><th>None 無</th><th>Total</th></tr>"+
+      "<tr><th>Smoker 吸菸</th><td>"+a+"</td><td>"+b+"</td><td>"+(a+b)+"</td></tr>"+
+      "<tr><th>Non-smoker 不吸菸</th><td>"+c+"</td><td>"+d+"</td><td>"+(c+d)+"</td></tr>";
+    const r=chi2x2(a,b,c,d);
+    document.getElementById("nfMult").textContent="×"+mult;
+    document.getElementById("nfN").textContent=r.N;
+    document.getElementById("nfX2").textContent=fmt(r.x2,2);
+    document.getElementById("nfP").innerHTML=fmtP(r.p);
+    document.getElementById("nfV").textContent=fmt(r.V,3);
+    document.getElementById("nfNote").innerHTML = mult===1
+      ? "Baseline: Χ² = 4.33, p = .037, V = .144 — significant but <b>weak</b>. (Also note: one expected count is 4.1 &lt; 5, so strictly Fisher's exact test applies here.) 基準：顯著但關聯「弱」。（另注意：有一格期望次數 4.1 &lt; 5，嚴格說該用 Fisher 精確檢定。）"
+      : "Same proportions, N ×"+mult+": Χ² scaled to "+fmt(r.x2,2)+" and p collapsed, but V is still "+fmt(r.V,3)+". Strength did not change — only the sample did. 比例相同、N 放大 "+mult+" 倍：Χ² 等比放大、p 崩到極小，V 卻不動。改變的只有樣本數，不是關聯強度。";
+  }
+  document.getElementById("nfX10").addEventListener("click", ()=>{ if(mult<1000){ mult*=10; renderNF(); } });
+  document.getElementById("nfReset").addEventListener("click", ()=>{ mult=1; renderNF(); });
+  renderNF();
+
+  /* ---------- §5 checkpoint ---------- */
+  initCheckpoint("cp5", {
+    en:"P(Yes | Group A) = 60/80 = 0.75. What are Group A's odds of Yes?",
+    zh:"P(Yes | A 組) = 60/80 = 0.75。A 組的 Yes 勝算是多少？",
+    opts:["0.75","3","0.25","1.33"],
+    ans:1,
+    exp_en:"Odds = P/(1−P) = 0.75/0.25 = 3 — or directly 60 Yes / 20 No = 3. Odds and probability are different numbers describing the same cell.",
+    exp_zh:"勝算 = P/(1−P) = 0.75/0.25 = 3，或直接 60÷20 = 3。勝算和機率是描述同一格的兩個不同數字。"
+  });
+
+  /* ---------- §6 McNemar calculator ---------- */
+  function runMc(){
+    const b=+document.getElementById("mnB").value, c=+document.getElementById("mnC").value;
+    const a=+document.getElementById("mnA").value, d=+document.getElementById("mnD").value;
+    if([a,b,c,d].some(v=>!(v>=0))) return;
+    const bc=b+c;
+    const x2 = bc>0 ? (b-c)*(b-c)/bc : 0;
+    const p = pFromChisq(x2,1);
+    document.getElementById("mnBC").textContent = b+" , "+c;
+    document.getElementById("mnX2").textContent = fmt(x2,2);
+    document.getElementById("mnP").innerHTML = bc>0 ? fmtP(p) : "—";
+    const net=c-b;   // Fail→Pass minus Pass→Fail = net improvement
+    document.getElementById("mnNet").textContent = (net>0?"+":"")+net+(net>0?" ↑ pass":net<0?" ↓ pass":" none");
+    document.getElementById("mnNote").innerHTML = bc===0
+      ? "No discordant cases — nobody changed, so there is nothing to test. 沒有任何改變的案例，無從檢定。"
+      : "Χ² = ("+b+" − "+c+")² ⁄ ("+b+" + "+c+") = "+fmt(x2,2)+", df = 1, p = "+fmtP(p).replace("&lt;","<")
+        +". "+(p<0.05
+          ? "Significant: the pass rate shifted after training (net "+(net>0?"+":"")+net+" cases). 顯著：訓練後通過率改變（淨 "+(net>0?"+":"")+net+" 例）。"
+          : "Not significant: no reliable shift in pass rate. 不顯著：通過率沒有可靠的改變。")
+        +" Note only b and c enter the formula — the "+a+" and "+d+" who did not change are irrelevant. 注意公式只用到 b、c——沒改變的 "+a+" 與 "+d+" 例無關。";
+  }
+  ["mnA","mnB","mnC","mnD"].forEach(id=>document.getElementById(id).addEventListener("input", runMc));
+  runMc();
+
+  initCheckpoint("cp6", {
+    en:"In a McNemar table, 40 subjects passed both times and 35 failed both times; 12 went Fail→Pass and 3 went Pass→Fail. Which counts does the test actually use?",
+    zh:"McNemar 表中，40 人兩次都通過、35 人兩次都未過；12 人 未過→通過、3 人 通過→未過。檢定實際用到哪些數字？",
+    opts:["All four (40, 35, 12, 3)","Only the discordant 12 and 3","Only the concordant 40 and 35","The grand total, 90"],
+    ans:1,
+    exp_en:"Χ² = (12−3)²/(12+3) = 81/15 = 5.4. The 40 and 35 who never changed carry no information about change.",
+    exp_zh:"Χ² = (12−3)²/(12+3) = 81/15 = 5.4。從沒改變的 40 與 35 人對「改變」毫無資訊。"
+  });
+
+  /* ---------- §7 Simpson's paradox ---------- */
+  const SIMP = {
+    // dept: [menAdm, menApp, womenAdm, womenApp]
+    A: [80,100,18,20],
+    B: [10,100,20,100]
+  };
+  function pct(adm,app){ return app? (100*adm/app) : 0; }
+  function winner(m,w){ return m>w ? "Men 男性" : w>m ? "Women 女性" : "Tie 平手"; }
+  function renderSimp(mode){
+    const tbl=document.getElementById("spTbl"), msg=document.getElementById("spMsg");
+    if(mode==="split"){
+      let h="<tr><th>Department 系</th><th>Men 男性</th><th>Women 女性</th><th>Higher rate 較高</th></tr>";
+      ["A","B"].forEach(k=>{
+        const [ma,mp,wa,wp]=SIMP[k];
+        const mr=pct(ma,mp), wr=pct(wa,wp);
+        h+="<tr><th>Dept "+k+(k==="A"?" (easy 好進)":" (hard 難進)")+"</th>"
+          +"<td>"+ma+"/"+mp+" = "+fmt(mr,1)+"%</td>"
+          +"<td>"+wa+"/"+wp+" = "+fmt(wr,1)+"%</td>"
+          +"<td class='hl-cell'>"+winner(mr,wr)+"</td></tr>";
+      });
+      tbl.innerHTML=h;
+      msg.innerHTML="<b>Within each department, women are admitted at a higher rate.</b> 在每一個系，女性錄取率都較高。";
+    } else {
+      const ma=SIMP.A[0]+SIMP.B[0], mp=SIMP.A[1]+SIMP.B[1];
+      const wa=SIMP.A[2]+SIMP.B[2], wp=SIMP.A[3]+SIMP.B[3];
+      const mr=pct(ma,mp), wr=pct(wa,wp);
+      tbl.innerHTML="<tr><th>Combined 合計</th><th>Men 男性</th><th>Women 女性</th><th>Higher rate 較高</th></tr>"
+        +"<tr><th>All applicants 全部申請者</th>"
+        +"<td>"+ma+"/"+mp+" = "+fmt(mr,1)+"%</td>"
+        +"<td>"+wa+"/"+wp+" = "+fmt(wr,1)+"%</td>"
+        +"<td class='hl-cell'>"+winner(mr,wr)+"</td></tr>";
+      msg.innerHTML="<b>But pooled together, men have the higher overall rate — the association reversed!</b> 但合併之後，男性整體錄取率反而較高——關聯翻面了！";
+    }
+  }
+  const spS=document.getElementById("spSplit"), spT=document.getElementById("spTotal");
+  spS.addEventListener("click", ()=>{ spS.classList.add("sel"); spT.classList.remove("sel"); renderSimp("split"); });
+  spT.addEventListener("click", ()=>{ spT.classList.add("sel"); spS.classList.remove("sel"); renderSimp("total"); });
+  renderSimp("split");
+
+  initCheckpoint("cp7", {
+    en:"A pooled 2×2 shows a significant association between a treatment and recovery. Before publishing, the safest next step is to…",
+    zh:"一張合併 2×2 顯示某治療與康復顯著相關。發表前，最穩妥的下一步是……",
+    opts:["Report the pooled result — it's significant","Check whether a third variable (e.g. severity) differs across groups and analyze within strata","Double the sample size","Switch to a one-tailed test"],
+    ans:1,
+    exp_en:"Simpson's paradox means a confounder can create or reverse a pooled association. Stratify (Mantel-Haenszel) before trusting the combined table.",
+    exp_zh:"辛普森悖論意味混淆變數可能製造或反轉合併關聯。相信合併表之前先分層（Mantel-Haenszel）。"
+  });
+
+  /* ---------- §8 tabs ---------- */
+  initTabs("swTabs");
+
+  /* ---------- §9 quiz ---------- */
+  initQuiz("quizBox", [
+    {en:"If the sample size gets smaller (same proportions), what happens to the p-value of the chi-square test? (adapted from lecture question 6.02)",
+     zh:"樣本數變小（比例不變）時，卡方檢定的 p 值會怎樣？（改編自講義題 6.02）",
+     opts:["It gets smaller","It gets larger","It is unchanged","It becomes exactly .05"],
+     ans:1,
+     exp_en:"Χ² shrinks in proportion to N, so the evidence weakens and p grows. This is the flip side of §3's inflation demo.",
+     exp_zh:"Χ² 隨 N 等比縮小，證據變弱、p 變大。這正是 §3 膨脹實驗的反面。"},
+    {en:"With a smaller sample, the 95% CI of the odds ratio becomes… (adapted from lecture question 6.02)",
+     zh:"樣本變小時，勝算比的 95% 信賴區間會……（改編自講義題 6.02）",
+     opts:["Narrower","Wider","Unchanged","Centred on 1"],
+     ans:1,
+     exp_en:"The CI width depends on √(1/a+1/b+1/c+1/d) — smaller cells, bigger standard error, wider interval.",
+     exp_zh:"CI 寬度取決於 √(1/a+1/b+1/c+1/d)——格子數字越小，標準誤越大、區間越寬。"},
+    {en:"You want to measure the STRENGTH of association between two binary variables. Best choice? (adapted from lecture question 6.03)",
+     zh:"想衡量兩個二元變數之間關聯的「強度」，最佳選擇是？（改編自講義題 6.03）",
+     opts:["Pearson chi-square","Mantel-Haenszel chi-square","Odds ratio","The p-value"],
+     ans:2,
+     exp_en:"Both chi-squares (and p) only test existence. Strength needs an effect size: OR or Cramér's V for binary variables, Spearman for ordinal ones.",
+     exp_zh:"兩種卡方（與 p 值）都只檢定「有沒有」。強度要靠效果量：二元變數用 OR 或 Cramér's V，次序變數用 Spearman。"},
+    {en:"In the Titanic table (row total 466, column total 500, N = 1309), the expected count for Female × Survived is…",
+     zh:"鐵達尼表中（列合計 466、欄合計 500、N = 1309），女性×存活的期望次數是……",
+     opts:["466 × 500 ⁄ 1309 ≈ 178","466 ⁄ 500 ≈ 0.93","500 − 466 = 34","1309 ⁄ 4 ≈ 327"],
+     ans:0,
+     exp_en:"Expected = row total × column total ⁄ N — the count you'd see if gender and survival were independent.",
+     exp_zh:"期望次數 = 列合計 × 欄合計 ⁄ N——性別與存活獨立時「應該」出現的次數。"},
+    {en:"Patients report a binary symptom before AND after treatment, and you want to test the change. Which test?",
+     zh:"病人在治療前、後各回報一次二元症狀，想檢定前後變化。該用哪個檢定？",
+     opts:["Chi-square test of independence","McNemar's test","Fisher's exact test","Mantel-Haenszel chi-square"],
+     ans:1,
+     exp_en:"Before/after measurements on the same patients are paired — they violate the independence assumption of the ordinary chi-square. McNemar's test is built for paired binary data.",
+     exp_zh:"同一批病人的前後測是配對資料，違反一般卡方的獨立性假設；配對二元資料用 McNemar 檢定。"},
+    {en:"SPSS footnote: “3 cells (75%) have expected count less than 5.” What should you report?",
+     zh:"SPSS 註腳寫：「3 格（75%）的期望次數小於 5」。你該報告什麼？",
+     opts:["The Pearson chi-square as usual","Fisher's exact test","Cramér's V alone","Double the sample and rerun automatically"],
+     ans:1,
+     exp_en:"More than 20% of cells below 5 breaks the asymptotic chi-square approximation — switch to Fisher's exact test.",
+     exp_zh:"超過 20% 的格期望次數 <5，漸近卡方近似失效——改報 Fisher 精確檢定。"},
+    {en:"Women are admitted at a higher rate in every department, yet men have the higher overall rate. This is…",
+     zh:"女性在每個系的錄取率都較高，男性的整體錄取率卻較高。這是……",
+     opts:["An arithmetic error","Simpson's paradox — a confounder reverses the pooled association","Proof of gender bias against men","Impossible with real data"],
+     ans:1,
+     exp_en:"A lurking variable (which department people applied to) differs by gender and drives the reversal. It is real and well documented.",
+     exp_zh:"潛藏變數（申請哪個系）在性別間分布不同，造成反轉。這是真實且有大量文獻紀錄的現象。"},
+    {en:"To guard against Simpson's paradox when you suspect a confounder, the right approach is to…",
+     zh:"當你懷疑有混淆變數時，防範辛普森悖論的正確做法是……",
+     opts:["Always trust the pooled table","Analyze within strata, e.g. the Mantel-Haenszel method","Delete the smaller subgroup","Report only percentages, never counts"],
+     ans:1,
+     exp_en:"Stratified analysis (Mantel-Haenszel) holds the confounder fixed and combines the within-stratum associations honestly.",
+     exp_zh:"分層分析（Mantel-Haenszel）把混淆變數固定住，再誠實地合併各層的關聯。"}
+  ], {stat:"qStat", fill:"qFill", msg:"qMsg"});
+
+});
+</script>
+</body>
+</html>
